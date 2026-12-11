@@ -1,0 +1,3336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Krung Travel — Welcome to Bangkok</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Urbanist:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --peach: #f7d9c6;
+      --peach-mid: #fbe7da;
+      --peach-end: #fdf0e7;
+      --ink: #1d1a1c;
+      --muted: #5c5156;
+      --light-muted: #8a7f83;
+      --orange: #f39419;
+      --star-yellow: #f7c325;
+      --heart-red: #ff4d5e;
+      --ease: cubic-bezier(.65, 0, .35, 1);
+      --out: cubic-bezier(.16, 1, .3, 1);
+      --side-pad: clamp(20px, 9.5vw, 170px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      cursor: none !important;
+    }
+
+    html {
+      background: #f7d9c6;
+      overflow-x: clip;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(180deg, #f7d9c6 0%, #f7d9c6 115vh, #fbe7da 175vh, #fdf0e7 100%);
+      color: var(--ink);
+      font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      outline: none;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    /* ============================================================
+       2. CUSTOM CURSOR
+       ============================================================ */
+    #cursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 26px;
+      height: 26px;
+      margin: -13px 0 0 -13px;
+      border-radius: 50%;
+      background: rgba(72, 62, 68, .55);
+      border: 0px solid rgba(20, 16, 18, .9);
+      pointer-events: none;
+      z-index: 99999;
+      opacity: 0;
+      will-change: transform, width, height, margin;
+      transition:
+        width .25s var(--out),
+        height .25s var(--out),
+        margin .25s var(--out),
+        background-color .25s var(--out),
+        border-width .25s var(--out),
+        border-color .25s var(--out),
+        opacity .2s ease;
+    }
+
+    #cursor.is-visible {
+      opacity: 1;
+    }
+
+    #cursor.is-hover {
+      width: 38px;
+      height: 38px;
+      margin: -19px 0 0 -19px;
+      background: rgba(72, 62, 68, .35);
+    }
+
+    #cursor.is-down {
+      width: 44px;
+      height: 44px;
+      margin: -22px 0 0 -22px;
+      background: transparent;
+      border-width: 5px;
+      border-color: rgba(20, 16, 18, .9);
+    }
+
+    body.is-rec #cursor {
+      width: 50px;
+      height: 50px;
+      margin: -25px 0 0 -25px;
+    }
+
+    body.is-rec #cursor.is-hover {
+      width: 58px;
+      height: 58px;
+      margin: -29px 0 0 -29px;
+    }
+
+    body.is-rec #cursor.is-down {
+      width: 62px;
+      height: 62px;
+      margin: -31px 0 0 -31px;
+      border-width: 7px;
+      background: transparent;
+    }
+
+    @media (pointer: coarse) {
+      *, *::before, *::after {
+        cursor: auto !important;
+      }
+      #cursor {
+        display: none !important;
+      }
+    }
+
+    /* ============================================================
+       3. NAVIGATION BAR
+       ============================================================ */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 74px;
+      padding: 0 var(--side-pad);
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      background: rgba(247, 217, 198, 0);
+      color: rgba(255, 255, 255, .92);
+      border-bottom: 1px solid rgba(255, 255, 255, .28);
+      z-index: 500;
+      transition:
+        background-color .5s ease,
+        color .5s ease,
+        border-color .5s ease,
+        backdrop-filter .5s ease;
+    }
+
+    .nav.is-solid {
+      background: rgba(247, 217, 198, .86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: var(--ink);
+      border-bottom: 1px solid rgba(29, 26, 28, .08);
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      justify-self: start;
+      min-width: 0;
+    }
+
+    .nav-logo {
+      font-weight: 300;
+      font-size: 26px;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      line-height: 1;
+      transition: opacity .25s ease;
+    }
+
+    .nav-logo:hover {
+      opacity: .78;
+    }
+
+    .nav-divider {
+      width: 1px;
+      height: 42px;
+      background: currentColor;
+      opacity: .45;
+      margin: 0 28px;
+      flex-shrink: 0;
+      transition: background-color .5s ease;
+    }
+
+    .nav-visitors {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 400;
+      white-space: nowrap;
+      opacity: .95;
+      transition: opacity .25s ease;
+    }
+
+    .nav-visitors:hover {
+      opacity: .72;
+    }
+
+    .nav-visitors svg {
+      width: 11px;
+      height: 11px;
+      margin-top: 1px;
+    }
+
+    .nav-center {
+      display: flex;
+      align-items: center;
+      gap: 44px;
+      justify-self: center;
+    }
+
+    .nav-link {
+      position: relative;
+      font-size: 14.5px;
+      font-weight: 400;
+      white-space: nowrap;
+      padding: 4px 0;
+    }
+
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -2px;
+      width: 100%;
+      height: 1.5px;
+      background: currentColor;
+      transform: scaleX(0);
+      transform-origin: right center;
+      transition: transform .36s var(--ease);
+    }
+
+    .nav-link:hover::after,
+    .nav-link:focus-visible::after {
+      transform: scaleX(1);
+      transform-origin: left center;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      justify-self: end;
+    }
+
+    .nav-host {
+      font-size: 14px;
+      font-weight: 400;
+      white-space: nowrap;
+      transition: opacity .25s ease;
+    }
+
+    .nav-host:hover {
+      opacity: .75;
+    }
+
+    .nav-globe {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      transition: opacity .25s ease, transform .25s var(--out);
+    }
+
+    .nav-globe:hover {
+      opacity: .75;
+      transform: scale(1.06);
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 4px 6px 4px 10px;
+      border: 1.5px solid currentColor;
+      border-radius: 9px;
+      transition: background-color .25s ease, transform .25s var(--out);
+    }
+
+    .nav-pill:hover {
+      background: rgba(255, 255, 255, .14);
+    }
+
+    .nav.is-solid .nav-pill:hover {
+      background: rgba(29, 26, 28, .06);
+    }
+
+    .nav-avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: currentColor;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color .5s ease;
+    }
+
+    .nav-avatar svg {
+      width: 13px;
+      height: 13px;
+      color: rgba(84, 64, 74, .9);
+      transition: color .5s ease;
+    }
+
+    .nav.is-solid .nav-avatar svg {
+      color: #f7d9c6;
+    }
+
+    /* ============================================================
+       4. HERO
+       ============================================================ */
+    .hero {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      min-height: 680px;
+      z-index: 20;
+    }
+
+    .hero-stage {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    .hero-slides {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      will-change: transform;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      z-index: 1;
+      pointer-events: none;
+      will-change: opacity, mask-image, -webkit-mask-image;
+    }
+
+    .slide.is-under {
+      opacity: 1;
+      z-index: 2;
+    }
+
+    .slide.is-active,
+    .slide.is-incoming {
+      opacity: 1;
+      z-index: 3;
+      pointer-events: auto;
+    }
+
+    .slide-photo {
+      position: absolute;
+      inset: -3%;
+      background-size: cover;
+      background-repeat: no-repeat;
+      transform: translate3d(0, 0, 0) scale(1.04);
+      transform-origin: center center;
+      will-change: transform;
+    }
+
+    .slide-tint {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(84, 64, 74, .42) 0%, rgba(84, 64, 74, .08) 26%, transparent 46%);
+    }
+
+    .slide-title {
+      position: absolute;
+      font-family: 'Urbanist', sans-serif;
+      font-weight: 700;
+      text-transform: uppercase;
+      line-height: .9;
+      white-space: nowrap;
+      pointer-events: none;
+      letter-spacing: -0.015em;
+      user-select: none;
+    }
+
+    .slide-title--1,
+    .slide-title--2 {
+      font-size: 8.25vw;
+      left: 2.6vw;
+      top: calc(74px + 3.2vh);
+    }
+
+    .slide-title--3 {
+      font-size: 9.6vw;
+      left: 7vw;
+      top: calc(74px + 5vh);
+      line-height: .95;
+    }
+
+    .title-line {
+      display: block;
+    }
+
+    .word-mask {
+      display: inline-block;
+      overflow: hidden;
+      vertical-align: top;
+      padding: 0.03em 0 0.05em;
+      margin: -0.03em 0.24em -0.05em 0;
+    }
+
+    .word-mask:last-child {
+      margin-right: 0;
+    }
+
+    .word {
+      display: inline-block;
+      background: linear-gradient(180deg, rgba(255, 255, 255, .97) 0%, rgba(255, 255, 255, .86) 36%, rgba(255, 255, 255, .16) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+      will-change: transform;
+    }
+
+    /* Intro word rise for initial slide */
+    .slide--intro-pending .word {
+      transform: translateY(105%);
+    }
+
+    .slide--intro-animate .word {
+      transform: translateY(0);
+      transition: transform 1.15s var(--out);
+      transition-delay: var(--wd, 0ms);
+    }
+
+    /* Mist band for wipe transition */
+    .mist-band {
+      position: absolute;
+      top: -6%;
+      left: 0;
+      width: 34vw;
+      height: 112%;
+      z-index: 5;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(ellipse 50% 75% at 50% 50%, rgba(255, 236, 226, .75) 0%, rgba(255, 236, 226, .38) 44%, rgba(255, 236, 226, 0) 76%);
+      filter: blur(10px);
+      will-change: transform, opacity;
+    }
+
+    /* ============================================================
+       4.2 VOLUMETRIC CLOUDS
+       ============================================================ */
+    .clouds-bottom {
+      position: absolute;
+      left: -4%;
+      right: -4%;
+      bottom: -6%;
+      height: 78%;
+      z-index: 7;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      transform-origin: center bottom;
+      will-change: transform;
+    }
+
+    .cloud-copy {
+      position: absolute;
+      left: -5%;
+      right: -5%;
+      top: 0;
+      bottom: -24%;
+      background-size: cover;
+      background-position: center bottom;
+      background-repeat: no-repeat;
+      -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 38%, #000 88%, transparent 100%);
+      mask-image: linear-gradient(180deg, transparent 0%, #000 38%, #000 88%, transparent 100%);
+      will-change: transform;
+    }
+
+    .cloud-copy--back {
+      opacity: .85;
+      animation: cloudDriftBack 34s ease-in-out infinite alternate;
+    }
+
+    .cloud-copy--front {
+      mix-blend-mode: screen;
+      animation: cloudDriftFront 26s ease-in-out infinite alternate;
+    }
+
+    @keyframes cloudDriftFront {
+      0% { transform: translate3d(-2.5%, 0, 0); }
+      100% { transform: translate3d(2.5%, 0, 0); }
+    }
+
+    @keyframes cloudDriftBack {
+      0% { transform: scaleX(-1) translate3d(-3%, 2%, 0); }
+      100% { transform: scaleX(-1) translate3d(3%, -2%, 0); }
+    }
+
+    .cloud-top {
+      position: absolute;
+      left: -4%;
+      right: -4%;
+      top: -30%;
+      height: 80%;
+      z-index: 7;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      opacity: 0;
+      -webkit-mask-image: linear-gradient(0deg, transparent 0%, #000 38%, #000 88%, transparent 100%);
+      mask-image: linear-gradient(0deg, transparent 0%, #000 38%, #000 88%, transparent 100%);
+      will-change: transform, opacity;
+    }
+
+    .cloud-top-img {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center bottom;
+      background-repeat: no-repeat;
+      transform: scaleY(-1);
+    }
+
+    .hero-bottom-fade {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 46%;
+      z-index: 8;
+      pointer-events: none;
+      background: linear-gradient(
+        180deg,
+        rgba(247, 217, 198, 0) 0%,
+        rgba(247, 217, 198, .45) 45%,
+        rgba(247, 217, 198, .92) 82%,
+        #f7d9c6 100%
+      );
+    }
+
+    /* ============================================================
+       4.3 RIGHT RAIL: THUMBNAILS, RINGS, CONNECTOR & CAPTION
+       ============================================================ */
+    .hero-rail {
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    .rail-ring {
+      position: absolute;
+      border: 1.6px solid rgba(255, 255, 255, .5);
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0;
+      transition:
+        top .9s var(--ease),
+        left .9s var(--ease),
+        width .9s var(--ease),
+        height .9s var(--ease),
+        opacity .9s var(--out);
+      will-change: top, left, width, height, opacity;
+    }
+
+    .rail-ring.is-ready {
+      opacity: 1;
+    }
+
+    .thumb-item {
+      position: absolute;
+      pointer-events: auto;
+      transition:
+        top .9s var(--ease),
+        left .9s var(--ease),
+        width .9s var(--ease),
+        height .9s var(--ease);
+      will-change: top, left, width, height;
+    }
+
+    .thumb-scale {
+      width: 100%;
+      height: 100%;
+      transform: scale(0);
+      transition: transform .75s var(--out);
+      transition-delay: var(--td, 0ms);
+    }
+
+    .thumb-scale.is-ready {
+      transform: scale(1);
+    }
+
+    .thumb-btn {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, .92);
+      box-shadow: 0 10px 26px rgba(60, 30, 30, .28);
+      overflow: visible;
+      transition: transform .42s var(--out), box-shadow .42s var(--out);
+    }
+
+    .thumb-btn:hover {
+      transform: scale(1.07);
+      box-shadow: 0 16px 36px rgba(45, 20, 25, .42);
+    }
+
+    .thumb-img-wrap {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+    }
+
+    .thumb-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .thumb-halo {
+      position: absolute;
+      inset: -12px;
+      border-radius: 50%;
+      border: 1.6px solid rgba(255, 255, 255, .55);
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(.86);
+      transition: opacity .65s var(--ease), transform .65s var(--ease);
+    }
+
+    .thumb-item.is-active .thumb-halo {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Connector line */
+    .rail-connector {
+      position: absolute;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .95);
+      transform-origin: right center;
+      transform: scaleX(0);
+      opacity: 0;
+      pointer-events: none;
+      transition:
+        top .9s var(--ease),
+        left .9s var(--ease),
+        width .9s var(--ease),
+        transform .3s var(--ease),
+        opacity .22s ease;
+    }
+
+    .rail-connector.is-shown {
+      transform: scaleX(1);
+      opacity: 1;
+      transition:
+        top .9s var(--ease),
+        left .9s var(--ease),
+        width .9s var(--ease),
+        transform .55s var(--out),
+        opacity .25s ease;
+    }
+
+    /* Caption block */
+    .rail-caption {
+      position: absolute;
+      display: flex;
+      align-items: flex-start;
+      gap: 18px;
+      pointer-events: none;
+      transform: translateY(-50%);
+      transition: top .9s var(--ease), right .9s var(--ease);
+    }
+
+    .caption-bar {
+      width: 3px;
+      min-height: 84px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .95);
+      flex-shrink: 0;
+      transform-origin: top center;
+      transform: scaleY(0);
+      opacity: 0;
+      transition: opacity .22s ease, transform 0s linear .22s;
+    }
+
+    .rail-caption.is-shown .caption-bar {
+      transform: scaleY(1);
+      opacity: 1;
+      transition: transform .6s var(--out), opacity .25s ease;
+    }
+
+    .caption-copy {
+      color: #fff;
+      clip-path: inset(0 100% 0 0);
+      opacity: 0;
+      transition: opacity .22s ease, clip-path 0s linear .22s;
+    }
+
+    .rail-caption.is-shown .caption-copy {
+      clip-path: inset(0 0% 0 0);
+      opacity: 1;
+      transition: clip-path .9s var(--out), opacity .35s ease;
+    }
+
+    .caption-title {
+      font-family: 'Urbanist', sans-serif;
+      font-weight: 300;
+      font-size: clamp(26px, 2.75vw, 40px);
+      line-height: 1.1;
+      text-shadow: 0 2px 18px rgba(30, 15, 20, .32);
+      margin-bottom: 8px;
+      white-space: nowrap;
+    }
+
+    .caption-desc {
+      font-size: clamp(12px, 1vw, 14.5px);
+      font-weight: 400;
+      line-height: 1.5;
+      color: rgba(255, 255, 255, .88);
+      max-width: 250px;
+      text-shadow: 0 1px 12px rgba(30, 15, 20, .26);
+    }
+
+    /* ============================================================
+       5. SEARCH BAR & POPOVERS
+       ============================================================ */
+    .search-wrap {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(20vh + 2px);
+      width: min(900px, calc(100% - 40px));
+      z-index: 30;
+    }
+
+    .search-bar {
+      width: 100%;
+      height: 90px;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, .93);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 18px 60px rgba(120, 70, 60, .16);
+      padding: 9px 14px 9px 10px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 1s var(--out), transform 1s var(--out);
+    }
+
+    .search-bar.is-ready {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .search-field {
+      flex: 1;
+      min-width: 0;
+      height: 72px;
+      border-radius: 14px;
+      padding: 0 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding-top: 14px;
+      text-align: left;
+      position: relative;
+      transition: background-color .28s var(--out), box-shadow .28s var(--out);
+    }
+
+    .search-field--dest {
+      flex: 1.35;
+    }
+
+    .search-field:hover,
+    .search-field.is-active {
+      background: #fff;
+      box-shadow: 0 8px 24px rgba(120, 80, 70, .14);
+    }
+
+    .search-field-icon {
+      width: 16px;
+      height: 16px;
+      color: var(--ink);
+      flex-shrink: 0;
+      margin-top: 5px;
+    }
+
+    .search-field-text {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .search-field-label {
+      font-size: 21px;
+      font-weight: 500;
+      line-height: 1.15;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .search-field-sub {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--light-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .search-field-sub.has-value {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .search-send {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: var(--ink);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-left: 8px;
+      transition: transform .3s var(--out), background-color .25s ease;
+    }
+
+    .search-send:hover {
+      transform: scale(1.1) rotate(-8deg);
+    }
+
+    .search-send svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* Popovers */
+    .popover {
+      position: absolute;
+      top: calc(100% + 12px);
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: 0 24px 64px rgba(80, 45, 35, .18), 0 4px 16px rgba(80, 45, 35, .07);
+      padding: 20px 22px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-8px);
+      transition: opacity .28s var(--out), transform .28s var(--out);
+      z-index: 40;
+    }
+
+    .popover.is-open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .popover--cal {
+      left: 26%;
+    }
+
+    .popover--guests {
+      right: 12px;
+      width: 290px;
+    }
+
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .cal-month {
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .cal-nav-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: var(--ink);
+      transition: background-color .2s ease;
+    }
+
+    .cal-nav-btn:hover {
+      background: #f5ece6;
+    }
+
+    .cal-weekdays,
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 34px);
+      row-gap: 4px;
+    }
+
+    .cal-weekdays span {
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--light-muted);
+    }
+
+    .cal-day {
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      border-radius: 10px;
+      position: relative;
+      isolation: isolate;
+      transition: background-color .18s ease, color .18s ease;
+    }
+
+    .cal-day:hover:not(.is-disabled):not(.is-selected) {
+      background: #f7ebe3;
+    }
+
+    .cal-day.is-in-range {
+      background: rgba(247, 217, 198, .65);
+      border-radius: 0;
+    }
+
+    .cal-day.is-selected {
+      background: var(--ink);
+      color: #fff;
+      font-weight: 600;
+      border-radius: 10px;
+    }
+
+    .cal-day.is-range-start::before,
+    .cal-day.is-range-end::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 50%;
+      background: rgba(247, 217, 198, .65);
+      z-index: -1;
+    }
+
+    .cal-day.is-range-start::before {
+      right: 0;
+    }
+
+    .cal-day.is-range-end::before {
+      left: 0;
+    }
+
+    .cal-day.is-disabled {
+      color: #ccc5c8;
+      pointer-events: none;
+    }
+
+    .cal-day.is-empty {
+      pointer-events: none;
+    }
+
+    .guest-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+    }
+
+    .guest-row + .guest-row {
+      border-top: 1px solid rgba(29, 26, 28, .08);
+    }
+
+    .guest-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .guest-sub {
+      font-size: 12px;
+      color: var(--light-muted);
+      margin-top: 2px;
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .stepper-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1.3px solid rgba(29, 26, 28, .25);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      line-height: 1;
+      color: var(--ink);
+      transition: border-color .2s ease, background-color .2s ease, opacity .2s ease;
+    }
+
+    .stepper-btn:hover:not(:disabled) {
+      border-color: var(--ink);
+      background: #f7ebe3;
+    }
+
+    .stepper-btn:disabled {
+      opacity: .32;
+      pointer-events: none;
+    }
+
+    .stepper-val {
+      min-width: 18px;
+      text-align: center;
+      font-size: 14.5px;
+      font-weight: 600;
+    }
+
+    /* ============================================================
+       6. RECOMENDED PLACES TO STAY
+       ============================================================ */
+    .stays {
+      position: relative;
+      z-index: 15;
+      margin-top: -17vh;
+      padding: 0 var(--side-pad) 100px;
+    }
+
+    .stays-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: clamp(22px, 2.5vw, 34px);
+    }
+
+    .section-title {
+      font-family: 'Gilda Display', Georgia, serif;
+      font-weight: 400;
+      font-size: clamp(26px, 2.45vw, 36px);
+      color: var(--ink);
+      line-height: 1.15;
+    }
+
+    .see-all-btn {
+      border: 1.4px solid var(--ink);
+      border-radius: 20px;
+      padding: 8px 22px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink);
+      white-space: nowrap;
+      transition: background-color .3s var(--out), color .3s var(--out);
+    }
+
+    .see-all-btn:hover,
+    .see-all-btn.is-active {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .stays-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: clamp(14px, 2.2vw, 30px);
+    }
+
+    .card-slot {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity .85s var(--out), transform .85s var(--out);
+      transition-delay: var(--cd, 0ms);
+    }
+
+    .card-slot.is-inview {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .stay-card {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 203 / 268;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(110, 60, 50, .16);
+      background: #e9c9b6;
+      transition: transform .48s var(--out), box-shadow .48s var(--out);
+      will-change: transform;
+    }
+
+    .stay-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 22px 44px rgba(95, 45, 38, .26);
+    }
+
+    .stay-card-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 1.2s var(--out);
+      will-change: transform;
+    }
+
+    .stay-card:hover .stay-card-img {
+      transform: scale(1.07);
+    }
+
+    .stay-card-grad {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        180deg,
+        rgba(15, 10, 12, .08) 0%,
+        rgba(15, 10, 12, 0) 35%,
+        rgba(18, 12, 14, .34) 68%,
+        rgba(16, 10, 12, .82) 100%
+      );
+    }
+
+    .price-pill {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(255, 255, 255, .82);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink);
+      z-index: 2;
+    }
+
+    .price-pill span {
+      font-weight: 400;
+      opacity: .6;
+    }
+
+    .heart-btn {
+      position: absolute;
+      top: 11px;
+      right: 11px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .92);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 3;
+      box-shadow: 0 4px 12px rgba(40, 20, 20, .14);
+      transition: transform .25s var(--out), background-color .2s ease;
+    }
+
+    .heart-btn:hover {
+      background: #fff;
+      transform: scale(1.08);
+    }
+
+    .heart-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: var(--ink);
+      fill: transparent;
+      stroke-width: 1.8;
+      transition: fill .2s ease, stroke .2s ease;
+    }
+
+    .heart-btn.is-liked svg {
+      fill: var(--heart-red);
+      stroke: var(--heart-red);
+      animation: heartPop .38s var(--out);
+    }
+
+    @keyframes heartPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.35); }
+      100% { transform: scale(1); }
+    }
+
+    .stay-card-meta {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 13px;
+      color: #fff;
+      z-index: 2;
+      text-align: left;
+    }
+
+    .stay-card-name {
+      font-size: 15.5px;
+      font-weight: 600;
+      line-height: 1.24;
+      text-shadow: 0 1px 10px rgba(0, 0, 0, .35);
+    }
+
+    .stay-card-loc {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, .86);
+      margin-top: 3px;
+    }
+
+    .stay-card-loc svg {
+      width: 11px;
+      height: 11px;
+      flex-shrink: 0;
+    }
+
+    .stay-card-rating {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .stars-yellow {
+      display: inline-flex;
+      gap: 2px;
+      color: var(--star-yellow);
+    }
+
+    .stars-yellow svg {
+      width: 11px;
+      height: 11px;
+      fill: currentColor;
+    }
+
+    /* ============================================================
+       7. DETAIL PAGE & SHARED-ELEMENT FLIGHT
+       ============================================================ */
+    .detail-page {
+      position: fixed;
+      inset: 0;
+      background: #fff;
+      z-index: 400;
+      overflow-y: auto;
+      overflow-x: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .55s var(--ease);
+    }
+
+    .detail-page.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .detail-backdrop-band {
+      position: relative;
+      background: linear-gradient(180deg, #f7d9c6 0px, #f7d9c6 290px, #ffffff 290px, #ffffff 100%);
+      padding: calc(74px + 26px) var(--side-pad) 86px;
+      min-height: 100%;
+    }
+
+    .detail-breadcrumb {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--ink);
+      margin-bottom: 24px;
+    }
+
+    .crumb-link {
+      font-weight: 500;
+      transition: opacity .2s ease;
+    }
+
+    .crumb-link:hover {
+      opacity: .65;
+    }
+
+    .crumb-sep {
+      opacity: .45;
+    }
+
+    .crumb-current {
+      color: var(--light-muted);
+    }
+
+    .detail-layout {
+      display: grid;
+      grid-template-columns: 1.18fr 1fr;
+      gap: clamp(28px, 4.2vw, 62px);
+      align-items: start;
+    }
+
+    .detail-main-photo {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 512 / 445;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #f0dfd4;
+      box-shadow: 0 18px 48px rgba(70, 35, 30, .14);
+      opacity: 0;
+    }
+
+    .detail-main-photo.is-landed {
+      opacity: 1;
+    }
+
+    .detail-main-photo img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .detail-img-high {
+      opacity: 0;
+      transition: opacity .35s ease;
+    }
+
+    .detail-img-high.is-loaded {
+      opacity: 1;
+    }
+
+    .detail-thumbs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .detail-thumb {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(70, 35, 30, .1);
+      transition: transform .38s var(--out), box-shadow .38s var(--out);
+    }
+
+    .detail-thumb:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 30px rgba(70, 35, 30, .18);
+    }
+
+    .detail-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .detail-thumb-more {
+      position: absolute;
+      inset: 0;
+      background: rgba(20, 16, 18, .48);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 20px;
+      font-weight: 500;
+    }
+
+    .detail-title {
+      font-family: 'Gilda Display', Georgia, serif;
+      font-weight: 400;
+      font-size: clamp(30px, 2.75vw, 38px);
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    .detail-host {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .detail-host img {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .detail-host strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .detail-subhead {
+      font-family: 'Gilda Display', Georgia, serif;
+      font-weight: 400;
+      font-size: 22px;
+      color: var(--ink);
+      margin-top: 24px;
+      margin-bottom: 10px;
+    }
+
+    .detail-about {
+      font-size: 14.5px;
+      line-height: 1.68;
+      color: var(--muted);
+    }
+
+    .booking-card {
+      margin-top: 24px;
+      background: #fff;
+      border-radius: 18px;
+      padding: 22px 24px;
+      box-shadow: 0 16px 46px rgba(100, 60, 50, .12), 0 2px 10px rgba(100, 60, 50, .05);
+      border: 1px solid rgba(29, 26, 28, .05);
+    }
+
+    .booking-price {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .booking-price span {
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--light-muted);
+    }
+
+    .booking-dates {
+      margin-top: 16px;
+      background: #f5f3f2;
+      border-radius: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      overflow: hidden;
+    }
+
+    .booking-date-cell {
+      padding: 11px 14px;
+    }
+
+    .booking-date-cell + .booking-date-cell {
+      border-left: 1px solid rgba(29, 26, 28, .08);
+    }
+
+    .booking-date-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      color: var(--light-muted);
+    }
+
+    .booking-date-val {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-top: 3px;
+    }
+
+    .booking-guests {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .booking-guests-label {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .booking-guests-sub {
+      font-size: 12.5px;
+      color: var(--light-muted);
+      margin-top: 1px;
+    }
+
+    .book-now-btn {
+      margin-top: 18px;
+      width: 100%;
+      height: 48px;
+      border-radius: 999px;
+      background: var(--orange);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: .01em;
+      box-shadow: 0 10px 24px rgba(243, 148, 25, .28);
+      transition: background-color .35s var(--out), transform .25s var(--out), box-shadow .35s var(--out);
+    }
+
+    .book-now-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 30px rgba(243, 148, 25, .36);
+    }
+
+    .book-now-btn.is-booked {
+      background: #239b66;
+      box-shadow: 0 10px 24px rgba(35, 155, 102, .28);
+    }
+
+    .rating-row {
+      margin-top: 24px;
+      padding: 16px 0;
+      border-top: 1px solid rgba(29, 26, 28, .1);
+      border-bottom: 1px solid rgba(29, 26, 28, .1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .rating-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .rating-score-line {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .rating-score {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .rating-reviews {
+      font-size: 12.5px;
+      color: var(--light-muted);
+    }
+
+    .stars-red {
+      display: inline-flex;
+      gap: 3px;
+      color: var(--heart-red);
+    }
+
+    .stars-red svg {
+      width: 12px;
+      height: 12px;
+      fill: currentColor;
+    }
+
+    .reviewer-avatars {
+      display: flex;
+      align-items: center;
+    }
+
+    .reviewer-avatars img {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #fff;
+      box-shadow: 0 4px 12px rgba(40, 20, 20, .14);
+    }
+
+    .reviewer-avatars img + img {
+      margin-left: -10px;
+    }
+
+    .rate-now-btn {
+      border: 1.4px solid var(--ink);
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      transition: background-color .25s ease, color .25s ease;
+    }
+
+    .rate-now-btn:hover,
+    .rate-now-btn.is-rated {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .amenities-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px 16px;
+      margin-top: 12px;
+    }
+
+    .amenity-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13.5px;
+      color: var(--ink);
+    }
+
+    .amenity-item svg {
+      width: 18px;
+      height: 18px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .similar-section {
+      margin-top: 64px;
+    }
+
+    .similar-grid {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: clamp(14px, 2.2vw, 30px);
+    }
+
+    /* Staggered reveal for detail blocks */
+    .detail-reveal {
+      opacity: 0;
+      transform: translateY(26px);
+      transition: opacity .65s var(--out), transform .65s var(--out);
+      transition-delay: calc(250ms + var(--d, 0) * 70ms);
+    }
+
+    .detail-page.is-revealed .detail-reveal {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Shared-element flying image */
+    .flight-clone {
+      position: fixed;
+      z-index: 450;
+      overflow: hidden;
+      pointer-events: none;
+      box-shadow: 0 22px 54px rgba(70, 35, 30, .24);
+      will-change: left, top, width, height, border-radius;
+    }
+
+    .flight-clone img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* ============================================================
+       8. RESPONSIVE BREAKPOINTS
+       ============================================================ */
+    @media (max-width: 1080px) {
+      .rail-caption {
+        gap: clamp(12px, 1.5vw, 18px);
+      }
+      .caption-desc {
+        max-width: clamp(160px, 21vw, 250px);
+      }
+    }
+
+    @media (max-width: 1000px) {
+      .nav-center,
+      .nav-host {
+        display: none;
+      }
+
+      .nav {
+        grid-template-columns: 1fr auto;
+      }
+
+      .stays-grid,
+      .similar-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .detail-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .nav-divider,
+      .nav-visitors {
+        display: none;
+      }
+
+      .slide-title {
+        font-size: 13.5vw !important;
+        left: 5vw !important;
+        top: calc(74px + 3vh) !important;
+        max-width: 80vw;
+        white-space: normal;
+        line-height: .96 !important;
+      }
+
+      .rail-connector,
+      .rail-caption {
+        display: none !important;
+      }
+
+      .search-wrap {
+        bottom: 16vh;
+        width: calc(100% - 40px);
+      }
+
+      .search-bar {
+        height: auto;
+        border-radius: 22px;
+        padding: 10px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+
+      .search-field {
+        height: 64px;
+        padding: 11px 12px 0;
+        gap: 8px;
+      }
+
+      .search-field--dest {
+        flex: initial;
+      }
+
+      .search-field-label {
+        font-size: 17px;
+      }
+
+      .search-field-sub {
+        font-size: 11.5px;
+      }
+
+      .search-send {
+        grid-column: 1 / -1;
+        width: 100%;
+        height: 44px;
+        margin-left: 0;
+        border-radius: 12px;
+      }
+
+      .popover--cal,
+      .popover--guests {
+        left: 0;
+        right: 0;
+        width: 100%;
+        max-width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .popover--guests {
+        align-items: stretch;
+      }
+
+      .stays {
+        margin-top: -8vh;
+        padding-bottom: 72px;
+      }
+
+      .amenities-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="cursor" aria-hidden="true"></div>
+
+  <!-- 3. NAVIGATION BAR -->
+  <header class="nav" id="navbar">
+    <div class="nav-left">
+      <button type="button" class="nav-logo clickable" id="navLogo" aria-label="Krung Travel Home">Krung Travel</button>
+      <span class="nav-divider" aria-hidden="true"></span>
+      <button type="button" class="nav-visitors clickable" id="navVisitors">
+        <span>Visitors</span>
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2.5 4.5 6 8l3.5-3.5" />
+        </svg>
+      </button>
+    </div>
+
+    <nav class="nav-center" aria-label="Primary navigation">
+      <a href="#stays" class="nav-link clickable" data-nav="apartments">Apartments</a>
+      <a href="#hero" class="nav-link clickable" data-nav="where">Where to go</a>
+      <a href="#stays" class="nav-link clickable" data-nav="contact">Contact Us</a>
+    </nav>
+
+    <div class="nav-right">
+      <button type="button" class="nav-host clickable" id="navHost">Become a host</button>
+      <button type="button" class="nav-globe clickable" aria-label="Language and region">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9.5" />
+          <path d="M2.5 12h19" />
+          <path d="M12 2.5a14.5 14.5 0 0 1 0 19 14.5 14.5 0 0 1 0-19Z" />
+        </svg>
+      </button>
+      <button type="button" class="nav-pill clickable" id="navMenuPill" aria-label="Account menu">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+        <span class="nav-avatar" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12.2a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2.2c-4.2 0-7.5 2.2-7.5 5v.6h15v-.6c0-2.8-3.3-5-7.5-5Z" />
+          </svg>
+        </span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 4. HERO -->
+  <section class="hero" id="hero">
+    <div class="hero-stage">
+      <!-- 4.1 Slides -->
+      <div class="hero-slides" id="heroSlides">
+        <article class="slide is-active slide--intro-pending" data-slide="0">
+          <div class="slide-photo" style="background-image:url('https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005348_d02f5076-330a-4062-960b-b000a310d6e4.png&w=2400&q=85');background-position:center 62%;"></div>
+          <div class="slide-tint"></div>
+          <h1 class="slide-title slide-title--1">
+            <span class="title-line">
+              <span class="word-mask"><span class="word" style="--wd:0ms">WELCOME</span></span><span class="word-mask"><span class="word" style="--wd:90ms">TO</span></span><span class="word-mask"><span class="word" style="--wd:180ms">BANGKOK</span></span>
+            </span>
+          </h1>
+        </article>
+
+        <article class="slide" data-slide="1">
+          <div class="slide-photo" style="background-image:url('https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005347_2a7781a6-ffd1-48f1-bb19-051b67063047.png&w=2400&q=85');background-position:center 55%;"></div>
+          <div class="slide-tint"></div>
+          <h2 class="slide-title slide-title--2">
+            <span class="title-line">
+              <span class="word-mask"><span class="word">FIND</span></span><span class="word-mask"><span class="word">PLACE</span></span><span class="word-mask"><span class="word">TO</span></span><span class="word-mask"><span class="word">STAY</span></span>
+            </span>
+          </h2>
+        </article>
+
+        <article class="slide" data-slide="2">
+          <div class="slide-photo" style="background-image:url('https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005347_73725010-6ca6-46d8-a732-fc33275a02e0.png&w=2400&q=85');background-position:center 40%;"></div>
+          <div class="slide-tint"></div>
+          <h2 class="slide-title slide-title--3">
+            <span class="title-line">
+              <span class="word-mask"><span class="word">EXPLORE</span></span>
+            </span>
+            <span class="title-line">
+              <span class="word-mask"><span class="word">BANGKOK</span></span>
+            </span>
+          </h2>
+        </article>
+      </div>
+
+      <!-- 4.4 Soft misty wipe band -->
+      <div class="mist-band" id="mistBand" aria-hidden="true"></div>
+
+      <!-- 4.2 Volumetric clouds -->
+      <div class="clouds-bottom" id="cloudsBottom" aria-hidden="true">
+        <div class="cloud-copy cloud-copy--back" style="background-image:url('https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005635_6590354a-216c-40a2-9f84-93abe97dc7b1.png&w=2400&q=85');"></div>
+        <div class="cloud-copy cloud-copy--front" style="background-image:url('https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005635_6590354a-216c-40a2-9f84-93abe97dc7b1.png&w=2400&q=85');"></div>
+      </div>
+
+      <div class="cloud-top" id="cloudTop" aria-hidden="true">
+        <div class="cloud-top-img" style="background-image:url('https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005635_6590354a-216c-40a2-9f84-93abe97dc7b1.png&w=2400&q=85');"></div>
+      </div>
+
+      <!-- 4.2 Bottom peach fade -->
+      <div class="hero-bottom-fade" aria-hidden="true"></div>
+
+      <!-- 4.3 Right rail -->
+      <div class="hero-rail" id="heroRail">
+        <div class="rail-ring" id="ringOuter" aria-hidden="true"></div>
+        <div class="rail-ring" id="ringInner" aria-hidden="true"></div>
+
+        <!-- Top: tuk-tuk (lit on slide 3 -> index 2) -->
+        <div class="thumb-item" data-slide-target="2" data-order="0">
+          <div class="thumb-scale" style="--td:350ms">
+            <button type="button" class="thumb-btn clickable" aria-label="Explore Bangkok — Tuk-tuk">
+              <span class="thumb-halo" aria-hidden="true"></span>
+              <div class="thumb-img-wrap">
+                <img src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005347_2697af01-b81b-4c9e-bb4f-7200cb1aa1e8.png&w=400&q=85" alt="Tuk-tuk in Bangkok" />
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Middle: floating market (lit on slide 2 -> index 1) -->
+        <div class="thumb-item" data-slide-target="1" data-order="1">
+          <div class="thumb-scale" style="--td:490ms">
+            <button type="button" class="thumb-btn clickable" aria-label="Find place to stay — Floating market">
+              <span class="thumb-halo" aria-hidden="true"></span>
+              <div class="thumb-img-wrap">
+                <img src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005347_e2768ec3-714b-47bc-b03e-4fc6794d5dd9.png&w=400&q=85" alt="Bangkok floating market" />
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bottom: Wat Arun (lit on slide 1 -> index 0) -->
+        <div class="thumb-item is-active" data-slide-target="0" data-order="2">
+          <div class="thumb-scale" style="--td:630ms">
+            <button type="button" class="thumb-btn clickable" aria-label="Discover Bangkok — Wat Arun">
+              <span class="thumb-halo" aria-hidden="true"></span>
+              <div class="thumb-img-wrap">
+                <img src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005347_c5667173-fd6e-4dcb-9547-6c4518e19388.png&w=400&q=85" alt="Wat Arun with a longtail boat" />
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <div class="rail-connector" id="railConnector" aria-hidden="true"></div>
+
+        <div class="rail-caption" id="railCaption">
+          <div class="caption-bar" id="captionBar" aria-hidden="true"></div>
+          <div class="caption-copy" id="captionCopy">
+            <div class="caption-title" id="captionTitle">Discover Bangkok</div>
+            <p class="caption-desc" id="captionDesc">Discover Bangkok's best places to stay and visit. Find suitable ones for you and your family</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. SEARCH BAR -->
+    <div class="search-wrap" id="searchWrap">
+      <div class="search-bar" id="searchBar">
+        <button type="button" class="search-field search-field--dest clickable" data-field="dest">
+          <svg class="search-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 21s-6.5-5.8-6.5-11a6.5 6.5 0 1 1 13 0c0 5.2-6.5 11-6.5 11Z" />
+            <circle cx="12" cy="10" r="2.2" />
+          </svg>
+          <span class="search-field-text">
+            <span class="search-field-label">Bangkok</span>
+            <span class="search-field-sub">Choose the destination</span>
+          </span>
+        </button>
+
+        <button type="button" class="search-field is-active clickable" data-field="checkin" id="fieldCheckin">
+          <svg class="search-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4.5" width="18" height="16.5" rx="2.5" />
+            <path d="M8 2.5v4M16 2.5v4M3 9.5h18" />
+          </svg>
+          <span class="search-field-text">
+            <span class="search-field-label">Check in</span>
+            <span class="search-field-sub" id="subCheckin">Add date</span>
+          </span>
+        </button>
+
+        <button type="button" class="search-field clickable" data-field="checkout" id="fieldCheckout">
+          <svg class="search-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4.5" width="18" height="16.5" rx="2.5" />
+            <path d="M8 2.5v4M16 2.5v4M3 9.5h18" />
+          </svg>
+          <span class="search-field-text">
+            <span class="search-field-label">Check out</span>
+            <span class="search-field-sub" id="subCheckout">Add date</span>
+          </span>
+        </button>
+
+        <button type="button" class="search-field clickable" data-field="visitors" id="fieldVisitors">
+          <svg class="search-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="8.5" r="3" />
+            <path d="M3.5 19.5c0-3 2.5-5 5.5-5s5.5 2 5.5 5" />
+            <circle cx="16.5" cy="9.5" r="2.3" />
+            <path d="M16.5 14.5c2.2 0 4 1.5 4 4" />
+          </svg>
+          <span class="search-field-text">
+            <span class="search-field-label">Visitors</span>
+            <span class="search-field-sub" id="subVisitors">Add guests</span>
+          </span>
+        </button>
+
+        <button type="button" class="search-send clickable" id="searchSend" aria-label="Search stays">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21.5 3.5 10.5 14.5" />
+            <path d="m21.5 3.5-7 17.5-4-6.5-6.5-4 17.5-7Z" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Calendar popover -->
+      <div class="popover popover--cal" id="calPopover" role="dialog" aria-label="Select dates">
+        <div class="cal-header">
+          <button type="button" class="cal-nav-btn clickable" id="calPrev" aria-label="Previous month">‹</button>
+          <div class="cal-month" id="calMonthLabel">December 2026</div>
+          <button type="button" class="cal-nav-btn clickable" id="calNext" aria-label="Next month">›</button>
+        </div>
+        <div class="cal-weekdays" aria-hidden="true">
+          <span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+
+      <!-- Visitors popover -->
+      <div class="popover popover--guests" id="guestsPopover" role="dialog" aria-label="Select guests">
+        <div class="guest-row">
+          <div>
+            <div class="guest-title">Adults</div>
+            <div class="guest-sub">Ages 13+</div>
+          </div>
+          <div class="stepper">
+            <button type="button" class="stepper-btn clickable" id="adultsDec" aria-label="Decrease adults">−</button>
+            <span class="stepper-val" id="adultsVal">0</span>
+            <button type="button" class="stepper-btn clickable" id="adultsInc" aria-label="Increase adults">+</button>
+          </div>
+        </div>
+        <div class="guest-row">
+          <div>
+            <div class="guest-title">Children</div>
+            <div class="guest-sub">Ages 2–12</div>
+          </div>
+          <div class="stepper">
+            <button type="button" class="stepper-btn clickable" id="childrenDec" aria-label="Decrease children">−</button>
+            <span class="stepper-val" id="childrenVal">0</span>
+            <button type="button" class="stepper-btn clickable" id="childrenInc" aria-label="Increase children">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. RECOMENDED PLACES TO STAY -->
+  <section class="stays" id="stays">
+    <div class="stays-header">
+      <h2 class="section-title">Recomended Places to Stay</h2>
+      <button type="button" class="see-all-btn clickable" id="seeAllBtn">See All</button>
+    </div>
+    <div class="stays-grid" id="staysGrid"></div>
+  </section>
+
+  <!-- 7. PROPERTY DETAIL PAGE -->
+  <div class="detail-page" id="detailPage" aria-hidden="true">
+    <div class="detail-backdrop-band">
+      <div class="detail-breadcrumb detail-reveal" style="--d:0">
+        <button type="button" class="crumb-link clickable" id="crumbHome">Home</button>
+        <span class="crumb-sep">›</span>
+        <span>Type of places to stay</span>
+        <span class="crumb-sep">›</span>
+        <span>Villas</span>
+        <span class="crumb-sep">›</span>
+        <span class="crumb-current" id="crumbCurrent"></span>
+      </div>
+
+      <div class="detail-layout">
+        <!-- Left column -->
+        <div class="detail-left">
+          <div class="detail-main-photo" id="detailMainPhoto">
+            <img class="detail-img-low" id="detailImgLow" alt="" />
+            <img class="detail-img-high" id="detailImgHigh" alt="" />
+            <button type="button" class="heart-btn clickable" id="detailHeartBtn" aria-label="Save property">
+              <svg viewBox="0 0 24 24"><path d="M12 20.4s-7.5-4.7-9.4-9.1C1.3 8.2 3.1 4.8 6.6 4.5c2-.2 3.8.8 5.4 2.7 1.6-1.9 3.4-2.9 5.4-2.7 3.5.3 5.3 3.7 4 6.8-1.9 4.4-9.4 9.1-9.4 9.1Z" /></svg>
+            </button>
+          </div>
+
+          <div class="detail-thumbs detail-reveal" style="--d:2" id="detailThumbs">
+            <button type="button" class="detail-thumb clickable" data-interior="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005420_531ca3bc-da2a-48a8-9506-30b46f6725a5.png&w=500&q=85">
+              <img src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005420_531ca3bc-da2a-48a8-9506-30b46f6725a5.png&w=500&q=85" alt="Teak interior lounge" />
+            </button>
+            <button type="button" class="detail-thumb clickable" data-interior="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005422_3d48e291-6d44-46fa-a18e-ab2f7c791839.png&w=500&q=85">
+              <img src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005422_3d48e291-6d44-46fa-a18e-ab2f7c791839.png&w=500&q=85" alt="Sunlit suite bedroom" />
+            </button>
+            <button type="button" class="detail-thumb clickable" data-interior="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005426_0b8053b2-b0af-4629-85b1-5800d8f100d0.png&w=500&q=85">
+              <img src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005426_0b8053b2-b0af-4629-85b1-5800d8f100d0.png&w=500&q=85" alt="Lantern-lit terrace" />
+              <span class="detail-thumb-more">+9</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right column -->
+        <div class="detail-right">
+          <div class="detail-reveal" style="--d:1">
+            <h1 class="detail-title" id="detailTitle"></h1>
+            <div class="detail-host">
+              <span>Hosted by</span>
+              <img src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005635_2bc44540-0fec-4b94-9f47-722c00c851dd.png&w=120&q=85" alt="Ploy Sirikul" />
+              <strong>Ploy Sirikul</strong>
+            </div>
+          </div>
+
+          <div class="detail-reveal" style="--d:2">
+            <h2 class="detail-subhead" id="detailAboutHead"></h2>
+            <p class="detail-about" id="detailAboutText"></p>
+          </div>
+
+          <div class="booking-card detail-reveal" style="--d:3">
+            <div class="booking-price" id="detailPrice"></div>
+            <div class="booking-dates">
+              <div class="booking-date-cell">
+                <div class="booking-date-label">Check In</div>
+                <div class="booking-date-val" id="detailCheckIn">Dec 22, 2026</div>
+              </div>
+              <div class="booking-date-cell">
+                <div class="booking-date-label">Check Out</div>
+                <div class="booking-date-val" id="detailCheckOut">Dec 27, 2026</div>
+              </div>
+            </div>
+            <div class="booking-guests">
+              <div>
+                <div class="booking-guests-label">Guests</div>
+                <div class="booking-guests-sub" id="detailGuestsSub">2 guests</div>
+              </div>
+              <div class="stepper">
+                <button type="button" class="stepper-btn clickable" id="detailGuestDec" aria-label="Decrease guests">−</button>
+                <span class="stepper-val" id="detailGuestVal">2</span>
+                <button type="button" class="stepper-btn clickable" id="detailGuestInc" aria-label="Increase guests">+</button>
+              </div>
+            </div>
+            <button type="button" class="book-now-btn clickable" id="bookNowBtn">Book Now</button>
+          </div>
+
+          <div class="rating-row detail-reveal" style="--d:4">
+            <div class="rating-left">
+              <div class="rating-score-line">
+                <span class="rating-score">4.8</span>
+                <span class="rating-reviews">(128 reviews)</span>
+              </div>
+              <div class="stars-red" aria-label="4.8 out of 5 stars">
+                <svg viewBox="0 0 24 24"><path d="m12 2.5 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9L12 2.5Z"/></svg>
+                <svg viewBox="0 0 24 24"><path d="m12 2.5 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9L12 2.5Z"/></svg>
+                <svg viewBox="0 0 24 24"><path d="m12 2.5 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9L12 2.5Z"/></svg>
+                <svg viewBox="0 0 24 24"><path d="m12 2.5 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9L12 2.5Z"/></svg>
+                <svg viewBox="0 0 24 24"><path d="m12 2.5 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9L12 2.5Z"/></svg>
+              </div>
+            </div>
+
+            <div class="reviewer-avatars">
+              <img src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005635_2bc44540-0fec-4b94-9f47-722c00c851dd.png&w=120&q=85" alt="Reviewer" />
+              <img src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005635_fee8e948-a5dc-4e86-9ecc-dc8dbce6b660.png&w=120&q=85" alt="Reviewer" />
+              <img src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005635_ce259660-2765-42ee-a5b0-3afee70b11aa.png&w=120&q=85" alt="Reviewer" />
+            </div>
+
+            <button type="button" class="rate-now-btn clickable" id="rateNowBtn">Rate Now</button>
+          </div>
+
+          <div class="detail-reveal" style="--d:5">
+            <h2 class="detail-subhead">Amenities</h2>
+            <div class="amenities-grid">
+              <div class="amenity-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12.5a11 11 0 0 1 14 0M8.5 16a6 6 0 0 1 7 0M2 9a15.5 15.5 0 0 1 20 0" />
+                  <circle cx="12" cy="19.5" r="1" fill="currentColor" />
+                </svg>
+                <span>Wi-Fi</span>
+              </div>
+              <div class="amenity-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6 4h12l-6 7.5L6 4ZM12 11.5V20M8.5 20h7" />
+                </svg>
+                <span>Personal Bar</span>
+              </div>
+              <div class="amenity-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="5.5" r="2" />
+                  <path d="M12 7.5v12M8 10.5h8M5 14a7 7 0 0 0 14 0" />
+                </svg>
+                <span>Private Pier</span>
+              </div>
+              <div class="amenity-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="9" r="5" />
+                  <path d="m9.5 13.5-1.5 7 4-2 4 2-1.5-7" />
+                </svg>
+                <span>Superhost</span>
+              </div>
+              <div class="amenity-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="13" rx="2" />
+                  <path d="m10 9.5 5 2.5-5 2.5v-5Z" />
+                </svg>
+                <span>Own Cinema</span>
+              </div>
+              <div class="amenity-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 17h16M5 17a7 7 0 0 1 14 0M12 7v3M9.5 7h5M3 20h18" />
+                </svg>
+                <span>Room Service</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="similar-section detail-reveal" style="--d:6">
+        <h2 class="section-title">Similar Places to Stay</h2>
+        <div class="similar-grid" id="similarGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ============================================================
+         DATA
+         ============================================================ */
+      const SLIDES = [
+        {
+          captionTitle: 'Discover Bangkok',
+          captionDesc: "Discover Bangkok's best places to stay and visit. Find suitable ones for you and your family"
+        },
+        {
+          captionTitle: 'Places to stay',
+          captionDesc: 'Riverside teak houses, sky-high suites and quiet garden villas picked for you'
+        },
+        {
+          captionTitle: 'Places to go',
+          captionDesc: "Explore through the eyes of Bangkok's best Thai adventures"
+        }
+      ];
+
+      const STAYS = [
+        {
+          id: 1,
+          name: 'Riverside Teak Villa',
+          area: 'Khlong San, Bangkok',
+          price: '$1,300',
+          photo700: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005347_d7535a9a-29c3-4714-9c2a-4b8934ed1df2.png&w=700&q=85'
+        },
+        {
+          id: 2,
+          name: 'Baan Suan Teak House',
+          area: 'Thonburi, Bangkok',
+          price: '$1,200',
+          photo700: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005405_6867b7fa-e6ec-4c5c-a810-aea29a94cce4.png&w=700&q=85'
+        },
+        {
+          id: 3,
+          name: 'Sathorn Sky Condo',
+          area: 'Sathorn, Bangkok',
+          price: '$170',
+          photo700: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005408_78f07613-5823-4ef1-94a9-cbf8977e5c38.png&w=700&q=85'
+        },
+        {
+          id: 4,
+          name: 'Velvet Night Suite',
+          area: 'Silom, Bangkok',
+          price: '$120',
+          photo700: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005408_816e6775-3733-4270-8e1f-bbf270fe3fff.png&w=700&q=85'
+        },
+        {
+          id: 5,
+          name: 'Lantern Deck House',
+          area: 'Bang Rak, Bangkok',
+          price: '$70',
+          photo700: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005408_bf9bfa74-cb9c-4055-a632-b725670fdc9d.png&w=700&q=85'
+        },
+        {
+          id: 6,
+          name: 'Skyline Pool Cabana',
+          area: 'Sukhumvit, Bangkok',
+          price: '$105',
+          photo700: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005413_84e12590-d5b2-4676-9600-c31c6cd0b0f4.png&w=700&q=85'
+        },
+        {
+          id: 7,
+          name: 'Grand River Residence',
+          area: 'Charoen Krung, Bangkok',
+          price: '$1,300',
+          photo700: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005414_da006178-018e-4ed8-b340-f6a70f18f1bc.png&w=700&q=85'
+        },
+        {
+          id: 8,
+          name: 'Palm Court Resort',
+          area: 'Bang Na, Bangkok',
+          price: '$1,200',
+          photo700: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005417_3c7632ad-341c-4e40-b370-db3c3aaf479e.png&w=700&q=85'
+        }
+      ].map(s => ({
+        ...s,
+        photo1400: s.photo700.replace('&w=700&', '&w=1400&')
+      }));
+
+      // Preload slide 2, slide 3, and cloud image
+      [
+        'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005347_2a7781a6-ffd1-48f1-bb19-051b67063047.png&w=2400&q=85',
+        'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005347_73725010-6ca6-46d8-a732-fc33275a02e0.png&w=2400&q=85',
+        'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005635_6590354a-216c-40a2-9f84-93abe97dc7b1.png&w=2400&q=85'
+      ].forEach(src => {
+        const img = new Image();
+        img.src = src;
+      });
+
+      /* ============================================================
+         HELPERS
+         ============================================================ */
+      const clamp = (min, val, max) => Math.max(min, Math.min(val, max));
+      const easeInOutCubic = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+      function formatShortDate(d) {
+        return `${MONTHS_SHORT[d.getMonth()]} ${d.getDate()}`;
+      }
+
+      function formatFullDate(d) {
+        return `${MONTHS_SHORT[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+      }
+
+      function sameDay(a, b) {
+        return a && b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+      }
+
+      /* ============================================================
+         2. CUSTOM CURSOR
+         ============================================================ */
+      const cursorEl = document.getElementById('cursor');
+      if (window.location.search.includes('rec')) {
+        document.body.classList.add('is-rec');
+      }
+
+      let cursorVisible = false;
+      const clickableSelector = 'a, button, [role="button"], .clickable, .stay-card, .thumb-item, .search-field, .cal-day:not(.is-disabled):not(.is-empty), .detail-thumb';
+
+      let ptrNormX = 0;
+      let ptrNormY = 0;
+      let smoothPtrX = 0;
+      let smoothPtrY = 0;
+
+      document.addEventListener('pointermove', e => {
+        if (e.pointerType === 'touch') return;
+        if (!cursorVisible) {
+          cursorVisible = true;
+          cursorEl.classList.add('is-visible');
+        }
+        cursorEl.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+
+        const hit = e.target && e.target.closest ? e.target.closest(clickableSelector) : null;
+        cursorEl.classList.toggle('is-hover', Boolean(hit));
+
+        ptrNormX = (e.clientX / window.innerWidth - 0.5) * 2;
+        ptrNormY = (e.clientY / window.innerHeight - 0.5) * 2;
+      }, { passive: true });
+
+      document.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'touch') return;
+        cursorEl.classList.add('is-down');
+      });
+
+      document.addEventListener('pointerup', () => {
+        cursorEl.classList.remove('is-down');
+      });
+
+      document.addEventListener('mouseleave', () => {
+        cursorVisible = false;
+        cursorEl.classList.remove('is-visible', 'is-down');
+      });
+
+      /* ============================================================
+         4.3 RAIL LAYOUT + INTRO + 4.4 MISTY WIPE + KEN BURNS
+         ============================================================ */
+      const heroEl = document.getElementById('hero');
+      const heroSlidesEl = document.getElementById('heroSlides');
+      const slideEls = Array.from(heroSlidesEl.querySelectorAll('.slide'));
+      const photoEls = slideEls.map(s => s.querySelector('.slide-photo'));
+      const mistBandEl = document.getElementById('mistBand');
+      const cloudsBottomEl = document.getElementById('cloudsBottom');
+      const cloudTopEl = document.getElementById('cloudTop');
+      const heroRailEl = document.getElementById('heroRail');
+
+      const ringInnerEl = document.getElementById('ringInner');
+      const ringOuterEl = document.getElementById('ringOuter');
+      const thumbItems = Array.from(document.querySelectorAll('.thumb-item'));
+      const thumbScales = Array.from(document.querySelectorAll('.thumb-scale'));
+      const railConnectorEl = document.getElementById('railConnector');
+      const railCaptionEl = document.getElementById('railCaption');
+      const captionBarEl = document.getElementById('captionBar');
+      const captionCopyEl = document.getElementById('captionCopy');
+      const captionTitleEl = document.getElementById('captionTitle');
+      const captionDescEl = document.getElementById('captionDesc');
+
+      let currentSlide = 0;
+      let isWiping = false;
+      let wipeRaf = null;
+      let captionTimer = null;
+      let autoAdvanceTimer = null;
+      let liveSince = performance.now();
+
+      // Track current transform state per slide photo for seamless Ken Burns -> wipe handoff
+      const slideState = slideEls.map(() => ({ scale: 1.04, xPct: 0, yPct: 0 }));
+
+      function layoutRail() {
+        const vw = window.innerWidth;
+        const heroH = heroEl.offsetHeight;
+
+        const colX = 0.855 * vw;
+        const colTop = 74 + 0.085 * heroH;
+        const activeSize = clamp(96, 0.113 * vw, 190);
+        const inactiveSize = clamp(46, 0.054 * vw, 92);
+        const gap = Math.max(8, 0.009 * vw);
+
+        let y = colTop;
+        let activeCY = colTop + activeSize / 2;
+
+        thumbItems.forEach(item => {
+          const target = Number(item.dataset.slideTarget);
+          const active = target === currentSlide;
+          const size = active ? activeSize : inactiveSize;
+
+          item.classList.toggle('is-active', active);
+          item.style.top = `${y}px`;
+          item.style.left = `${colX - size / 2}px`;
+          item.style.width = `${size}px`;
+          item.style.height = `${size}px`;
+
+          if (active) {
+            activeCY = y + size / 2;
+          }
+          y += size + gap;
+        });
+
+        // Rings centered on active thumbnail
+        const rInner = activeSize / 2 + 0.05 * vw;
+        const rOuter = activeSize / 2 + 0.108 * vw;
+
+        ringInnerEl.style.left = `${colX - rInner}px`;
+        ringInnerEl.style.top = `${activeCY - rInner}px`;
+        ringInnerEl.style.width = `${rInner * 2}px`;
+        ringInnerEl.style.height = `${rInner * 2}px`;
+
+        ringOuterEl.style.left = `${colX - rOuter}px`;
+        ringOuterEl.style.top = `${activeCY - rOuter}px`;
+        ringOuterEl.style.width = `${rOuter * 2}px`;
+        ringOuterEl.style.height = `${rOuter * 2}px`;
+
+        // Connector line
+        const connW = Math.max(40, 0.047 * vw);
+        const connRight = (colX - activeSize / 2) - 0.008 * vw;
+        const connLeft = connRight - connW;
+
+        railConnectorEl.style.width = `${connW}px`;
+        railConnectorEl.style.left = `${connLeft}px`;
+        railConnectorEl.style.top = `${activeCY - 1.5}px`;
+
+        // Caption block: right edge >= 16px left of connector
+        const captionRightDistFromEdge = vw - (connLeft - Math.max(16, 0.014 * vw));
+        railCaptionEl.style.top = `${activeCY}px`;
+        railCaptionEl.style.right = `${captionRightDistFromEdge}px`;
+
+        const barH = Math.max(84, 0.065 * vw);
+        captionBarEl.style.height = `${barH}px`;
+      }
+
+      function revealCaption(slideIdx) {
+        captionTitleEl.textContent = SLIDES[slideIdx].captionTitle;
+        captionDescEl.textContent = SLIDES[slideIdx].captionDesc;
+        // Force instant reset before revealing
+        railConnectorEl.classList.remove('is-shown');
+        railCaptionEl.classList.remove('is-shown');
+        void railCaptionEl.offsetWidth;
+        railConnectorEl.classList.add('is-shown');
+        railCaptionEl.classList.add('is-shown');
+      }
+
+      function goToSlide(nextIdx, fromUser = false) {
+        if (nextIdx === currentSlide && !isWiping) return;
+        if (nextIdx === currentSlide && isWiping) return;
+
+        if (wipeRaf) cancelAnimationFrame(wipeRaf);
+        clearTimeout(captionTimer);
+
+        // Clean any previous transition classes
+        slideEls.forEach((el, idx) => {
+          el.classList.remove('is-under', 'is-incoming', 'is-active');
+          el.style.maskImage = '';
+          el.style.webkitMaskImage = '';
+          if (idx === currentSlide) {
+            el.classList.add('is-under');
+          }
+        });
+
+        const prevIdx = currentSlide;
+        currentSlide = nextIdx;
+
+        const outSlide = slideEls[prevIdx];
+        const inSlide = slideEls[nextIdx];
+        const outPhoto = photoEls[prevIdx];
+        const inPhoto = photoEls[nextIdx];
+
+        const outStartScale = slideState[prevIdx].scale || 1.04;
+        const outStartX = slideState[prevIdx].xPct || 0;
+        const outStartY = slideState[prevIdx].yPct || 0;
+
+        // Re-layout rail and hide connector + caption
+        layoutRail();
+        railConnectorEl.classList.remove('is-shown');
+        railCaptionEl.classList.remove('is-shown');
+
+        outSlide.classList.add('is-under');
+        inSlide.classList.add('is-incoming');
+
+        // Start incoming slide masked completely out
+        const initMask = 'linear-gradient(to left, #000 -35%, rgba(0,0,0,.6) -17.5%, transparent 0%)';
+        inSlide.style.webkitMaskImage = initMask;
+        inSlide.style.maskImage = initMask;
+
+        isWiping = true;
+        const duration = 1250;
+        const t0 = performance.now();
+
+        captionTimer = setTimeout(() => {
+          revealCaption(nextIdx);
+        }, 650);
+
+        function tick(now) {
+          const rawT = clamp(0, (now - t0) / duration, 1);
+          const p = easeInOutCubic(rawT);
+
+          // Linear gradient mask (to left): opaque up to p*135 - 35 %, 60% at midpoint, transparent at p*135 %
+          const sOpaque = p * 135 - 35;
+          const sMid = p * 135 - 17.5;
+          const sTrans = p * 135;
+          const maskStr = `linear-gradient(to left, #000 ${sOpaque.toFixed(2)}%, rgba(0,0,0,.6) ${sMid.toFixed(2)}%, transparent ${sTrans.toFixed(2)}%)`;
+          inSlide.style.webkitMaskImage = maskStr;
+          inSlide.style.maskImage = maskStr;
+
+          // Mist band riding the midpoint edge (34vw wide)
+          const mistLeftVw = 100.5 - p * 135;
+          const mistOpacity = 0.95 * Math.sin(Math.PI * rawT);
+          mistBandEl.style.transform = `translate3d(${mistLeftVw.toFixed(3)}vw, 0, 0)`;
+          mistBandEl.style.opacity = mistOpacity.toFixed(4);
+
+          // Incoming photo: scale 1.12 -> 1.04 while sliding +2% -> 0 (plus smooth pointer blend)
+          const inScale = 1.12 - 0.08 * p;
+          const inX = (1 - p) * 2 + smoothPtrX * 0.6 * p;
+          const inY = smoothPtrY * 0.5 * p;
+          inPhoto.style.transform = `translate3d(${inX.toFixed(4)}%, ${inY.toFixed(4)}%, 0) scale(${inScale.toFixed(5)})`;
+          slideState[nextIdx].scale = inScale;
+          slideState[nextIdx].xPct = inX;
+          slideState[nextIdx].yPct = inY;
+
+          // Outgoing photo: pushes +0.05 scale (1.04 -> 1.09) and drifts -2%
+          const outScale = outStartScale + 0.05 * p;
+          const outX = outStartX - 2 * p;
+          outPhoto.style.transform = `translate3d(${outX.toFixed(4)}%, ${outStartY.toFixed(4)}%, 0) scale(${outScale.toFixed(5)})`;
+          slideState[prevIdx].scale = outScale;
+          slideState[prevIdx].xPct = outX;
+
+          if (rawT < 1) {
+            wipeRaf = requestAnimationFrame(tick);
+          } else {
+            // Finalize wipe
+            isWiping = false;
+            wipeRaf = null;
+            liveSince = now;
+            inSlide.style.webkitMaskImage = '';
+            inSlide.style.maskImage = '';
+            inSlide.classList.remove('is-incoming');
+            inSlide.classList.add('is-active');
+            outSlide.classList.remove('is-under');
+            mistBandEl.style.opacity = '0';
+          }
+        }
+
+        wipeRaf = requestAnimationFrame(tick);
+
+        if (fromUser) {
+          scheduleAutoAdvance();
+        }
+      }
+
+      function scheduleAutoAdvance() {
+        clearInterval(autoAdvanceTimer);
+        autoAdvanceTimer = setInterval(() => {
+          if (document.hidden || isDetailOpen) return;
+          const next = (currentSlide + 1) % SLIDES.length;
+          goToSlide(next, false);
+        }, 5200);
+      }
+
+      thumbItems.forEach(item => {
+        item.querySelector('.thumb-btn').addEventListener('click', () => {
+          const target = Number(item.dataset.slideTarget);
+          goToSlide(target, true);
+        });
+      });
+
+      // Continuous RAF for Ken Burns + pointer parallax
+      function kenBurnsLoop(now) {
+        smoothPtrX += (ptrNormX - smoothPtrX) * 0.06;
+        smoothPtrY += (ptrNormY - smoothPtrY) * 0.06;
+
+        if (!isWiping && !isDetailOpen) {
+          const kbSec = Math.min(12, Math.max(0, (now - liveSince) / 1000));
+          const kbScale = 1.04 + kbSec * 0.0035;
+          const px = smoothPtrX * 0.6;
+          const py = smoothPtrY * 0.5;
+          photoEls[currentSlide].style.transform = `translate3d(${px.toFixed(4)}%, ${py.toFixed(4)}%, 0) scale(${kbScale.toFixed(5)})`;
+          slideState[currentSlide].scale = kbScale;
+          slideState[currentSlide].xPct = px;
+          slideState[currentSlide].yPct = py;
+        }
+        requestAnimationFrame(kenBurnsLoop);
+      }
+      requestAnimationFrame(kenBurnsLoop);
+
+      /* ============================================================
+         4.5 INTRO CHOREOGRAPHY
+         ============================================================ */
+      const searchBarEl = document.getElementById('searchBar');
+      layoutRail();
+      window.addEventListener('resize', layoutRail);
+      window.addEventListener('load', layoutRail);
+
+      function runIntro() {
+        layoutRail();
+        // Ensure initial hidden/scale(0) state is committed before transitions trigger
+        void document.body.offsetWidth;
+
+        // 250ms: title words rise from mask
+        setTimeout(() => {
+          slideEls[0].classList.remove('slide--intro-pending');
+          slideEls[0].classList.add('slide--intro-animate');
+        }, 250);
+
+        // 350ms+: thumbnails scale 0->1 staggered 140ms (CSS --td handles 350/490/630ms), rings fade in, search bar slides up
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            thumbScales.forEach(el => el.classList.add('is-ready'));
+            setTimeout(() => {
+              ringInnerEl.classList.add('is-ready');
+              ringOuterEl.classList.add('is-ready');
+              searchBarEl.classList.add('is-ready');
+            }, 350);
+          });
+        });
+
+        // 900ms: caption + connector reveal
+        setTimeout(() => {
+          revealCaption(0);
+        }, 900);
+
+        liveSince = performance.now();
+        scheduleAutoAdvance();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', runIntro);
+      } else {
+        runIntro();
+      }
+
+      /* ============================================================
+         4.6 SCROLL CHOREOGRAPHY & 3. NAV SOLID TRANSITION
+         ============================================================ */
+      const navbarEl = document.getElementById('navbar');
+      let isDetailOpen = false;
+      let scrollTicking = false;
+
+      function updateScroll() {
+        scrollTicking = false;
+        const vh = window.innerHeight || 1;
+        const rawY = window.scrollY || window.pageYOffset || 0;
+        const sy = Math.min(rawY, vh * 1.25);
+
+        // Nav turns solid past 30% of viewport height (or when detail page is open)
+        navbarEl.classList.toggle('is-solid', rawY > 0.3 * vh || isDetailOpen);
+
+        // Hero scroll choreography
+        heroSlidesEl.style.transform = `translate3d(0, ${(0.42 * sy).toFixed(2)}px, 0)`;
+
+        const cloudScale = 1 + 0.35 * (sy / vh);
+        cloudsBottomEl.style.transform = `translate3d(0, ${(-0.38 * sy).toFixed(2)}px, 0) scale(${cloudScale.toFixed(4)})`;
+
+        const topCloudOp = clamp(0, sy / (0.45 * vh), 1);
+        cloudTopEl.style.opacity = topCloudOp.toFixed(4);
+        cloudTopEl.style.transform = `translate3d(0, ${(-0.25 * sy).toFixed(2)}px, 0)`;
+
+        const railOp = clamp(0, 1 - sy / (0.5 * vh), 1);
+        heroRailEl.style.transform = `translate3d(0, ${(0.2 * sy).toFixed(2)}px, 0)`;
+        heroRailEl.style.opacity = railOp.toFixed(4);
+      }
+
+      window.addEventListener('scroll', () => {
+        if (!scrollTicking) {
+          scrollTicking = true;
+          requestAnimationFrame(updateScroll);
+        }
+      }, { passive: true });
+      updateScroll();
+
+      /* ============================================================
+         5. SEARCH BAR, CALENDAR & VISITORS POPOVERS
+         ============================================================ */
+      const searchWrapEl = document.getElementById('searchWrap');
+      const searchFields = Array.from(document.querySelectorAll('.search-field'));
+      const fieldCheckinEl = document.getElementById('fieldCheckin');
+      const fieldCheckoutEl = document.getElementById('fieldCheckout');
+      const fieldVisitorsEl = document.getElementById('fieldVisitors');
+      const subCheckinEl = document.getElementById('subCheckin');
+      const subCheckoutEl = document.getElementById('subCheckout');
+      const subVisitorsEl = document.getElementById('subVisitors');
+
+      const calPopoverEl = document.getElementById('calPopover');
+      const guestsPopoverEl = document.getElementById('guestsPopover');
+      const calMonthLabelEl = document.getElementById('calMonthLabel');
+      const calGridEl = document.getElementById('calGrid');
+      const calPrevBtn = document.getElementById('calPrev');
+      const calNextBtn = document.getElementById('calNext');
+
+      const adultsValEl = document.getElementById('adultsVal');
+      const childrenValEl = document.getElementById('childrenVal');
+      const adultsDecBtn = document.getElementById('adultsDec');
+      const adultsIncBtn = document.getElementById('adultsInc');
+      const childrenDecBtn = document.getElementById('childrenDec');
+      const childrenIncBtn = document.getElementById('childrenInc');
+
+      let calViewYear = 2026;
+      let calViewMonth = 11; // December 2026 (0-indexed)
+      let checkInDate = null;
+      let checkOutDate = null;
+      let pickingStep = 'in'; // 'in' | 'out'
+      let adultsCount = 0;
+      let childrenCount = 0;
+
+      function setActiveSearchField(fieldName) {
+        searchFields.forEach(f => f.classList.toggle('is-active', f.dataset.field === fieldName));
+      }
+
+      function closePopovers() {
+        calPopoverEl.classList.remove('is-open');
+        guestsPopoverEl.classList.remove('is-open');
+      }
+
+      function openCalPopover(step) {
+        pickingStep = step;
+        guestsPopoverEl.classList.remove('is-open');
+        calPopoverEl.classList.add('is-open');
+        renderCalendar();
+      }
+
+      function openGuestsPopover() {
+        calPopoverEl.classList.remove('is-open');
+        guestsPopoverEl.classList.add('is-open');
+        setActiveSearchField('visitors');
+      }
+
+      function renderCalendar() {
+        calMonthLabelEl.textContent = `${MONTHS[calViewMonth]} ${calViewYear}`;
+        calGridEl.innerHTML = '';
+
+        const firstOfMonth = new Date(calViewYear, calViewMonth, 1);
+        // Monday-first weekday index (0=Mon .. 6=Sun)
+        const startOffset = (firstOfMonth.getDay() + 6) % 7;
+        const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+
+        for (let i = 0; i < startOffset; i++) {
+          const empty = document.createElement('span');
+          empty.className = 'cal-day is-empty';
+          calGridEl.appendChild(empty);
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const cellDate = new Date(calViewYear, calViewMonth, day);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cal-day clickable';
+          btn.textContent = day;
+
+          const isStart = sameDay(cellDate, checkInDate);
+          const isEnd = sameDay(cellDate, checkOutDate);
+          const inRange = checkInDate && checkOutDate && cellDate > checkInDate && cellDate < checkOutDate;
+
+          // Disable dates before check-in when picking check-out
+          const disabled = (pickingStep === 'out' && checkInDate && cellDate <= checkInDate);
+
+          if (disabled) btn.classList.add('is-disabled');
+          if (isStart || isEnd) {
+            btn.classList.add('is-selected');
+            if (isStart && checkOutDate) btn.classList.add('is-range-start');
+            if (isEnd && checkInDate) btn.classList.add('is-range-end');
+          } else if (inRange) {
+            btn.classList.add('is-in-range');
+          }
+
+          btn.addEventListener('click', e => {
+            e.stopPropagation();
+            if (disabled) return;
+
+            if (pickingStep === 'in' || !checkInDate || (checkInDate && checkOutDate)) {
+              checkInDate = cellDate;
+              checkOutDate = null;
+              pickingStep = 'out';
+              subCheckinEl.textContent = formatShortDate(checkInDate);
+              subCheckinEl.classList.add('has-value');
+              subCheckoutEl.textContent = 'Add date';
+              subCheckoutEl.classList.remove('has-value');
+              setActiveSearchField('checkout');
+              renderCalendar();
+            } else {
+              checkOutDate = cellDate;
+              pickingStep = 'in';
+              subCheckoutEl.textContent = formatShortDate(checkOutDate);
+              subCheckoutEl.classList.add('has-value');
+              renderCalendar();
+              setTimeout(() => {
+                openGuestsPopover();
+              }, 220);
+            }
+          });
+
+          calGridEl.appendChild(btn);
+        }
+      }
+
+      function updateGuestsUI() {
+        adultsValEl.textContent = adultsCount;
+        childrenValEl.textContent = childrenCount;
+        adultsDecBtn.disabled = adultsCount <= 0;
+        childrenDecBtn.disabled = childrenCount <= 0;
+        const total = adultsCount + childrenCount;
+        if (total > 0) {
+          subVisitorsEl.textContent = `${total} ${total === 1 ? 'guest' : 'guests'}`;
+          subVisitorsEl.classList.add('has-value');
+        } else {
+          subVisitorsEl.textContent = 'Add guests';
+          subVisitorsEl.classList.remove('has-value');
+        }
+      }
+
+      searchFields.forEach(field => {
+        field.addEventListener('click', e => {
+          e.stopPropagation();
+          const type = field.dataset.field;
+          setActiveSearchField(type);
+          if (type === 'checkin') {
+            openCalPopover('in');
+          } else if (type === 'checkout') {
+            openCalPopover(checkInDate && !checkOutDate ? 'out' : (checkInDate ? 'out' : 'in'));
+          } else if (type === 'visitors') {
+            openGuestsPopover();
+          } else {
+            closePopovers();
+          }
+        });
+      });
+
+      calPrevBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        calViewMonth -= 1;
+        if (calViewMonth < 0) {
+          calViewMonth = 11;
+          calViewYear -= 1;
+        }
+        renderCalendar();
+      });
+
+      calNextBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        calViewMonth += 1;
+        if (calViewMonth > 11) {
+          calViewMonth = 0;
+          calViewYear += 1;
+        }
+        renderCalendar();
+      });
+
+      adultsIncBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        adultsCount = Math.min(12, adultsCount + 1);
+        updateGuestsUI();
+      });
+      adultsDecBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        adultsCount = Math.max(0, adultsCount - 1);
+        updateGuestsUI();
+      });
+      childrenIncBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        childrenCount = Math.min(10, childrenCount + 1);
+        updateGuestsUI();
+      });
+      childrenDecBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        childrenCount = Math.max(0, childrenCount - 1);
+        updateGuestsUI();
+      });
+
+      calPopoverEl.addEventListener('click', e => e.stopPropagation());
+      guestsPopoverEl.addEventListener('click', e => e.stopPropagation());
+
+      document.addEventListener('click', e => {
+        if (!e.target.closest('#searchWrap')) {
+          closePopovers();
+        }
+      });
+
+      document.getElementById('searchSend').addEventListener('click', e => {
+        e.stopPropagation();
+        closePopovers();
+        document.getElementById('stays').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      updateGuestsUI();
+
+      /* ============================================================
+         6. STAYS GRID & FAVORITES
+         ============================================================ */
+      const staysGridEl = document.getElementById('staysGrid');
+      const similarGridEl = document.getElementById('similarGrid');
+      const likedIds = new Set();
+      const bookedIds = new Set();
+      const ratedIds = new Set();
+
+      const STAR_SVG = `<svg viewBox="0 0 24 24"><path d="m12 2.5 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9L12 2.5Z"/></svg>`;
+      const HEART_SVG = `<svg viewBox="0 0 24 24"><path d="M12 20.4s-7.5-4.7-9.4-9.1C1.3 8.2 3.1 4.8 6.6 4.5c2-.2 3.8.8 5.4 2.7 1.6-1.9 3.4-2.9 5.4-2.7 3.5.3 5.3 3.7 4 6.8-1.9 4.4-9.4 9.1-9.4 9.1Z"/></svg>`;
+      const PIN_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.8-6.5-11a6.5 6.5 0 1 1 13 0c0 5.2-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.2"/></svg>`;
+
+      function createCardElement(stay, index, animateReveal = true) {
+        const slot = document.createElement('div');
+        slot.className = animateReveal ? 'card-slot' : 'card-slot is-inview';
+        const cols = window.innerWidth <= 1000 ? 2 : 4;
+        slot.style.setProperty('--cd', `${(index % cols) * 90}ms`);
+
+        const card = document.createElement('article');
+        card.className = 'stay-card clickable';
+        card.dataset.stayId = stay.id;
+
+        card.innerHTML = `
+          <img class="stay-card-img" src="${stay.photo700}" alt="${stay.name}" loading="lazy" />
+          <div class="stay-card-grad" aria-hidden="true"></div>
+          <div class="price-pill">${stay.price}<span>/night</span></div>
+          <button type="button" class="heart-btn clickable ${likedIds.has(stay.id) ? 'is-liked' : ''}" data-heart-id="${stay.id}" aria-label="Toggle favorite ${stay.name}">
+            ${HEART_SVG}
+          </button>
+          <div class="stay-card-meta">
+            <h3 class="stay-card-name">${stay.name}</h3>
+            <div class="stay-card-loc">${PIN_SVG}<span>${stay.area}</span></div>
+            <div class="stay-card-rating">
+              <span class="stars-yellow" aria-hidden="true">${STAR_SVG.repeat(5)}</span>
+              <span>4,8</span>
+            </div>
+          </div>
+        `;
+
+        const heartBtn = card.querySelector('.heart-btn');
+        heartBtn.addEventListener('click', e => {
+          e.stopPropagation();
+          toggleLike(stay.id);
+        });
+
+        card.addEventListener('click', () => {
+          openDetail(stay, card);
+        });
+
+        slot.appendChild(card);
+        return slot;
+      }
+
+      function toggleLike(id) {
+        if (likedIds.has(id)) {
+          likedIds.delete(id);
+        } else {
+          likedIds.add(id);
+        }
+        document.querySelectorAll(`[data-heart-id="${id}"]`).forEach(btn => {
+          btn.classList.toggle('is-liked', likedIds.has(id));
+        });
+        if (activeDetailStay && activeDetailStay.id === id) {
+          detailHeartBtn.classList.toggle('is-liked', likedIds.has(id));
+        }
+      }
+
+      const cardObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-inview');
+            cardObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.14 });
+
+      function renderStaysGrid(list = STAYS) {
+        staysGridEl.innerHTML = '';
+        list.forEach((stay, idx) => {
+          const slot = createCardElement(stay, idx, true);
+          staysGridEl.appendChild(slot);
+          cardObserver.observe(slot);
+        });
+      }
+
+      renderStaysGrid(STAYS);
+
+      const seeAllBtn = document.getElementById('seeAllBtn');
+      let showingSavedOnly = false;
+      seeAllBtn.addEventListener('click', () => {
+        if (likedIds.size > 0 && !showingSavedOnly) {
+          showingSavedOnly = true;
+          seeAllBtn.classList.add('is-active');
+          seeAllBtn.textContent = 'Show All (8)';
+          renderStaysGrid(STAYS.filter(s => likedIds.has(s.id)));
+        } else {
+          showingSavedOnly = false;
+          seeAllBtn.classList.remove('is-active');
+          seeAllBtn.textContent = 'See All';
+          renderStaysGrid(STAYS);
+        }
+      });
+
+      /* ============================================================
+         7. DETAIL PAGE + SHARED-ELEMENT FLIGHT
+         ============================================================ */
+      const detailPageEl = document.getElementById('detailPage');
+      const crumbCurrentEl = document.getElementById('crumbCurrent');
+      const detailMainPhotoEl = document.getElementById('detailMainPhoto');
+      const detailImgLowEl = document.getElementById('detailImgLow');
+      const detailImgHighEl = document.getElementById('detailImgHigh');
+      const detailHeartBtn = document.getElementById('detailHeartBtn');
+      const detailTitleEl = document.getElementById('detailTitle');
+      const detailAboutHeadEl = document.getElementById('detailAboutHead');
+      const detailAboutTextEl = document.getElementById('detailAboutText');
+      const detailPriceEl = document.getElementById('detailPrice');
+      const detailCheckInEl = document.getElementById('detailCheckIn');
+      const detailCheckOutEl = document.getElementById('detailCheckOut');
+      const detailGuestValEl = document.getElementById('detailGuestVal');
+      const detailGuestsSubEl = document.getElementById('detailGuestsSub');
+      const detailGuestDecBtn = document.getElementById('detailGuestDec');
+      const detailGuestIncBtn = document.getElementById('detailGuestInc');
+      const bookNowBtn = document.getElementById('bookNowBtn');
+      const rateNowBtn = document.getElementById('rateNowBtn');
+
+      let activeDetailStay = null;
+      let detailGuests = 2;
+      let activeFlightRaf = null;
+      let activeFlightClone = null;
+
+      function updateDetailGuestsUI() {
+        detailGuestValEl.textContent = detailGuests;
+        detailGuestsSubEl.textContent = `${detailGuests} ${detailGuests === 1 ? 'guest' : 'guests'}`;
+        detailGuestDecBtn.disabled = detailGuests <= 1;
+      }
+
+      detailGuestIncBtn.addEventListener('click', () => {
+        detailGuests = Math.min(12, detailGuests + 1);
+        updateDetailGuestsUI();
+      });
+
+      detailGuestDecBtn.addEventListener('click', () => {
+        detailGuests = Math.max(1, detailGuests - 1);
+        updateDetailGuestsUI();
+      });
+
+      detailHeartBtn.addEventListener('click', () => {
+        if (activeDetailStay) toggleLike(activeDetailStay.id);
+      });
+
+      bookNowBtn.addEventListener('click', () => {
+        if (!activeDetailStay) return;
+        bookedIds.add(activeDetailStay.id);
+        bookNowBtn.classList.add('is-booked');
+        bookNowBtn.textContent = 'Booked ✓';
+      });
+
+      rateNowBtn.addEventListener('click', () => {
+        if (!activeDetailStay) return;
+        ratedIds.add(activeDetailStay.id);
+        rateNowBtn.classList.add('is-rated');
+        rateNowBtn.textContent = 'Rated 5 ★';
+      });
+
+      // Interior thumbnails let user preview inside main photo
+      document.querySelectorAll('.detail-thumb').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const interiorUrl = btn.dataset.interior;
+          if (!interiorUrl) return;
+          detailImgHighEl.classList.remove('is-loaded');
+          detailImgLowEl.src = interiorUrl;
+          detailImgHighEl.src = interiorUrl;
+        });
+      });
+
+      function populateDetail(stay) {
+        activeDetailStay = stay;
+        crumbCurrentEl.textContent = `${stay.name}, ${stay.area}`;
+        detailTitleEl.textContent = stay.name;
+        detailAboutHeadEl.textContent = `About ${stay.name}`;
+        detailAboutTextEl.textContent =
+          `Tucked along the quiet bends near Thonburi and minutes from the Grand Palace and Wat Arun, ${stay.name} in ${stay.area} pairs sculpted Thai craftsmanship with serene modern comfort. Step aboard morning river ferries straight to Chinatown street food stalls, then return at dusk to unwind on a lantern-lit teak terrace above the glowing Chao Phraya skyline.`;
+
+        detailPriceEl.innerHTML = `${stay.price} <span>/night</span>`;
+
+        // Sync dates from hero search (default Dec 22 and Dec 27, 2026)
+        const dIn = checkInDate || new Date(2026, 11, 22);
+        const dOut = checkOutDate || new Date(2026, 11, 27);
+        detailCheckInEl.textContent = formatFullDate(dIn);
+        detailCheckOutEl.textContent = formatFullDate(dOut);
+
+        const searchTotal = adultsCount + childrenCount;
+        detailGuests = searchTotal > 0 ? searchTotal : 2;
+        updateDetailGuestsUI();
+
+        detailHeartBtn.classList.toggle('is-liked', likedIds.has(stay.id));
+
+        const isBooked = bookedIds.has(stay.id);
+        bookNowBtn.classList.toggle('is-booked', isBooked);
+        bookNowBtn.textContent = isBooked ? 'Booked ✓' : 'Book Now';
+
+        const isRated = ratedIds.has(stay.id);
+        rateNowBtn.classList.toggle('is-rated', isRated);
+        rateNowBtn.textContent = isRated ? 'Rated 5 ★' : 'Rate Now';
+
+        // Main photo: cached w=700 base + w=1400 layered on top
+        detailMainPhotoEl.classList.remove('is-landed');
+        detailImgHighEl.classList.remove('is-loaded');
+        detailImgLowEl.alt = stay.name;
+        detailImgHighEl.alt = stay.name;
+        detailImgLowEl.src = stay.photo700;
+        detailImgHighEl.onload = () => {
+          detailImgHighEl.classList.add('is-loaded');
+        };
+        detailImgHighEl.src = stay.photo1400;
+        if (detailImgHighEl.complete) {
+          detailImgHighEl.classList.add('is-loaded');
+        }
+
+        // Similar places to stay (4 cards)
+        similarGridEl.innerHTML = '';
+        const similar = STAYS.filter(s => s.id !== stay.id).slice(0, 4);
+        similar.forEach((sim, idx) => {
+          similarGridEl.appendChild(createCardElement(sim, idx, false));
+        });
+      }
+
+      function openDetail(stay, sourceCardEl) {
+        closePopovers();
+        if (activeFlightRaf) {
+          cancelAnimationFrame(activeFlightRaf);
+          activeFlightRaf = null;
+        }
+        if (activeFlightClone) {
+          activeFlightClone.remove();
+          activeFlightClone = null;
+        }
+
+        const fromRect = sourceCardEl.getBoundingClientRect();
+
+        // Prepare detail page at scrollTop 0 so target layout rect is exact
+        detailPageEl.classList.remove('is-revealed');
+        void detailPageEl.offsetWidth;
+        populateDetail(stay);
+        detailPageEl.scrollTop = 0;
+
+        isDetailOpen = true;
+        const scrollbarW = window.innerWidth - document.documentElement.clientWidth;
+        document.body.style.overflow = 'hidden';
+        if (scrollbarW > 0) {
+          document.body.style.paddingRight = `${scrollbarW}px`;
+          navbarEl.style.paddingRight = `calc(var(--side-pad) + ${scrollbarW}px)`;
+        }
+
+        detailPageEl.setAttribute('aria-hidden', 'false');
+        detailPageEl.classList.add('is-open');
+        updateScroll();
+
+        // Trigger staggered block reveals
+        requestAnimationFrame(() => {
+          detailPageEl.classList.add('is-revealed');
+        });
+
+        // Measure target main image rectangle
+        const toRect = detailMainPhotoEl.getBoundingClientRect();
+
+        // Launch shared-element w=700 photo flight (900ms easeInOutCubic, radius 12 -> 10)
+        const clone = document.createElement('div');
+        clone.className = 'flight-clone';
+        clone.style.left = `${fromRect.left}px`;
+        clone.style.top = `${fromRect.top}px`;
+        clone.style.width = `${fromRect.width}px`;
+        clone.style.height = `${fromRect.height}px`;
+        clone.style.borderRadius = '12px';
+
+        const cloneImg = document.createElement('img');
+        cloneImg.src = stay.photo700;
+        cloneImg.alt = stay.name;
+        clone.appendChild(cloneImg);
+        document.body.appendChild(clone);
+        activeFlightClone = clone;
+
+        const flightDuration = 900;
+        const t0 = performance.now();
+
+        function fly(now) {
+          const raw = clamp(0, (now - t0) / flightDuration, 1);
+          const p = easeInOutCubic(raw);
+
+          const curLeft = fromRect.left + (toRect.left - fromRect.left) * p;
+          const curTop = fromRect.top + (toRect.top - fromRect.top) * p;
+          const curWidth = fromRect.width + (toRect.width - fromRect.width) * p;
+          const curHeight = fromRect.height + (toRect.height - fromRect.height) * p;
+          const curRadius = 12 + (10 - 12) * p;
+
+          clone.style.left = `${curLeft}px`;
+          clone.style.top = `${curTop}px`;
+          clone.style.width = `${curWidth}px`;
+          clone.style.height = `${curHeight}px`;
+          clone.style.borderRadius = `${curRadius}px`;
+
+          if (raw < 1) {
+            activeFlightRaf = requestAnimationFrame(fly);
+          } else {
+            activeFlightRaf = null;
+            detailMainPhotoEl.classList.add('is-landed');
+            clone.remove();
+            activeFlightClone = null;
+          }
+        }
+
+        activeFlightRaf = requestAnimationFrame(fly);
+      }
+
+      function closeDetail(scrollToTop = false) {
+        if (!isDetailOpen) {
+          if (scrollToTop) window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        if (activeFlightRaf) {
+          cancelAnimationFrame(activeFlightRaf);
+          activeFlightRaf = null;
+        }
+        if (activeFlightClone) {
+          activeFlightClone.remove();
+          activeFlightClone = null;
+        }
+
+        isDetailOpen = false;
+        detailPageEl.classList.remove('is-open', 'is-revealed');
+        detailPageEl.setAttribute('aria-hidden', 'true');
+
+        setTimeout(() => {
+          if (!isDetailOpen) {
+            document.body.style.overflow = '';
+            document.body.style.paddingRight = '';
+            navbarEl.style.paddingRight = '';
+          }
+        }, 550);
+
+        updateScroll();
+
+        if (scrollToTop) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+
+      document.getElementById('crumbHome').addEventListener('click', () => closeDetail(false));
+      document.getElementById('navLogo').addEventListener('click', () => closeDetail(true));
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          closePopovers();
+          if (isDetailOpen) closeDetail(false);
+        }
+      });
+
+      /* ============================================================
+         NAVIGATION INTERACTIONS
+         ============================================================ */
+      document.querySelectorAll('.nav-link').forEach(link => {
+        link.addEventListener('click', e => {
+          e.preventDefault();
+          const target = link.dataset.nav;
+          if (target === 'apartments' || target === 'contact') {
+            closeDetail(false);
+            setTimeout(() => {
+              document.getElementById('stays').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, isDetailOpen ? 120 : 0);
+          } else if (target === 'where') {
+            closeDetail(true);
+            goToSlide(2, true);
+          }
+        });
+      });
+
+      document.getElementById('navVisitors').addEventListener('click', () => {
+        closeDetail(true);
+        setTimeout(() => {
+          openGuestsPopover();
+        }, 300);
+      });
+
+      document.getElementById('navHost').addEventListener('click', () => {
+        closeDetail(false);
+        goToSlide(1, true);
+      });
+    })();
+  </script>
+</body>
+</html>
