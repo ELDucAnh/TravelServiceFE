@@ -1,357 +1,158 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { Compass, Heart, Menu } from "lucide-react";
 import { useKrung } from "@/context/KrungContext";
 
-export function Navbar() {
+export default function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
-  const {
-    currency,
-    toggleCurrency,
-    isDetailOpen,
-    closeDetail,
-    requestSlide,
-    user,
-    logout,
-    openAuthModal,
-    bookings,
-    openConsultModal,
-    setPlannerOpen,
-  } = useKrung();
-
+  const { settings, isDetailOpen, closeDetail, likedIds, openConsultModal } = useKrung();
   const [isScrolled, setIsScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const dropdownWrapRef = useRef<HTMLDivElement | null>(null);
+  const dropdownWrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const updateScroll = () => {
-      setIsScrolled(window.scrollY > 0.3 * window.innerHeight);
-    };
-    updateScroll();
-    window.addEventListener("scroll", updateScroll, { passive: true });
-    window.addEventListener("resize", updateScroll, { passive: true });
+    const update = () => setIsScrolled(window.scrollY > window.innerHeight * 0.3);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
     return () => {
-      window.removeEventListener("scroll", updateScroll);
-      window.removeEventListener("resize", updateScroll);
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
     };
   }, []);
-
   useEffect(() => {
     if (!menuOpen) return;
-
-    const handlePointerDown = (e: PointerEvent) => {
-      if (dropdownWrapRef.current && !dropdownWrapRef.current.contains(e.target as Node)) {
-        setMenuOpen(false);
-      }
+    const outside = (e: PointerEvent) => {
+      if (!dropdownWrapRef.current?.contains(e.target as Node)) setMenuOpen(false);
     };
-
-    const handleKeyDown = (e: KeyboardEvent) => {
+    const esc = (e: KeyboardEvent) => {
       if (e.key === "Escape") setMenuOpen(false);
     };
-
-    document.addEventListener("pointerdown", handlePointerDown);
-    window.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("pointerdown", outside);
+    window.addEventListener("keydown", esc);
     return () => {
-      document.removeEventListener("pointerdown", handlePointerDown);
-      window.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("pointerdown", outside);
+      window.removeEventListener("keydown", esc);
     };
   }, [menuOpen]);
-
-  const isSolid = isScrolled || isDetailOpen || pathname !== "/";
-
-  const scrollToSection = (sectionId: string) => {
+  const close = () => {
+    setMenuOpen(false);
+    if (isDetailOpen) closeDetail(false);
+  };
+  function scrollToSection(id: string) {
+    close();
     if (pathname !== "/") {
-      router.push(`/#${sectionId}`);
+      router.push("/#" + id);
       return;
     }
-    if (isDetailOpen) {
-      closeDetail(false);
-    }
-    setTimeout(() => {
-      const target = document.getElementById(sectionId);
-      if (target) {
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-    }, isDetailOpen ? 80 : 0);
-  };
-
-  const handleDestinationsClick = () => {
-    if (pathname !== "/") {
-      router.push("/");
-      return;
-    }
-    if (isDetailOpen) {
-      closeDetail(true);
-    } else {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-    requestSlide(2, true);
-  };
-
-  const handleVisitorsClick = () => {
-    if (isDetailOpen) {
-      closeDetail(false);
-    }
-    setPlannerOpen(true);
-  };
-
-  const handleLogoClick = () => {
-    if (pathname !== "/") {
-      router.push("/");
-      return;
-    }
-    closeDetail(true);
-  };
-
-  const userDisplayFirstName = user
-    ? user.name.trim().split(/\s+/).slice(-1)[0] || user.name
-    : "";
-
+    setTimeout(
+      () => document.getElementById(id)?.scrollIntoView({ behavior: "auto", block: "start" }),
+      isDetailOpen ? 80 : 0,
+    );
+  }
+  const solid = isScrolled || isDetailOpen || pathname !== "/";
   return (
-    <header id="navbar" className={`nav${isSolid ? " is-solid" : ""}`}>
+    <header id="navbar" className={"nav" + (solid ? " is-solid" : "")}>
       <div className="nav-left">
         <button
-          type="button"
           className="nav-logo clickable"
-          onClick={handleLogoClick}
-          aria-label="Krung Travel Trang chủ"
+          onClick={() => {
+            close();
+            if (pathname !== "/") router.push("/");
+            else closeDetail(true);
+          }}
+          aria-label={settings.brandName + " Trang chủ"}
         >
-          Krung Travel
+          {settings.brandName}
         </button>
-
-        <span className="nav-divider" aria-hidden="true" />
-
-        <button
-          type="button"
-          className="nav-visitors clickable"
-          onClick={handleVisitorsClick}
-        >
-          <span>Khách Tham Quan</span>
-          <svg
-            width="13"
-            height="13"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <polyline points="6 9 12 15 18 9" />
-          </svg>
-        </button>
+        <span className="nav-divider" aria-hidden />
+        <Link href="/#journal" className="nav-visitors clickable" onClick={close}>
+          <span>{settings.heroIntroLabel || "Cẩm Nang Bangkok"}</span>
+        </Link>
       </div>
-
       <nav className="nav-center" aria-label="Điều hướng chính">
-        <button
-          type="button"
-          className="nav-link clickable"
-          onClick={() => scrollToSection("stays")}
-        >
-          Khách Sạn
+        <button className="nav-link clickable" onClick={() => scrollToSection("destinations")}>
+          Điểm Đến
         </button>
-        <button
-          type="button"
-          className="nav-link clickable"
-          onClick={handleDestinationsClick}
-        >
-          Vé Máy Bay
+        <button className="nav-link clickable" onClick={() => scrollToSection("journal")}>
+          Cẩm Nang
         </button>
-        <button
-          type="button"
-          className="nav-link clickable"
-          onClick={() => scrollToSection("journal")}
-        >
-          Combo
+        <button className="nav-link clickable" onClick={() => scrollToSection("experiences")}>
+          Trải Nghiệm
         </button>
       </nav>
-
       <div className="nav-right" ref={dropdownWrapRef}>
+        <Link href="/hanh-trinh" className="nav-host clickable" onClick={close}>
+          Hành Trình
+        </Link>
         <button
-          type="button"
-          className="nav-host clickable"
-          onClick={() => openConsultModal("Đăng ký Đối tác Khách sạn Krung Travel")}
-        >
-          Hợp Tác Khách Sạn
-        </button>
-
-        <button
-          type="button"
           className="nav-globe clickable"
-          onClick={toggleCurrency}
-          aria-label="Chuyển đổi đơn vị tiền tệ"
+          onClick={() => openConsultModal("Tư vấn & gợi ý hành trình Bangkok")}
+          aria-label="Liên hệ tư vấn lịch trình"
         >
-          <svg
-            width="15"
-            height="15"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <circle cx="12" cy="12" r="10" />
-            <line x1="2" y1="12" x2="22" y2="12" />
-            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-          </svg>
-          <span>{currency === "USD" ? "USD" : "VNĐ"}</span>
+          <Compass size={15} />
+          <span>Tư Vấn</span>
         </button>
-
         <button
-          type="button"
           className="nav-pill clickable"
-          onClick={() => setMenuOpen((prev) => !prev)}
+          onClick={() => setMenuOpen((v) => !v)}
           aria-expanded={menuOpen}
-          aria-haspopup="menu"
-          aria-label="Menu tài khoản và lịch trình"
+          aria-label="Menu điều hướng & hành trình"
         >
-          <svg
-            width="15"
-            height="15"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            aria-hidden="true"
-          >
-            <line x1="3" y1="7" x2="21" y2="7" />
-            <line x1="3" y1="12" x2="21" y2="12" />
-            <line x1="3" y1="17" x2="21" y2="17" />
-          </svg>
-
-          {user && <span className="nav-user-badge">{userDisplayFirstName}</span>}
-
-          <span className="nav-avatar" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z" />
-            </svg>
+          <Menu size={15} />
+          <span className="nav-avatar" aria-hidden>
+            <Heart size={12} fill="currentColor" />
           </span>
-
-          {bookings.length > 0 && (
-            <span className="nav-notif-dot" aria-label={`${bookings.length} yêu cầu đang lưu`}>
-              {bookings.length}
+          {likedIds.length > 0 && (
+            <span className="nav-notif-dot" aria-label={likedIds.length + " điểm đến đã lưu"}>
+              {likedIds.length}
             </span>
           )}
         </button>
-
         {menuOpen && (
-          <div className="nav-dropdown" role="menu">
-            {user ? (
-              <>
-                <div className="nav-drop-header">
-                  <div className="nav-drop-name">{user.name}</div>
-                  <div className="nav-drop-sub">{user.email}</div>
-                </div>
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="nav-drop-item clickable"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    setPlannerOpen(true);
-                  }}
-                >
-                  <span>Đặt chỗ &amp; Vé của tôi</span>
-                  {bookings.length > 0 && (
-                    <span className="nav-drop-badge">{bookings.length}</span>
-                  )}
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="nav-drop-item clickable"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    openConsultModal("Tư vấn Vé máy bay & Combo Khách sạn");
-                  }}
-                >
-                  <span>Tư vấn Combo Bay + Phòng</span>
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="nav-drop-item clickable"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    openConsultModal("Hỗ trợ đặt vé & phòng Krung Travel");
-                  }}
-                >
-                  <span>Hỗ Trợ 24/7</span>
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="nav-drop-item nav-drop-item--accent clickable"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    logout();
-                  }}
-                >
-                  <span>Đăng xuất</span>
-                </button>
-              </>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="nav-drop-item nav-drop-item--accent clickable"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    openAuthModal("login");
-                  }}
-                >
-                  <span>Đăng nhập / Đăng ký</span>
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="nav-drop-item clickable"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    setPlannerOpen(true);
-                  }}
-                >
-                  <span>Đặt chỗ &amp; Vé của tôi</span>
-                  {bookings.length > 0 && (
-                    <span className="nav-drop-badge">{bookings.length}</span>
-                  )}
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="nav-drop-item clickable"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    openConsultModal("Tư vấn Vé máy bay & Combo Khách sạn");
-                  }}
-                >
-                  <span>Tư vấn Combo Bay + Phòng</span>
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="nav-drop-item clickable"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    openConsultModal("Hỗ trợ đặt vé & phòng Krung Travel");
-                  }}
-                >
-                  <span>Hỗ Trợ 24/7</span>
-                </button>
-              </>
-            )}
+          <div className="nav-dropdown">
+            <div className="nav-drop-header">
+              <div className="nav-drop-name">{settings.brandName}</div>
+              <div className="nav-drop-sub">Cẩm nang &amp; Khám phá Bangkok</div>
+            </div>
+            <Link className="nav-drop-item clickable" href="/hanh-trinh" onClick={close}>
+              <span>Hành trình đã lưu</span>
+              {likedIds.length > 0 && <span className="nav-drop-badge">{likedIds.length}</span>}
+            </Link>
+            <Link className="nav-drop-item clickable" href="/ban-do" onClick={close}>
+              Bản đồ Bangkok
+            </Link>
+            <button
+              className="nav-drop-item clickable"
+              onClick={() => scrollToSection("destinations")}
+            >
+              Điểm đến
+            </button>
+            <button className="nav-drop-item clickable" onClick={() => scrollToSection("journal")}>
+              Bài viết &amp; Cẩm nang
+            </button>
+            <button
+              className="nav-drop-item clickable"
+              onClick={() => scrollToSection("experiences")}
+            >
+              Trải nghiệm
+            </button>
+            <button
+              className="nav-drop-item nav-drop-item--accent clickable"
+              onClick={() => {
+                setMenuOpen(false);
+                openConsultModal("Liên hệ hợp tác quảng bá điểm đến");
+              }}
+            >
+              Liên hệ &amp; Hợp tác
+            </button>
           </div>
         )}
       </div>
     </header>
   );
 }
-
-export default Navbar;

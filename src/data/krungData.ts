@@ -1,20 +1,27 @@
-import { ExperienceItem, HeroSlide, StayProperty, TravelPost } from "@/types/krung";
+import {
+  Destination,
+  ExperienceItem,
+  HeroSlide,
+  SiteSettings,
+  TestimonialItem,
+  TravelArticle,
+} from "@/types/krung";
 
 export const CLOUD_IMAGE_URL =
   "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005635_6590354a-216c-40a2-9f84-93abe97dc7b1.png&w=2400&q=85";
 
 export const INTERIOR_THUMBS = [
   {
-    url: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005420_531ca3bc-da2a-48a8-9506-30b46f6725a5.png&w=500&q=85",
-    alt: "Không gian sảnh & phòng khách sạn",
+    url: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005420_531ca3bc-da2a-48a8-9506-30b46f6725a5.png&w=700&q=85",
+    alt: "Không gian kiến trúc gỗ tếch truyền thống Thái Lan",
   },
   {
-    url: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005422_3d48e291-6d44-46fa-a18e-ab2f7c791839.png&w=500&q=85",
-    alt: "Phòng ngủ hạng Deluxe",
+    url: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005422_3d48e291-6d44-46fa-a18e-ab2f7c791839.png&w=700&q=85",
+    alt: "Góc nghỉ dưỡng ấm áp mang sắc màu nhiệt đới",
   },
   {
-    url: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005426_0b8053b2-b0af-4629-85b1-5800d8f100d0.png&w=500&q=85",
-    alt: "Ban công nhìn ra thành phố Bangkok",
+    url: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005426_0b8053b2-b0af-4629-85b1-5800d8f100d0.png&w=700&q=85",
+    alt: "Tầm nhìn toàn cảnh đường chân trời Bangkok lúc hoàng hôn",
   },
 ];
 
@@ -24,396 +31,542 @@ export const AVATARS = [
   "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005635_ce259660-2765-42ee-a5b0-3afee70b11aa.png&w=120&q=85",
 ];
 
-export const HERO_SLIDES: HeroSlide[] = [
+const HERO_PHOTO_1 =
+  "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005348_d02f5076-330a-4062-960b-b000a310d6e4.png&w=2400&q=85";
+const HERO_PHOTO_2 =
+  "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005347_2a7781a6-ffd1-48f1-bb19-051b67063047.png&w=2400&q=85";
+const HERO_PHOTO_3 =
+  "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005347_73725010-6ca6-46d8-a732-fc33275a02e0.png&w=2400&q=85";
+
+const RAIL_THUMB_0 =
+  "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005347_2697af01-b81b-4c9e-bb4f-7200cb1aa1e8.png&w=400&q=85";
+const RAIL_THUMB_1 =
+  "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005347_e2768ec3-714b-47bc-b03e-4fc6794d5dd9.png&w=400&q=85";
+const RAIL_THUMB_2 =
+  "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005347_c5667173-fd6e-4dcb-9547-6c4518e19388.png&w=400&q=85";
+
+export const DEFAULT_SITE_SETTINGS: SiteSettings = {
+  brandName: "Krung Travel",
+  brandTagline:
+    "Tạp chí & Cẩm nang quảng bá du lịch Bangkok — kể câu chuyện di sản ven sông, phố nghệ thuật, ẩm thực bản địa và lịch trình cảm hứng.",
+  heroIntroLabel: "Cẩm Nang Bangkok",
+  trustEyebrow: "Câu Chuyện Du Lịch Bản Địa",
+  trustTitle: "Vì Sao Khám Phá Bangkok Cùng Krung Travel",
+  trustDescription:
+    "Krung Travel không chạy theo số lượng tour đại trà. Mỗi địa danh, góc phố café, bến thuyền hoàng hôn hay hành trình văn hóa đều được biên tập viên bản địa trải nghiệm trực tiếp và cập nhật thường xuyên theo mùa lễ hội.",
+  stat1Value: "24+",
+  stat1Label: "Điểm đến & góc phố tinh tuyển tại Bangkok",
+  stat2Value: "4 Mùa",
+  stat2Label: "Cập nhật lễ hội & thời điểm lý tưởng quanh năm",
+  stat3Value: "100%",
+  stat3Label: "Gợi ý thực tế từ biên tập viên bản địa",
+  contactEmail: "hello@krungtravel.vn",
+  contactPhone: "0908 886 246",
+  officeAddress: "Khlong San, Bangkok · Quận 1, TP.HCM",
+};
+
+export const SEED_HERO_SLIDES: Omit<HeroSlide, "id" | "updatedAt">[] = [
   {
-    index: 0,
+    slideOrder: 0,
     titleLines: ["CHÀO MỪNG ĐẾN BANGKOK"],
     titleVariant: "1",
-    photoUrl:
-      "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005348_d02f5076-330a-4062-960b-b000a310d6e4.png&w=2400&q=85",
+    photoUrl: HERO_PHOTO_1,
     photoPosition: "center 62%",
-    captionTitle: "Vé Bay & Khách Sạn",
+    captionTitle: "Di Sản Ven Sông",
     captionDesc:
-      "Đặt vé máy bay, khách sạn Bangkok và Combo Tiết Kiệm đồng bộ trong một giao dịch duy nhất.",
-    thumbLabel: "Đặt vé máy bay & khách sạn Bangkok",
+      "Lắng nghe nhịp thở Chao Phraya qua những ngôi chùa cổ, bến thuyền gỗ và ánh hoàng hôn vàng rực.",
+    thumbUrl: RAIL_THUMB_2,
+    thumbLabel: "Di sản & hoàng hôn ven sông Bangkok",
+    isActive: true,
   },
   {
-    index: 1,
-    titleLines: ["CHỌN KHÁCH SẠN ĐẸP"],
+    slideOrder: 1,
+    titleLines: ["NHỊP SỐNG PHỐ CỔ"],
     titleVariant: "2",
-    photoUrl:
-      "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005347_2a7781a6-ffd1-48f1-bb19-051b67063047.png&w=2400&q=85",
+    photoUrl: HERO_PHOTO_2,
     photoPosition: "center 55%",
-    captionTitle: "Khách Sạn Tuyển Chọn",
+    captionTitle: "Văn Hóa & Kiến Trúc",
     captionDesc:
-      "Từ khách sạn boutique trung tâm đến biệt thự ven sông, giá cuối minh bạch cùng ưu đãi thành viên.",
-    thumbLabel: "Khách sạn & khu nghỉ dưỡng Bangkok",
+      "Khám phá những con hẻm sáng tạo tại Charoen Krung, Khlong San và các khu vườn nhiệt đới giữa lòng đô thị.",
+    thumbUrl: RAIL_THUMB_1,
+    thumbLabel: "Kiến trúc gỗ tếch & khu vườn Bangkok",
+    isActive: true,
   },
   {
-    index: 2,
-    titleLines: ["COMBO BAY", "& PHÒNG"],
+    slideOrder: 2,
+    titleLines: ["SẮC MÀU", "ẨM THỰC ĐÊM"],
     titleVariant: "3",
-    photoUrl:
-      "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005347_73725010-6ca6-46d8-a732-fc33275a02e0.png&w=2400&q=85",
+    photoUrl: HERO_PHOTO_3,
     photoPosition: "center 40%",
-    captionTitle: "Combo Tiết Kiệm 15%",
+    captionTitle: "Chợ Đêm & Skybar",
     captionDesc:
-      "Gộp vé máy bay khứ hồi và khách sạn Bangkok đồng bộ giờ bay, tiết kiệm hơn hẳn khi đặt lẻ.",
-    thumbLabel: "Combo Vé Máy Bay + Khách Sạn",
+      "Từ khu phố đèn lồng Yaowarat đến tầm nhìn tầng mây Silom – nơi Bangkok rực sáng đến tận khuya.",
+    thumbUrl: RAIL_THUMB_0,
+    thumbLabel: "Ẩm thực đêm & đường chân trời Bangkok",
+    isActive: true,
   },
 ];
 
-export const RAIL_THUMBNAILS = [
+export const SEED_DESTINATIONS: Omit<Destination, "id" | "createdAt" | "updatedAt" | "rating" | "reviewsCount" | "likesCount">[] = [
   {
-    slideTarget: 2,
-    order: 0,
-    alt: "Combo Vé Máy Bay & Khách Sạn Bangkok",
-    url: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005347_2697af01-b81b-4c9e-bb4f-7200cb1aa1e8.png&w=400&q=85",
-  },
-  {
-    slideTarget: 1,
-    order: 1,
-    alt: "Khách sạn trung tâm & ven sông Bangkok",
-    url: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005347_e2768ec3-714b-47bc-b03e-4fc6794d5dd9.png&w=400&q=85",
-  },
-  {
-    slideTarget: 0,
-    order: 2,
-    alt: "Vé máy bay & Lưu trú Bangkok",
-    url: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005347_c5667173-fd6e-4dcb-9547-6c4518e19388.png&w=400&q=85",
-  },
-];
-
-const RAW_STAYS: Omit<StayProperty, "photo1400">[] = [
-  {
-    id: 1,
-    name: "Riverside Teak Villa",
+    slug: "song-chao-phraya-khlong-san",
+    name: "Ven Sông Khlong San & Bến Gỗ Cổ",
     area: "Khlong San, Bangkok",
     districtKey: "riverside",
-    category: "Khách sạn 5★ ven sông",
-    priceUsd: 1300,
-    priceLabel: "$1,300",
-    rating: "4,8",
-    reviewsCount: 128,
+    categoryKey: "heritage",
+    categoryLabel: "Di sản & Ven sông",
+    bestTime: "Hoàng hôn · 16:30 – 19:00",
+    durationSuggest: "Nửa ngày",
+
     photo700:
       "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005347_d7535a9a-29c3-4714-9c2a-4b8934ed1df2.png&w=700&q=85",
-    tagline: "Hỗ trợ Combo Vé Máy Bay + Phòng tiết kiệm đến 15%",
+    photo1400:
+      "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005347_d7535a9a-29c3-4714-9c2a-4b8934ed1df2.png&w=1400&q=85",
+    gallery: [],
+    tagline: "Dòng sông huyền thoại ôm trọn những ngôi nhà gỗ tếch và không gian nghệ thuật ven bờ",
     about:
-      "Nằm bên bờ sông Chao Phraya thuộc quận Khlong San và kết nối nhanh từ sân bay Suvarnabhumi (BKK), Riverside Teak Villa cung cấp phòng suite hướng sông chuẩn 5 sao. Bạn có thể đặt lẻ từng đêm với chính sách hủy phòng linh hoạt hoặc gộp chung vé máy bay khứ hồi trong một giao dịch để nhận ưu đãi Combo lên đến 15%.",
-    highlights: ["Giảm 15% khi đặt Combo", "Hủy phòng miễn phí trước 48h", "Cách sân bay BKK 35 phút"],
+      "Nằm bên bờ Tây sông Chao Phraya, Khlong San lưu giữ trọn vẹn vẻ trầm mặc của Bangkok xưa với những ngôi nhà gỗ tếch soi bóng mặt nước, xưởng gốm thủ công và các không gian sáng tạo như Lhong 1919 hay Jam Factory. Đứng trên bến gỗ vào lúc mặt trời lặn, du khách sẽ thấy những chuyến phà chậm rãi lướt qua nền trời nhuộm cam rực rỡ.",
+    highlights: [
+      "Ngắm hoàng hôn trên sông Chao Phraya",
+      "Không gian nghệ thuật Lhong 1919",
+      "Trải nghiệm phà địa phương giá chỉ vài baht",
+    ],
+    tips: [
+      "Nên đi tuyến BTS Gold Line tới trạm Charoen Nakhon rồi đi bộ ra bến sông.",
+      "Khung giờ 17:00 – 18:15 có ánh sáng vàng đẹp nhất để chụp ảnh kiến trúc gỗ.",
+      "Kết hợp ghé chợ đêm ven sông hoặc quán café thủ công trong hẻm nhỏ gần bến.",
+    ],
+    featured: true,
+    isPublished: true,
   },
   {
-    id: 2,
-    name: "Baan Suan Teak House",
+    slug: "vuon-nhiet-doi-thonburi",
+    name: "Kênh Đào Xanh & Vườn Cổ Thonburi",
     area: "Thonburi, Bangkok",
     districtKey: "riverside",
-    category: "Khách sạn nghỉ dưỡng",
-    priceUsd: 1200,
-    priceLabel: "$1,200",
-    rating: "4,8",
-    reviewsCount: 96,
+    categoryKey: "nature",
+    categoryLabel: "Thiên nhiên & Văn hóa",
+    bestTime: "Buổi sáng · 07:30 – 11:30",
+    durationSuggest: "3 – 4 giờ",
+
     photo700:
       "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005405_6867b7fa-e6ec-4c5c-a810-aea29a94cce4.png&w=700&q=85",
-    tagline: "Phòng gia đình rộng rãi · Đồng bộ giờ nhận phòng theo chuyến bay",
+    photo1400:
+      "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005405_6867b7fa-e6ec-4c5c-a810-aea29a94cce4.png&w=1400&q=85",
+    gallery: [],
+    tagline: "Bangkok chậm nhịp giữa hệ thống kênh rạch xanh mát và nhà sàn gỗ trăm năm",
     about:
-      "Tọa lạc tại khu vườn yên tĩnh Thonburi, Baan Suan Teak House nổi bật với các hạng phòng gia đình liền kề, bữa sáng tự chọn miễn phí và tùy chọn nhận phòng sớm khớp với giờ hạ cánh chuyến bay từ Việt Nam. Hỗ trợ xuất hóa đơn điện tử tức thì và đổi ngày lưu trú linh hoạt.",
-    highlights: ["Bao gồm bữa sáng mỗi ngày", "Hỗ trợ Check-in sớm", "Phòng gia đình 4–6 khách"],
+      "Ít ai biết phía bên kia bờ sông lại ẩn giấu một Bangkok xanh mướt với mạng lưới kênh rạch (Khlong) đan xen giữa vườn cây ăn trái, nhà sàn gỗ truyền thống và những ngôi chùa cổ ít khách du lịch. Thonburi mang đến cảm giác thanh bình hiếm có, tách biệt hoàn toàn khỏi nhịp sống hối hả của các khu thương mại trung tâm.",
+    highlights: [
+      "Dạo thuyền đuôi dài xuyên kênh Khlong Bangkok Noi",
+      "Ghé nhà nghệ sĩ Baan Silapin xem múa rối cổ truyền",
+      "Thưởng thức món Thái gia truyền ven kênh",
+    ],
+    tips: [
+      "Khởi hành từ sáng sớm để không khí mát mẻ và tránh nắng trưa.",
+      "Mang theo tiền mặt lẻ để mua trái cây tươi hoặc đồ thủ công trên thuyền.",
+      "Rất phù hợp cho gia đình và người yêu nhiếp ảnh đời thường.",
+    ],
+    featured: true,
+    isPublished: true,
   },
   {
-    id: 3,
-    name: "Sathorn Sky Condo",
+    slug: "duong-chan-troi-sathorn",
+    name: "Đường Chân Trời & Phố Nghệ Thuật Sathorn",
     area: "Sathorn, Bangkok",
     districtKey: "silom",
-    category: "Khách sạn căn hộ 4★",
-    priceUsd: 170,
-    priceLabel: "$170",
-    rating: "4,8",
-    reviewsCount: 214,
+    categoryKey: "lifestyle",
+    categoryLabel: "Kiến trúc & Đô thị",
+    bestTime: "Chiều muộn · 16:00 – 21:30",
+    durationSuggest: "Buổi tối",
+
     photo700:
       "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005408_78f07613-5823-4ef1-94a9-cbf8977e5c38.png&w=700&q=85",
-    tagline: "Cách BTS Chong Nonsi 3 phút · Bán chạy nhất gói Combo cuối tuần",
+    photo1400:
+      "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005408_78f07613-5823-4ef1-94a9-cbf8977e5c38.png&w=1400&q=85",
+    gallery: [],
+    tagline: "Giao điểm giữa những tòa tháp kính hiện đại, phòng trưng bày và rooftop ngắm thành phố",
     about:
-      "Sathorn Sky Condo là khách sạn căn hộ tầng cao được yêu thích hàng đầu bởi du khách công tác lẫn cặp đôi từ TP.HCM và Hà Nội. Vị trí ngay trục BTS Chong Nonsi giúp di chuyển thẳng về sân bay nhanh chóng, giá phòng minh bạch đã gồm thuế phí và hỗ trợ gộp vé máy bay khứ hồi cực kỳ tiết kiệm.",
-    highlights: ["Gần ga BTS Chong Nonsi", "Giá đã bao gồm thuế phí", "Thanh toán thẻ / chuyển khoản"],
+      "Sathorn là đại diện cho diện mạo đương đại của Bangkok: những đại lộ rợp bóng cây xen kẽ biệt thự thuộc địa trăm tuổi, các gallery nghệ thuật đương đại và tầng quan sát ngắm toàn cảnh thành phố 360 độ. Khi thành phố lên đèn, cả khu vực biến thành bữa tiệc ánh sáng rực rỡ.",
+    highlights: [
+      "Tầm nhìn toàn cảnh Bangkok từ các tầng cao",
+      "Khám phá biệt thự di sản The House on Sathorn",
+      "Kết nối thuận tiện bằng tuyến BTS Chong Nonsi",
+    ],
+    tips: [
+      "Ghé trước 17:30 để bắt khoảnh khắc chuyển giao từ hoàng hôn sang đêm.",
+      "Trang phục lịch sự nếu bạn dự định ghé các rooftop bar hoặc nhà hàng fine dining.",
+      "Buổi sáng cuối tuần có thể dạo bộ dọc các con soi yên tĩnh quanh Sathorn Soi 10.",
+    ],
+    featured: true,
+    isPublished: true,
   },
   {
-    id: 4,
-    name: "Velvet Night Suite",
+    slug: "pho-dem-silom-lumpini",
+    name: "Phố Ẩm Thực Đêm Silom & Công Viên Lumpini",
     area: "Silom, Bangkok",
     districtKey: "silom",
-    category: "Khách sạn boutique 4★",
-    priceUsd: 120,
-    priceLabel: "$120",
-    rating: "4,8",
-    reviewsCount: 165,
+    categoryKey: "cuisine",
+    categoryLabel: "Ẩm thực & Đời sống",
+    bestTime: "Sáng sớm hoặc Đêm · 18:00 – 23:00",
+    durationSuggest: "3 giờ",
+
     photo700:
       "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005408_816e6775-3733-4270-8e1f-bbf270fe3fff.png&w=700&q=85",
-    tagline: "Trung tâm Silom · Nhận xác nhận đặt phòng tức thì",
+    photo1400:
+      "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005408_816e6775-3733-4270-8e1f-bbf270fe3fff.png&w=1400&q=85",
+    gallery: [],
+    tagline: "Hai thái cực quyến rũ: lá phổi xanh bình yên ban ngày và thiên đường ẩm thực khi đêm xuống",
     about:
-      "Nằm giữa trung tâm Silom gần công viên Lumpini và các trạm trung chuyển tàu điện MRT/BTS, Velvet Night Suite mang đến các phòng Deluxe ấm cúng với nhận phòng 24 giờ cho các chuyến bay đêm. Đặt trực tuyến với mã xác nhận phòng gửi qua email ngay lập tức.",
-    highlights: ["Xác nhận đặt phòng tức thì", "Lễ tân 24h cho chuyến bay đêm", "Wi-Fi tốc độ cao miễn phí"],
+      "Silom sở hữu nhịp điệu kép đầy thú vị. Sáng sớm, công viên Lumpini rợp bóng cổ thụ là nơi người dân địa phương tập thái cực quyền và chèo thuyền bên hồ. Chiều tối, các con hẻm quanh Sala Daeng và Convent Road lại bừng tỉnh với hương vị Pad Thai, Som Tum, xôi xoài và hàng chục quán ăn gia truyền nức tiếng.",
+    highlights: [
+      "Đi dạo công viên Lumpini rộng 57 hecta",
+      "Food tour ẩm thực đêm quanh Soi Convent",
+      "Kết hợp tham quan cầu bộ hành Green Bridge",
+    ],
+    tips: [
+      "Đến công viên Lumpini từ 06:30 – 08:30 để cảm nhận nhịp sống buổi sáng của người Bangkok.",
+      "Tuyến đường Green Bridge nối thẳng từ Lumpini sang công viên Benjakitti rất đẹp để đi bộ.",
+      "Thử trà sữa Thái pha tay và bánh Roti chuối tại các xe đẩy quanh Sala Daeng.",
+    ],
+    featured: true,
+    isPublished: true,
   },
   {
-    id: 5,
-    name: "Lantern Deck House",
+    slug: "pho-co-bang-rak-charoen-krung",
+    name: "Khu Phố Di Sản Bang Rak & Bến Đèn Lồng",
     area: "Bang Rak, Bangkok",
     districtKey: "riverside",
-    category: "Khách sạn tiết kiệm 3★",
-    priceUsd: 70,
-    priceLabel: "$70",
-    rating: "4,8",
-    reviewsCount: 184,
+    categoryKey: "cuisine",
+    categoryLabel: "Di sản & Ẩm thực",
+    bestTime: "Cả ngày · Đẹp nhất chiều tối",
+    durationSuggest: "Nửa ngày",
+
     photo700:
       "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005408_bf9bfa74-cb9c-4055-a632-b725670fdc9d.png&w=700&q=85",
-    tagline: "Giá tốt nhất khu Bang Rak · Phù hợp săn Deal Vé + Phòng",
+    photo1400:
+      "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005408_bf9bfa74-cb9c-4055-a632-b725670fdc9d.png&w=1400&q=85",
+    gallery: [],
+    tagline: "Con phố trăm năm tuổi giao thoa văn hóa Thái – Hoa – Âu với những tiệm ăn đạt Michelin Bib Gourmand",
     about:
-      "Lựa chọn kinh tế thông minh ngay trung tâm Bang Rak, cách ga BTS Saphan Taksin vài phút đi bộ. Lantern Deck House sở hữu phòng sạch đẹp, yên tĩnh và thường xuyên áp dụng mã giảm giá cuối tuần khi kết hợp cùng vé máy bay khứ hồi đi Bangkok.",
-    highlights: ["Mức giá tối ưu nhất", "Gần BTS Saphan Taksin", "Áp dụng mã giảm thành viên"],
+      "Bang Rak – nghĩa là 'Ngôi làng Tình yêu' – là một trong những khu phố cổ đa văn hóa lâu đời nhất Bangkok. Từ những tòa nhà bưu điện cổ kính, nhà thờ Assumption đến các tiệm vịt quay, hủ tiếu gia truyền hơn 60 năm tuổi, mỗi bước chân tại Bang Rak đều mang lại cảm giác như lạc vào cuốn phim điện ảnh Hong Kong pha sắc thái nhiệt đới.",
+    highlights: [
+      "Tản bộ đại lộ cổ xưa nhất Bangkok – Charoen Krung",
+      "Khám phá nghệ thuật đường phố (Street Art) khu Talat Noi",
+      "Thưởng thức các tiệm ăn gia truyền lâu đời",
+    ],
+    tips: [
+      "Xuống tại ga BTS Saphan Taksin, sau đó đi bộ ngược lên Talat Noi khoảng 15 phút.",
+      "Đừng bỏ lỡ quán cà phê nằm trong gara ô tô cổ tại Talat Noi.",
+      "Các tiệm ăn truyền thống ở Bang Rak thường hết món sớm vào tầm 14:00 hoặc 20:30.",
+    ],
+    featured: true,
+    isPublished: true,
   },
   {
-    id: 6,
-    name: "Skyline Pool Cabana",
+    slug: "pho-ca-phe-thonglor-sukhumvit",
+    name: "Tổ Hợp Sáng Tạo & Phố Café Thonglor",
     area: "Sukhumvit, Bangkok",
     districtKey: "sukhumvit",
-    category: "Khách sạn hiện đại 4★",
-    priceUsd: 105,
-    priceLabel: "$105",
-    rating: "4,8",
-    reviewsCount: 149,
+    categoryKey: "lifestyle",
+    categoryLabel: "Nghệ thuật & Café",
+    bestTime: "10:00 – 20:00",
+    durationSuggest: "Nửa ngày",
+
     photo700:
       "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005413_84e12590-d5b2-4676-9600-c31c6cd0b0f4.png&w=700&q=85",
-    tagline: "Khu Sukhumvit – Thonglor · Tiện kết nối Airport Rail Link",
+    photo1400:
+      "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005413_84e12590-d5b2-4676-9600-c31c6cd0b0f4.png&w=1400&q=85",
+    gallery: [],
+    tagline: "Thủ phủ phong cách sống mới của giới trẻ Bangkok với café specialty, concept store và thiết kế xanh",
     about:
-      "Tọa lạc trên trục Sukhumvit sầm uất, Skyline Pool Cabana kết nối thuận tiện với tuyến tàu sân bay Airport Rail Link và BTS Thonglor. Hồ bơi tầng thượng miễn phí cho toàn bộ khách lưu trú, hỗ trợ thay đổi ngày nhận phòng linh hoạt khi chuyến bay đổi giờ.",
-    highlights: ["Kết nối nhanh tàu sân bay", "Hồ bơi tầng thượng", "Đổi ngày phòng dễ dàng"],
+      "Nằm dọc trục Sukhumvit từ Phrom Phong đến Thonglor – Ekkamai, khu vực này tập trung dày đặc các tổ hợp cộng đồng kiến trúc mở như theCOMMONS, hiệu sách độc lập, studio gốm và những quán cà phê rang xay thủ công tinh tế. Đây là lát cắt trẻ trung, đầy cảm hứng sáng tạo của Bangkok đương đại.",
+    highlights: [
+      "Trải nghiệm không gian mở tại theCOMMONS Thonglor",
+      "Khám phá chuỗi café specialty & bakery thủ công",
+      "Dạo các boutique thời trang thiết kế nội địa Thái",
+    ],
+    tips: [
+      "Đi BTS đến ga Thong Lo rồi bắt xe tuk-tuk điện MuvMi di chuyển giữa các ngõ.",
+      "Cuối tuần thường có phiên chợ thủ công và nhạc acoustic ngoài trời.",
+      "Buổi chiều muộn là thời điểm lý tưởng để chụp ảnh tại các sân vườn café.",
+    ],
+    featured: true,
+    isPublished: true,
   },
   {
-    id: 7,
-    name: "Grand River Residence",
+    slug: "dai-lo-nghe-thuat-charoen-krung",
+    name: "Hành Lang Nghệ Thuật Charoen Krung",
     area: "Charoen Krung, Bangkok",
-    districtKey: "riverside",
-    category: "Khách sạn hạng sang 5★",
-    priceUsd: 1300,
-    priceLabel: "$1,300",
-    rating: "4,8",
-    reviewsCount: 88,
+    districtKey: "oldtown",
+    categoryKey: "heritage",
+    categoryLabel: "Nghệ thuật & Di sản",
+    bestTime: "09:30 – 18:00",
+    durationSuggest: "3 – 4 giờ",
+
     photo700:
       "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005414_da006178-018e-4ed8-b340-f6a70f18f1bc.png&w=700&q=85",
-    tagline: "Suite 3 phòng ngủ · Ưu đãi Combo hạng Thương gia + Khách sạn",
+    photo1400:
+      "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005414_da006178-018e-4ed8-b340-f6a70f18f1bc.png&w=1400&q=85",
+    gallery: [],
+    tagline: "Nơi di sản thương cảng thế kỷ 19 hồi sinh thành quận sáng tạo rực rỡ sắc màu",
     about:
-      "Grand River Residence trên đại lộ Charoen Krung mang đến không gian lưu trú chuẩn 5 sao cho nhóm bạn và gia đình đông thành viên. Dễ dàng kết hợp cùng vé máy bay hạng Phổ thông Đặc biệt hoặc Thương gia để hưởng trọn gói dịch vụ ưu tiên tại sân bay và khách sạn.",
-    highlights: ["Hạng Suite 3 phòng ngủ", "Gói Combo vé Thương gia", "Thanh toán an toàn 24/7"],
+      "Charoen Krung – con đường trải nhựa đầu tiên của Xiêm La – ngày nay là trái tim của Tuần lễ Thiết kế Bangkok (Bangkok Design Week). Các dãy phố cổ được khoác áo mới bằng triển lãm nhiếp ảnh, bảo tàng thiết kế TCDC và tổ hợp River City Bangkok bên sông.",
+    highlights: [
+      "Tham quan tổ hợp triển lãm River City Bangkok",
+      "Check-in tòa nhà Bưu điện Trung tâm (TCDC)",
+      "Dạo các con hẻm bích họa tại Soi Charoen Krung 30–32",
+    ],
+    tips: [
+      "Nên kiểm tra lịch triển lãm miễn phí tại River City trước khi ghé.",
+      "Có thể kết hợp đi thuyền từ bến Si Phraya sang khu vực ICONSIAM đối diện.",
+      "Mang giày bệt êm chân vì trải nghiệm tuyệt nhất là đi bộ dọc tuyến phố.",
+    ],
+    featured: true,
+    isPublished: true,
   },
   {
-    id: 8,
-    name: "Palm Court Resort",
-    area: "Bang Na, Bangkok",
+    slug: "oc-dao-xanh-bang-kachao-bang-na",
+    name: "Ốc Đảo Xanh Bang Kachao & Rừng Dừa Bang Na",
+    area: "Bang Na – Phra Pradaeng, Bangkok",
     districtKey: "bangna",
-    category: "Resort gần sân bay BKK",
-    priceUsd: 1200,
-    priceLabel: "$1,200",
-    rating: "4,8",
-    reviewsCount: 112,
+    categoryKey: "nature",
+    categoryLabel: "Sinh thái & Thư giãn",
+    bestTime: "07:00 – 16:00 · Cuối tuần",
+    durationSuggest: "1 ngày",
+
     photo700:
       "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005417_3c7632ad-341c-4e40-b370-db3c3aaf479e.png&w=700&q=85",
-    tagline: "Chỉ 20 phút tới sân bay Suvarnabhumi · Phù hợp bay sáng sớm",
+    photo1400:
+      "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261115_005417_3c7632ad-341c-4e40-b370-db3c3aaf479e.png&w=1400&q=85",
+    gallery: [],
+    tagline: "Lá phổi xanh hình trái tim ngay sát rìa Đông Bangkok — nơi đạp xe xuyên rừng dừa và chợ nổi cuối tuần",
     about:
-      "Nằm ở phía Đông Bangkok tại khu Bang Na, Palm Court Resort chỉ cách sân bay quốc tế Suvarnabhumi (BKK) khoảng 20 phút di chuyển. Rất lý tưởng để nghỉ ngơi trước chuyến bay sớm hoặc đặt trọn gói Combo Vé máy bay + Khách sạn nhiều đêm với mức giá ưu đãi.",
-    highlights: ["Cách sân bay BKK 20 phút", "Check-out muộn linh hoạt", "Hủy miễn phí tùy hạng phòng"],
+      "Chỉ cách khu Bang Na vài phút đi phà ngang sông, Bang Kachao mở ra một thế giới hoàn toàn khác với những con đường bê tông nhỏ nâng cao len lỏi giữa rừng đước, rặng dừa và công viên Sri Nakhon Khuean Khan. Vào thứ Bảy và Chủ Nhật, chợ nổi Bang Nam Phueng rộn ràng với hàng trăm món bánh truyền thống và sản vật địa phương.",
+    highlights: [
+      "Đạp xe trên đường mòn xuyên rừng dừa nhiệt đới",
+      "Khám phá chợ nổi cuối tuần Bang Nam Phueng",
+      "Ngắm tháp quan sát chim giữa công viên sinh thái",
+    ],
+    tips: [
+      "Đi BTS đến ga Bang Na, sau đó đi taxi ngắn ra bến phà Wat Bang Na Nok.",
+      "Thuê xe đạp ngay tại bến phà với giá rất rẻ và nhận bản đồ tuyến đường xanh.",
+      "Nếu muốn đi chợ nổi Bang Nam Phueng, hãy lên lịch vào sáng thứ Bảy hoặc Chủ Nhật.",
+    ],
+    featured: true,
+    isPublished: true,
   },
 ];
 
-export const STAYS: StayProperty[] = RAW_STAYS.map((s) => ({
-  ...s,
-  photo1400: s.photo700.replace("&w=700&", "&w=1400&"),
-}));
-
-export const TRAVEL_POSTS: TravelPost[] = [
+export const SEED_ARTICLES: Omit<TravelArticle, "id" | "createdAt" | "updatedAt">[] = [
   {
-    id: "combo-sgn-bkk-4n3d",
-    badge: "Combo Tiết Kiệm · Giảm 15%",
-    duration: "Vé Khứ Hồi + 3 Đêm Phòng",
-    title: "Combo Bay + Khách Sạn 4N3Đ: TP.HCM (SGN) – Bangkok & Riverside Villa",
+    slug: "48-gio-lang-thang-ben-bo-chao-phraya",
+    badge: "Lịch Trình Gợi Ý · 2N1Đ",
+    readTime: "6 phút đọc",
+    category: "Lịch trình",
+    title: "48 Giờ Lãng Du Ven Sông Chao Phraya: Từ Phố Cổ Đến Hoàng Hôn",
     subtitle:
-      "Đặt gộp vé máy bay thẳng khứ hồi và 3 đêm phòng hướng sông chỉ trong một giao dịch — tiết kiệm đến 15% so với đặt lẻ từng dịch vụ.",
-    coverUrl: HERO_SLIDES[0].photoUrl,
-    author: "Ploy Sirikul · Bộ phận Vé & Khách sạn",
+      "Hành trình chậm rãi dọc hai bờ sông huyền thoại của Bangkok — nơi chùa cổ, xưởng sáng tạo và những bữa tối bên bến gỗ hòa quyện thành ký ức khó quên.",
+    content: `Bangkok không chỉ có những trung tâm mua sắm sầm uất. Nếu bạn chỉ có 48 giờ để cảm nhận linh hồn của thành phố này, hãy bắt đầu từ dòng sông Chao Phraya — mạch sống lịch sử suốt hơn hai thế kỷ của vùng đất Krung Thep.
+
+Buổi sáng đầu tiên, hãy lên chuyến tàu Chao Phraya Express Boat cờ cam từ bến Sathorn. Gió sông mát rượi và tiếng sóng vỗ mạn thuyền sẽ đưa bạn qua những mảng kiến trúc đan xen giữa tháp kính hiện đại và mái chùa dát vàng lấp lánh dưới nắng sớm. Điểm dừng chân lý tưởng là khu vực Tha Tien và Wat Arun bên kia bờ Thonburi.
+
+Khi ánh nắng dịu xuống vào khoảng 16:30, hãy quay về bờ Khlong San hoặc Talat Noi. Đây là lúc các con hẻm cổ trầm mặc lên đèn, mùi cà phê rang quyện cùng hương đồ nướng đường phố lan tỏa khắp không gian.`,
+    coverUrl: HERO_PHOTO_1,
+    author: "Ploy Sirikul · Biên tập viên Văn hóa",
     authorAvatar: AVATARS[0],
-    priceEstimate: "Từ $890 / khách",
-    relatedStayId: 1,
+    seasonTag: "Đẹp nhất: Tháng 11 – Tháng 2",
+    relatedDestinationId: 1,
     highlights: [
-      "Vé máy bay khứ hồi SGN ⇄ BKK (đã gồm thuế phí & 7kg xách tay + 20kg ký gửi)",
-      "03 đêm nghỉ tại Riverside Teak Villa hoặc khách sạn 5★ tương đương",
-      "Đồng bộ giờ hạ cánh với giờ nhận phòng, hạn chế rủi ro hết vé mùa cao điểm",
+      "Trải nghiệm tuyến thuyền sông Chao Phraya Express ngắm toàn cảnh phố cổ",
+      "Kết hợp tham quan Wat Arun lúc nắng sáng và Lhong 1919 lúc hoàng hôn",
+      "Gợi ý các góc ngắm thành phố không quá đông đúc bên bờ Tây",
     ],
     itinerary: [
       {
-        day: "Chặng đi",
-        title: "Bay thẳng TP.HCM (SGN) → Suvarnabhumi (BKK) & Nhận phòng",
+        day: "Sáng Ngày 1",
+        title: "Xuôi dòng Chao Phraya từ Sathorn đến Tha Tien",
         detail:
-          "Khởi hành chuyến bay sáng hoặc trưa tùy chọn hãng bay; vé điện tử & mã xác nhận phòng đồng bộ gửi về email ngay sau khi đặt.",
+          "Khởi hành lúc 07:30 bằng thuyền công cộng, tham quan khu vực Wat Pho và qua phà ngang sang Wat Arun trước khi nắng gắt.",
+      },
+      {
+        day: "Chiều Ngày 1",
+        title: "Khám phá Talat Noi & Phố cổ Charoen Krung",
+        detail:
+          "Thưởng thức bữa trưa tại tiệm mì gia truyền ở Bang Rak, sau đó đi bộ ngắm bích họa và nghỉ chân tại quán café view sông.",
       },
       {
         day: "Ngày 2",
-        title: "Trọn ngày lưu trú tại Khlong San, Bangkok",
+        title: "Sáng xanh Thonburi & Hoàng hôn Khlong San",
         detail:
-          "Đã bao gồm bữa sáng tiêu chuẩn tại khách sạn; hỗ trợ đổi ngày trả phòng hoặc nâng hạng phòng trực tiếp qua đội ngũ Krung Travel.",
-      },
-      {
-        day: "Ngày 3",
-        title: "Tận hưởng tiện ích khách sạn & giữ hành lý miễn phí",
-        detail:
-          "Dễ dàng yêu cầu trả phòng muộn (Late Check-out) tùy tình trạng phòng trống trước giờ ra sân bay.",
-      },
-      {
-        day: "Chặng về",
-        title: "Trả phòng & Bay thẳng Bangkok (BKK) → TP.HCM (SGN)",
-        detail:
-          "Tùy chọn chuyến bay chiều hoặc tối muộn để tối ưu thời gian lưu trú tại Bangkok.",
+          "Đi thuyền khám phá kênh nhỏ Thonburi, thăm nhà múa rối Baan Silapin và kết thúc chuyến đi bằng hoàng hôn bên bến gỗ Khlong San.",
       },
     ],
+    isPublished: true,
   },
   {
-    id: "combo-han-bkk-3n2d",
-    badge: "Combo Gia Đình · Giá Tốt",
-    duration: "Vé Khứ Hồi + 2 Đêm Phòng",
-    title: "Combo Bay + Khách Sạn 3N2Đ: Hà Nội (HAN) – Bangkok & Baan Suan",
+    slug: "cam-nang-am-thuc-dem-bang-rak-silom",
+    badge: "Ẩm Thực Bản Địa",
+    readTime: "5 phút đọc",
+    category: "Ẩm thực",
+    title: "Bản Đồ Ẩm Thực Đêm Bang Rak & Silom: Ăn Gì Để Đúng Vị Người Bangkok",
     subtitle:
-      "Tùy chọn linh hoạt hãng hàng không và hạng phòng gia đình tại Thonburi, hoàn tất vé bay lẫn phòng nghỉ chỉ với 1 lần thanh toán.",
-    coverUrl: HERO_SLIDES[1].photoUrl,
-    author: "Minh Quân · Chuyên viên Đặt chỗ",
+      "Từ xe Pad Thai lửa hồng đầu hẻm đến những quán ăn gia truyền hơn nửa thế kỷ nép mình dưới ánh đèn lồng đỏ rực.",
+    content: `Với người dân Bangkok, bữa tối thực sự chỉ bắt đầu khi ánh đèn đường bật sáng và làn gió đêm thổi qua những con phố nhỏ. Khu vực nối liền từ Bang Rak sang Silom chính là nơi hội tụ tinh hoa ẩm thực đường phố Thái – Hoa phong phú bậc nhất thủ đô.
+
+Điểm đặc biệt ở đây là sự đối lập đầy quyến rũ: chỉ cách những tòa nhà văn phòng hiện đại vài bước chân là các quán ăn nhỏ chỉ kê vài bộ bàn inox, nơi công thức nước dùng hầm xương hay sốt me chua ngọt đã được truyền qua ba thế hệ.
+
+Đừng quên thử cháo sườn kiểu Triều Châu, vịt quay da giòn Bang Rak, gỏi đu đủ Som Tum giã cối tay tại chỗ và tráng miệng bằng xôi xoài nước cốt dừa ấm nóng trước khi dạo bộ tiêu cơm qua công viên Lumpini.`,
+    coverUrl: HERO_PHOTO_3,
+    author: "Minh Quân · Chuyên mục Ẩm thực",
     authorAvatar: AVATARS[1],
-    priceEstimate: "Từ $640 / khách",
-    relatedStayId: 2,
+    seasonTag: "Quanh năm · Khung giờ 18:00 – 23:00",
+    relatedDestinationId: 4,
     highlights: [
-      "Vé máy bay thẳng khứ hồi HAN ⇄ BKK giờ bay đẹp cho gia đình",
-      "02 đêm hạng phòng Gia đình kèm bữa sáng tại Baan Suan Teak House",
-      "Tự do đổi giờ bay hoặc nâng hạng phòng theo nhu cầu cá nhân",
+      "Danh sách món đường phố nhất định phải thử quanh Charoen Krung & Silom",
+      "Mẹo gọi món ít cay hoặc chuẩn vị địa phương bằng vài câu tiếng Thái cơ bản",
+      "Lộ trình đi bộ 2km vừa ăn vừa ngắm phố đêm an toàn, dễ đi",
     ],
     itinerary: [
       {
-        day: "Chặng đi",
-        title: "Bay thẳng Hà Nội (HAN) → Bangkok (BKK) & Check-in sớm",
+        day: "18:00",
+        title: "Khai vị khu vực Bang Rak",
         detail:
-          "Hệ thống tự động ghép khung giờ bay khớp giờ nhận phòng để gia đình có trẻ nhỏ không phải chờ đợi lâu tại sảnh.",
+          "Bắt đầu tại đầu đường Charoen Krung gần BTS Saphan Taksin với các món vịt quay, xá xíu và trà thảo mộc mát lạnh.",
       },
       {
-        day: "Ngày 2",
-        title: "Nghỉ dưỡng trọn ngày & hỗ trợ đổi lịch bay 24/7",
+        day: "19:30",
+        title: "Tiến vào Soi Convent & Sala Daeng",
         detail:
-          "Toàn bộ thông tin mã đặt chỗ hãng bay (PNR) và voucher khách sạn được quản lý tập trung trong mục Chuyến Đi Của Tôi.",
+          "Thưởng thức Pad Thai, xiên nướng Moo Ping và gỏi đu đủ Som Tum tại khu ẩm thực đêm sôi động của dân văn phòng Silom.",
       },
       {
-        day: "Chặng về",
-        title: "Trả phòng & Bay về Hà Nội (HAN)",
+        day: "21:00",
+        title: "Tráng miệng xôi xoài & ngắm đêm",
         detail:
-          "Nhận thông báo nhắc giờ làm thủ tục trực tuyến trước giờ khởi hành 24 giờ.",
+          "Khép lại hành trình bằng xôi xoài hoặc chè Bua Loi nước dừa ấm nóng và tản bộ dưới ánh đèn trung tâm.",
       },
     ],
+    isPublished: true,
   },
   {
-    id: "combo-weekend-sathorn-3n2d",
-    badge: "Deal Cuối Tuần · Tiết Kiệm",
-    duration: "Vé Bay + 2 Đêm Suite",
-    title: "Combo Cuối Tuần 3N2Đ: Vé Máy Bay + Khách Sạn Sathorn Sky Condo",
+    slug: "mot-ngay-song-cham-tai-thonglor-bang-kachao",
+    badge: "Phong Cách Sống · Xanh",
+    readTime: "4 phút đọc",
+    category: "Cẩm nang",
+    title: "Sống Chậm Giữa Bangkok: Sáng Đạp Xe Rừng Dừa, Chiều Café Thonglor",
     subtitle:
-      "Giải pháp bay nhanh – ở đẹp ngay trung tâm BTS Sathorn, giá minh bạch không phí ẩn dành cho cặp đôi và khách công tác.",
-    coverUrl: HERO_SLIDES[2].photoUrl,
-    author: "Linh Đan · Tư vấn Combo",
+      "Lịch trình dành cho những tâm hồn yêu thiên nhiên, thiết kế và cà phê thủ công muốn nhìn thấy một Bangkok tinh tế rất khác.",
+    content: `Nếu bạn từng nghĩ Bangkok lúc nào cũng ồn ào và kẹt xe, lịch trình kết hợp giữa ốc đảo xanh Bang Kachao và khu phố sáng tạo Thonglor sẽ khiến bạn hoàn toàn thay đổi suy nghĩ.
+
+Buổi sáng, chỉ mất một chuyến phà ngắn qua sông từ khu Bang Na, bạn đã đứng giữa những rặng dừa rì rào và con đường bê tông nhỏ uốn lượn qua vườn cây tại Bang Kachao. Thuê một chiếc xe đạp, hít thở bầu không khí trong lành và ghé chợ nổi cuối tuần là cách khởi đầu ngày mới tuyệt vời.
+
+Buổi chiều, quay trở lại tuyến BTS Sukhumvit để dừng chân tại Thonglor. Những tổ hợp sân vườn mở, cửa hàng gốm thủ công và hương cà phê specialty thơm lừng sẽ mang lại một buổi chiều thư thái đậm chất đô thị sáng tạo.`,
+    coverUrl: HERO_PHOTO_2,
+    author: "Linh Đan · Tạp chí Lối sống",
     authorAvatar: AVATARS[2],
-    priceEstimate: "Từ $520 / khách",
-    relatedStayId: 3,
+    seasonTag: "Thích hợp nhất: Cuối tuần (T7 – CN)",
+    relatedDestinationId: 6,
     highlights: [
-      "Vé máy bay khứ hồi linh hoạt từ TP.HCM / Hà Nội / Đà Nẵng",
-      "02 đêm căn hộ tầng cao Sathorn Sky Condo ngay sát trạm BTS",
-      "Áp dụng ưu đãi thành viên mới và giữ giá tốt trong mùa cao điểm",
+      "Hướng dẫn đi phà sang Bang Kachao cực dễ bằng BTS Bang Na",
+      "Top không gian café kiến trúc xanh và concept store ở Thonglor",
+      "Cách kết hợp di chuyển bằng tàu điện BTS để không lo tắc đường",
     ],
     itinerary: [
       {
-        day: "Thứ 6",
-        title: "Chuyến bay chiều tối đến Bangkok & Check-in Sathorn",
+        day: "07:30 – 11:30",
+        title: "Đạp xe tại ốc đảo xanh Bang Kachao",
         detail:
-          "Lễ tân hỗ trợ nhận phòng nhanh 24/7; thuận tiện di chuyển bằng tàu điện từ sân bay về trung tâm Sathorn.",
+          "Qua phà từ Wat Bang Na Nok, đạp xe qua công viên Sri Nakhon Khuean Khan và thưởng thức bánh truyền thống ở chợ nổi.",
       },
       {
-        day: "Thứ 7",
-        title: "Lưu trú trung tâm Silom – Sathorn",
+        day: "13:30 – 16:30",
+        title: "Trốn nắng tại các góc café Thonglor",
         detail:
-          "Thoải mái tận hưởng không gian phòng tầng cao và có thể gia hạn thêm đêm phòng bất cứ lúc nào.",
+          "Di chuyển bằng BTS về ga Thong Lo, khám phá theCOMMONS và các xưởng rang cà phê thủ công nằm sâu trong ngõ nhỏ.",
       },
       {
-        day: "Chủ Nhật",
-        title: "Trả phòng & Bay chuyến tối về Việt Nam",
+        day: "17:30 – 20:00",
+        title: "Dạo phố nghệ thuật & bữa tối nhẹ",
         detail:
-          "Gửi hành lý miễn phí tại khách sạn trước khi di chuyển ra sân bay BKK.",
+          "Ghé thăm hiệu sách độc lập và thưởng thức ẩm thực fusion Thái hiện đại trong không gian sân vườn thoáng đãng.",
       },
     ],
+    isPublished: true,
   },
 ];
 
-export const EXPERIENCES: ExperienceItem[] = [
+export const SEED_EXPERIENCES: Omit<ExperienceItem, "id">[] = [
   {
-    id: "flight-sgn-bkk",
-    title: "Vé Máy Bay TP.HCM (SGN) → Bangkok (BKK)",
-    duration: "2g 00p · Bay thẳng mỗi ngày · 7kg xách tay",
-    priceUsd: 78,
-    area: "Vé máy bay một chiều / khứ hồi",
-    imageUrl: RAIL_THUMBNAILS[2].url,
+    slug: "dao-thuyen-hoang-hon-chao-phraya",
+    title: "Dạo Thuyền Ngắm Hoàng Hôn Trên Sông Chao Phraya",
+    timing: "16:45 – 18:30 · Hằng ngày",
+    tagLabel: "Trải nghiệm biểu tượng",
+    area: "Ven sông Bangkok",
+    imageUrl: RAIL_THUMB_2,
     description:
-      "Đặt vé bay thẳng từ Tân Sơn Nhất đến Suvarnabhumi hoặc Don Mueang cùng nhiều khung giờ bay linh hoạt, giá hiển thị đã bao gồm thuế phí sân bay.",
+      "Lướt nhẹ qua Wat Arun, Grand Palace và cầu Rama VIII đúng khoảnh khắc bầu trời Bangkok chuyển sang sắc cam hồng rực rỡ.",
+    isPublished: true,
+    sortOrder: 0,
   },
   {
-    id: "flight-han-bkk",
-    title: "Vé Máy Bay Hà Nội (HAN) → Bangkok (BKK)",
-    duration: "1g 55p · Bay thẳng khứ hồi · Đổi lịch dễ dàng",
-    priceUsd: 85,
-    area: "Vé máy bay một chiều / khứ hồi",
-    imageUrl: RAIL_THUMBNAILS[1].url,
+    slug: "kham-pha-kien-truc-co-thonburi",
+    title: "Khám Phá Kênh Xanh & Nhà Cổ Trăm Năm Thonburi",
+    timing: "08:00 – 11:30 · Sáng sớm",
+    tagLabel: "Văn hóa bản địa",
+    area: "Thonburi & Khlong San",
+    imageUrl: RAIL_THUMB_1,
     description:
-      "So sánh nhanh giờ bay sáng – chiều từ các hãng hàng không uy tín, nhận vé điện tử qua email ngay sau khi xác nhận đặt chỗ.",
+      "Tìm về nhịp sống chậm rãi bên những con kênh nhỏ, chiêm ngưỡng kiến trúc gỗ tếch truyền thống và nghệ thuật múa rối Thái.",
+    isPublished: true,
+    sortOrder: 1,
   },
   {
-    id: "combo-silom-3n2d",
-    title: "Combo Vé Máy Bay + Khách Sạn 4★ Silom / Sathorn (3N2Đ)",
-    duration: "Vé khứ hồi + 2 Đêm phòng trung tâm BTS",
-    priceUsd: 245,
-    area: "Combo Tiết Kiệm · Giảm 15%",
-    imageUrl: RAIL_THUMBNAILS[0].url,
+    slug: "am-thuc-dem-charoen-krung",
+    title: "Hành Trình Ẩm Thực Đêm Charoen Krung & Bang Rak",
+    timing: "18:00 – 22:30 · Buổi tối",
+    tagLabel: "Tinh hoa ẩm thực",
+    area: "Bang Rak · Silom",
+    imageUrl: RAIL_THUMB_0,
     description:
-      "Gộp vé máy bay và 2 đêm khách sạn Silom hoặc Sathorn trong một giao dịch duy nhất, tiết kiệm đến 15% so với khi đặt riêng lẻ.",
+      "Nếm trọn hương vị đường phố Bangkok từ các hàng quán gia truyền lâu đời dưới ánh đèn lồng rực rỡ của phố cổ.",
+    isPublished: true,
+    sortOrder: 2,
   },
   {
-    id: "combo-riverside-4n3d",
-    title: "Combo Vé Máy Bay + Khách Sạn Ven Sông 5★ (4N3Đ)",
-    duration: "Vé khứ hồi + 3 Đêm hạng sang · Hủy linh hoạt",
-    priceUsd: 490,
-    area: "Combo Cao Cấp · Giảm 15%",
+    slug: "kien-truc-sang-tao-sukhumvit",
+    title: "Một Chiều Sáng Tạo Tại Phố Café & Gallery Thonglor",
+    timing: "14:00 – 18:00 · Cả tuần",
+    tagLabel: "Nghệ thuật & Thiết kế",
+    area: "Sukhumvit · Thonglor",
     imageUrl: INTERIOR_THUMBS[0].url,
     description:
-      "Đồng bộ lịch hạ cánh và giờ nhận phòng tại các khách sạn 5 sao khu Khlong San – Thonburi, kèm tùy chọn nâng hạng phòng và hành lý ký gửi.",
+      "Gặp gỡ tinh thần Bangkok đương đại qua các không gian triển lãm mở, quán cà phê thủ công và xưởng thiết kế địa phương.",
+    isPublished: true,
+    sortOrder: 3,
   },
 ];
 
-export const TESTIMONIALS = [
+export const TESTIMONIALS: TestimonialItem[] = [
   {
     name: "Nguyễn Minh Anh",
-    trip: "Combo SGN – BKK + Riverside Teak Villa",
+    trip: "Hành trình 4 ngày khám phá Ven Sông & Talat Noi",
     avatar: AVATARS[0],
     quote:
-      "Mình đặt gói Combo Vé máy bay + Khách sạn 4N3Đ trên Krung Travel rẻ hơn hẳn lúc tự tách vé và phòng riêng, giờ bay khớp luôn với giờ nhận phòng nên rất nhàn.",
+      "Nhờ bài viết gợi ý tuyến thuyền Khlong San và các góc phố cổ Talat Noi trên Krung Travel mà chuyến đi Bangkok lần thứ ba của mình trở nên mới mẻ và giàu cảm xúc hơn hẳn.",
   },
   {
     name: "Trần Gia Huy",
-    trip: "Vé khứ hồi HAN – BKK + Sathorn Sky Condo",
+    trip: "Khám phá Bang Kachao & Ẩm thực đêm Silom",
     avatar: AVATARS[1],
     quote:
-      "Giá phòng và giá vé hiển thị rõ ràng ngay từ đầu không bị đội phí ẩn ở bước cuối. Lúc mình cần đổi chuyến bay về muộn hơn, đội ngũ hỗ trợ xử lý rất nhanh.",
+      "Mình thích nhất là phần thời điểm lý tưởng và mẹo di chuyển bản địa ở mỗi địa điểm. Không bị cảm giác quảng cáo tour gượng gạo, đọc rất truyền cảm hứng.",
   },
   {
     name: "Phạm Thảo Vy",
-    trip: "Khách sạn Baan Suan Teak House · 4 khách",
+    trip: "Lịch trình Café & Nghệ thuật Thonglor – Charoen Krung",
     avatar: AVATARS[2],
     quote:
-      "Gia đình mình đặt phòng liền kề kèm vé máy bay đi Bangkok dịp cuối năm. Thao tác đặt nhanh gọn, quản lý tất cả mã vé và phòng chung một chỗ rất tiện.",
+      "Tính năng lưu danh sách các điểm muốn ghé giúp cả nhóm bạn thống nhất lịch trình siêu nhanh. Các bài cẩm nang viết có chiều sâu và ảnh rất đẹp.",
   },
 ];
