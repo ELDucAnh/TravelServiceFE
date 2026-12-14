@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { KrungProvider } from "@/context/KrungContext";
+import { ComboCmsProvider } from "@/context/ComboCmsContext";
 import { getPublicContent } from "@/lib/queries";
 import "leaflet/dist/leaflet.css";
 import "./globals.css";
@@ -7,13 +8,14 @@ import "./travel.css";
 import "./visit.css";
 import "./search.css";
 import "./map.css";
+import "./combo.css";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Krung Travel — Khám Phá Bangkok | Cẩm Nang & Điểm Đến Tinh Tuyển",
+  title: "Krung Travel — Combo Châu Á Trọn Gói | Bay + Khách Sạn + Đưa Đón Tận Nơi",
   description:
-    "Khám phá Bangkok qua những câu chuyện ven sông Chao Phraya, phố cổ Charoen Krung, ẩm thực đêm bản địa và cẩm nang lịch trình tinh tuyển.",
+    "Nền tảng combo du lịch Châu Á trọn gói: vé máy bay khứ hồi, khách sạn 4–5★, xe đưa đón sân bay và HDV tiếng Việt tại Thái Lan, Nhật Bản, Hàn Quốc, Singapore, Đài Loan, Bali.",
 };
 
 export default function RootLayout({
@@ -34,7 +36,9 @@ export default function RootLayout({
         />
       </head>
       <body suppressHydrationWarning>
-        <KrungProvider initialContent={initialContent}>{children}</KrungProvider>
+        <KrungProvider initialContent={initialContent}>
+          <ComboCmsProvider>{children}</ComboCmsProvider>
+        </KrungProvider>
       </body>
     </html>
   );
