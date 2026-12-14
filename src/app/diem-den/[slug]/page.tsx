@@ -1,57 +1,97 @@
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+"use client";
+
+import React, { useMemo } from "react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
 import CustomCursor from "@/components/CustomCursor";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
-import ConsultationModal from "@/components/ConsultationModal";
-import DestinationPageClient from "@/components/DestinationPageClient";
-import { getDestinationByIdOrSlug, listDestinations } from "@/lib/queries";
+import ComboCard from "@/components/ComboCard";
+import RegistrationModal from "@/components/RegistrationModal";
+import { useComboCms } from "@/context/ComboCmsContext";
+import { HERO_FALLBACK_PHOTO } from "@/data/asiaCombos";
 
-export const dynamic = "force-dynamic";
+export default function DestinationDetailPage() {
+  const params = useParams<{ slug: string }>();
+  const { destinations, publishedCombos } = useComboCms();
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
-  const { slug } = await params;
-  const dest = getDestinationByIdOrSlug(slug, false);
-  if (!dest) {
-    return { title: "Không tìm thấy điểm đến | Krung Travel" };
-  }
-  return {
-    title: `${dest.name} — ${dest.area} | Krung Travel`,
-    description: dest.tagline || dest.about.slice(0, 155),
-    openGraph: {
-      title: `${dest.name} | Krung Travel`,
-      description: dest.tagline,
-      images: [dest.photo1400],
-    },
-  };
-}
+  const destination = useMemo(
+    () => destinations.find((d) => d.slug === params.slug) || destinations[0],
+    [destinations, params.slug]
+  );
 
-export default async function DestinationDetailPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await params;
-  const destination = getDestinationByIdOrSlug(slug, false);
-  if (!destination) {
-    notFound();
-  }
+  const destCombos = useMemo(
+    () => publishedCombos.filter((c) => c.destinationId === destination?.id),
+    [publishedCombos, destination]
+  );
 
-  const similar = listDestinations({ includeUnpublished: false })
-    .filter((d) => d.id !== destination.id)
-    .slice(0, 4);
+  if (!destination) return null;
 
   return (
     <>
       <CustomCursor />
       <Navbar />
-      <DestinationPageClient destination={destination} similarDestinations={similar} />
+
+      <main>
+        <div className="page-peach-header">
+          <nav className="detail-breadcrumb" style={{ marginBottom: "14px" }}>
+            <Link href="/" className="crumb-link clickable">Trang chủ</Link>
+            <span className="crumb-sep">›</span>
+            <Link href="/combo" className="crumb-link clickable">Điểm đến Châu Á</Link>
+            <span className="crumb-sep">›</span>
+            <span className="crumb-current">{destination.name} ({destination.country})</span>
+          </nav>
+
+          <div className="dat-cho-hero-card" style={{ padding: "24px" }}>
+            <div>
+              <span style={{ fontSize: "12px", fontWeight: 700, textTransform: "uppercase", color: "var(--orange)" }}>
+                {destination.country} · Mùa đẹp: {destination.bestSeason}
+              </span>
+              <h1 className="section-title" style={{ marginTop: "6px" }}>
+                Combo Trọn Gói {destination.name}
+              </h1>
+              <p className="section-sub">{destination.description}</p>
+            </div>
+            <div style={{ borderRadius: "18px", overflow: "hidden", aspectRatio: "16/10" }}>
+              <img
+                src={destination.heroImage || HERO_FALLBACK_PHOTO}
+                alt={destination.name}
+                style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                onError={(e) => {
+                  e.currentTarget.src = HERO_FALLBACK_PHOTO;
+                }}
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="combo-catalog-wrap">
+          <div className="stays-header">
+            <h2 className="section-title">Các Combo Khởi Hành Tới {destination.name} ({destCombos.length})</h2>
+            <Link href="/combo" className="see-all-btn clickable">Xem tất cả điểm đến</Link>
+          </div>
+
+          {destCombos.length === 0 ? (
+            <div className="dat-cho-empty">
+              <p style={{ fontSize: "15px", color: "var(--muted)", marginBottom: "16px" }}>
+                Hiện chưa có combo nào cho điểm đến này. Bạn có thể xem thêm các điểm đến Châu Á khác.
+              </p>
+              <Link href="/combo" className="btn-primary clickable" style={{ display: "inline-flex", alignItems: "center", width: "auto", padding: "0 24px" }}>
+                Xem danh sách Combo
+              </Link>
+            </div>
+          ) : (
+            <div className="stays-grid">
+              {destCombos.map((c) => (
+                <ComboCard key={c.id} combo={c} />
+              ))}
+            </div>
+          )}
+        </div>
+      </main>
+
       <SiteFooter />
-      <ConsultationModal />
+      <RegistrationModal />
     </>
   );
 }

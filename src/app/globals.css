@@ -510,7 +510,7 @@ body.is-rec #cursor.is-down {
   font-family: var(--font-sans), 'Be Vietnam Pro', sans-serif;
   font-weight: 700;
   text-transform: uppercase;
-  line-height: 1;
+  line-height: 1.08;
   white-space: nowrap;
   pointer-events: none;
   letter-spacing: -0.02em;
@@ -533,20 +533,20 @@ body.is-rec #cursor.is-down {
   font-size: clamp(36px, 9.2vw, 148px);
   left: 7vw;
   top: calc(74px + 4.8vh);
-  line-height: 1.02;
+  line-height: 1.1;
 }
 
 .title-line {
   display: block;
 }
 
-/* Generous padding top prevents Vietnamese uppercase diacritics (À, Ư, Ộ, Ấ) from clipping */
+/* Negative margin compensates for vertical padding on .word so -webkit-background-clip: text never clips stacked Vietnamese diacritics (Â, Ấ, Ế, Ử, Ộ) */
 .word-mask {
   display: inline-block;
   overflow: hidden;
   vertical-align: top;
-  padding: 0.28em 0 0.08em;
-  margin: -0.28em 0.24em -0.08em 0;
+  padding: 0;
+  margin: -0.42em 0.24em -0.18em 0;
 }
 
 .word-mask:last-child {
@@ -555,7 +555,9 @@ body.is-rec #cursor.is-down {
 
 .word {
   display: inline-block;
-  background: linear-gradient(180deg, rgba(255, 255, 255, .97) 0%, rgba(255, 255, 255, .86) 38%, rgba(255, 255, 255, .18) 100%);
+  padding: 0.42em 0.04em 0.18em;
+  line-height: 1.08;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .97) 0%, rgba(255, 255, 255, .97) 28%, rgba(255, 255, 255, .86) 54%, rgba(255, 255, 255, .18) 92%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -564,7 +566,7 @@ body.is-rec #cursor.is-down {
 }
 
 .slide--intro-pending .word {
-  transform: translateY(115%);
+  transform: translateY(120%);
 }
 
 .slide--intro-animate .word {
@@ -835,13 +837,13 @@ body.is-rec #cursor.is-down {
 
 .caption-copy {
   color: #fff;
-  clip-path: inset(0 100% 0 0);
+  clip-path: inset(-12px 100% -12px 0);
   opacity: 0;
   transition: opacity .22s ease, clip-path 0s linear .22s;
 }
 
 .rail-caption.is-shown .caption-copy {
-  clip-path: inset(0 0% 0 0);
+  clip-path: inset(-12px 0% -12px 0);
   opacity: 1;
   transition: clip-path .9s var(--out), opacity .35s ease;
 }
@@ -849,7 +851,7 @@ body.is-rec #cursor.is-down {
 .caption-title {
   font-weight: 300;
   font-size: clamp(24px, 2.5vw, 38px);
-  line-height: 1.15;
+  line-height: 1.24;
   text-shadow: 0 2px 18px rgba(30, 15, 20, .34);
   margin-bottom: 8px;
   white-space: nowrap;
@@ -939,7 +941,9 @@ body.is-rec #cursor.is-down {
 .search-field-label {
   font-size: 19px;
   font-weight: 500;
-  line-height: 1.2;
+  line-height: 1.38;
+  padding-top: 2px;
+  margin-top: -2px;
   color: var(--ink);
   white-space: nowrap;
   overflow: hidden;
@@ -949,6 +953,8 @@ body.is-rec #cursor.is-down {
 .search-field-sub {
   font-size: 12.5px;
   font-weight: 400;
+  line-height: 1.35;
+  padding-top: 1px;
   color: var(--light-muted);
   margin-top: 2px;
   white-space: nowrap;
@@ -2540,7 +2546,7 @@ body.is-rec #cursor.is-down {
     top: calc(74px + 3vh) !important;
     max-width: 80vw;
     white-space: normal;
-    line-height: 1.04 !important;
+    line-height: 1.12 !important;
   }
 
   .rail-connector,

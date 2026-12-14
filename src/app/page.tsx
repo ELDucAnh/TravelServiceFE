@@ -1,12 +1,9 @@
 import CustomCursor from "@/components/CustomCursor";
 import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
-import DestinationsSection from "@/components/DestinationsSection";
-import TravelJournalSection from "@/components/TravelJournalSection";
-import ExperiencesAndTrustSection from "@/components/ExperiencesAndTrustSection";
+import HomeSections from "@/components/home/HomeSections";
 import SiteFooter from "@/components/SiteFooter";
-import DestinationDetailModal from "@/components/DestinationDetailModal";
-import ConsultationModal from "@/components/ConsultationModal";
+import RegistrationModal from "@/components/RegistrationModal";
 
 export const dynamic = "force-dynamic";
 
@@ -17,13 +14,10 @@ export default function HomePage() {
       <Navbar />
       <main>
         <HeroSection />
-        <DestinationsSection />
-        <TravelJournalSection />
-        <ExperiencesAndTrustSection />
+        <HomeSections />
       </main>
       <SiteFooter />
-      <DestinationDetailModal />
-      <ConsultationModal />
+      <RegistrationModal />
     </>
   );
 }

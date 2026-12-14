@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useKrung } from "@/context/KrungContext";
+import { useComboCms } from "@/context/ComboCmsContext";
 import { CLOUD_IMAGE_URL } from "@/data/krungData";
-import SearchBar from "@/components/SearchBar";
+import { COMBO_HERO_SLIDES } from "@/data/asiaCombos";
+import ComboSearchBar from "@/components/ComboSearchBar";
 
 const WIPE_DURATION_MS = 1250;
 const AUTO_ADVANCE_MS = 5200;
@@ -13,7 +14,8 @@ function easeInOutCubic(t: number): number {
 }
 
 export function HeroSection() {
-  const { heroSlides: slides, isDetailOpen, consultModalOpen, activeArticle } = useKrung();
+  const { regModalCombo } = useComboCms();
+  const slides = COMBO_HERO_SLIDES;
   const railThumbs = useMemo(
     () =>
       slides
@@ -58,7 +60,7 @@ export function HeroSection() {
   const isTransitioningRef = useRef(false);
   const [visible, setVisible] = useState(true);
   const [reduceMotion, setReduceMotion] = useState(false);
-  const paused = !visible || isDetailOpen || consultModalOpen || Boolean(activeArticle);
+  const paused = !visible || Boolean(regModalCombo);
   const pausedRef = useRef(paused);
   const wipeRafRef = useRef<number | null>(null);
   const captionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -504,8 +506,8 @@ export function HeroSection() {
   if (!slides.length) {
     return (
       <section ref={heroRef} className="hero-fallback" id="hero">
-        <h1 className="section-title">Khám Phá Bangkok</h1>
-        <SearchBar />
+        <h1 className="section-title">Combo Châu Á Trọn Gói</h1>
+        <ComboSearchBar />
       </section>
     );
   }
@@ -538,7 +540,7 @@ export function HeroSection() {
 
             return (
               <div
-                key={slide.id}
+                key={slide.index}
                 ref={(el) => {
                   slideRefs.current[idx] = el;
                 }}
@@ -697,7 +699,7 @@ export function HeroSection() {
         )}
       </div>
 
-      <SearchBar isReady={searchReady} />
+      <ComboSearchBar isReady={searchReady} />
     </section>
   );
 }
