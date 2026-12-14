@@ -1,11 +1,19 @@
 import type { Metadata } from "next";
 import { KrungProvider } from "@/context/KrungContext";
+import { getPublicContent } from "@/lib/queries";
+import "leaflet/dist/leaflet.css";
 import "./globals.css";
+import "./travel.css";
+import "./visit.css";
+import "./search.css";
+import "./map.css";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Krung Travel — Chào Mừng Đến Bangkok | Du Lịch & Lưu Trú Tinh Tuyển",
+  title: "Krung Travel — Khám Phá Bangkok | Cẩm Nang & Điểm Đến Tinh Tuyển",
   description:
-    "Khám phá biệt thự gỗ tếch ven sông Chao Phraya, căn hộ tầng mây và lịch trình du lịch Bangkok bản địa thiết kế riêng bởi Krung Travel.",
+    "Khám phá Bangkok qua những câu chuyện ven sông Chao Phraya, phố cổ Charoen Krung, ẩm thực đêm bản địa và cẩm nang lịch trình tinh tuyển.",
 };
 
 export default function RootLayout({
@@ -13,6 +21,8 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const initialContent = getPublicContent();
+
   return (
     <html lang="vi" suppressHydrationWarning>
       <head>
@@ -24,7 +34,7 @@ export default function RootLayout({
         />
       </head>
       <body suppressHydrationWarning>
-        <KrungProvider>{children}</KrungProvider>
+        <KrungProvider initialContent={initialContent}>{children}</KrungProvider>
       </body>
     </html>
   );

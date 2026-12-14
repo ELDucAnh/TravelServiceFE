@@ -1,20 +1,31 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useKrung } from "@/context/KrungContext";
-import { CLOUD_IMAGE_URL, HERO_SLIDES, RAIL_THUMBNAILS } from "@/data/krungData";
+import { CLOUD_IMAGE_URL } from "@/data/krungData";
 import SearchBar from "@/components/SearchBar";
 
 const WIPE_DURATION_MS = 1250;
 const AUTO_ADVANCE_MS = 5200;
-const SORTED_RAIL_THUMBS = [...RAIL_THUMBNAILS].sort((a, b) => a.order - b.order);
 
 function easeInOutCubic(t: number): number {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 
 export function HeroSection() {
-  const { isDetailOpen, registerGoToSlide, setCurrentSlide } = useKrung();
+  const { heroSlides: slides, isDetailOpen, consultModalOpen, activeArticle } = useKrung();
+  const railThumbs = useMemo(
+    () =>
+      slides
+        .map((slide, idx) => ({
+          slideTarget: idx,
+          order: slides.length - 1 - idx,
+          alt: slide.thumbLabel || slide.captionTitle,
+          url: slide.thumbUrl || slide.photoUrl,
+        }))
+        .reverse(),
+    [slides],
+  );
 
   const [activeSlide, setActiveSlide] = useState(0);
   const [captionSlideIdx, setCaptionSlideIdx] = useState(0);
@@ -45,7 +56,10 @@ export function HeroSection() {
 
   const activeIdxRef = useRef(0);
   const isTransitioningRef = useRef(false);
-  const isDetailOpenRef = useRef(isDetailOpen);
+  const [visible, setVisible] = useState(true);
+  const [reduceMotion, setReduceMotion] = useState(false);
+  const paused = !visible || isDetailOpen || consultModalOpen || Boolean(activeArticle);
+  const pausedRef = useRef(paused);
   const wipeRafRef = useRef<number | null>(null);
   const captionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const autoTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -56,80 +70,121 @@ export function HeroSection() {
   const pointerCurrRef = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
-    isDetailOpenRef.current = isDetailOpen;
-  }, [isDetailOpen]);
+    pausedRef.current = paused;
+  }, [paused]);
 
-  const layoutRail = useCallback((targetSlideIdx: number) => {
-    if (typeof window === "undefined") return;
-    const vw = window.innerWidth;
-    const heroH = heroRef.current?.offsetHeight || window.innerHeight;
-
-    const colX = 0.855 * vw;
-    const colTop = 74 + 0.085 * heroH;
-    const activeSize = Math.max(96, Math.min(0.113 * vw, 190));
-    const inactiveSize = Math.max(46, Math.min(0.054 * vw, 92));
-    const gap = Math.max(8, 0.009 * vw);
-
-    let cursorY = colTop;
-    let activeCenterY = colTop + activeSize / 2;
-
-    SORTED_RAIL_THUMBS.forEach((item) => {
-      const thumbEl = thumbRefs.current[item.order];
-      const isActive = item.slideTarget === targetSlideIdx;
-      const size = isActive ? activeSize : inactiveSize;
-      const left = colX - size / 2;
-      const top = cursorY;
-
-      if (thumbEl) {
-        thumbEl.style.top = `${top}px`;
-        thumbEl.style.left = `${left}px`;
-        thumbEl.style.width = `${size}px`;
-        thumbEl.style.height = `${size}px`;
-      }
-
-      if (isActive) {
-        activeCenterY = top + size / 2;
-      }
-
-      cursorY += size + gap;
+  useEffect(() => {
+    const hero = heroRef.current;
+    if (!hero) return;
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const syncMotion = () => setReduceMotion(preference.matches);
+    syncMotion();
+    preference.addEventListener("change", syncMotion);
+    let inView = true;
+    const syncVisibility = () => setVisible(inView && !document.hidden);
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      syncVisibility();
     });
-
-    const innerSize = activeSize + 0.1 * vw;
-    const outerSize = activeSize + 0.216 * vw;
-
-    if (ringInnerRef.current) {
-      ringInnerRef.current.style.top = `${activeCenterY - innerSize / 2}px`;
-      ringInnerRef.current.style.left = `${colX - innerSize / 2}px`;
-      ringInnerRef.current.style.width = `${innerSize}px`;
-      ringInnerRef.current.style.height = `${innerSize}px`;
-    }
-
-    if (ringOuterRef.current) {
-      ringOuterRef.current.style.top = `${activeCenterY - outerSize / 2}px`;
-      ringOuterRef.current.style.left = `${colX - outerSize / 2}px`;
-      ringOuterRef.current.style.width = `${outerSize}px`;
-      ringOuterRef.current.style.height = `${outerSize}px`;
-    }
-
-    const connRight = colX - activeSize / 2 - 0.008 * vw;
-    const connWidth = Math.max(40, 0.047 * vw);
-    const connLeft = connRight - connWidth;
-
-    if (connectorRef.current) {
-      connectorRef.current.style.top = `${activeCenterY - 1.5}px`;
-      connectorRef.current.style.left = `${connLeft}px`;
-      connectorRef.current.style.width = `${connWidth}px`;
-    }
-
-    if (captionRef.current) {
-      captionRef.current.style.top = `${activeCenterY}px`;
-      captionRef.current.style.right = `${vw - (connLeft - Math.max(16, 0.014 * vw))}px`;
-    }
-
-    if (captionBarRef.current) {
-      captionBarRef.current.style.height = `${Math.max(84, 0.065 * vw)}px`;
-    }
+    observer.observe(hero);
+    document.addEventListener("visibilitychange", syncVisibility);
+    return () => {
+      observer.disconnect();
+      preference.removeEventListener("change", syncMotion);
+      document.removeEventListener("visibilitychange", syncVisibility);
+    };
   }, []);
+
+  const layoutRail = useCallback(
+    (targetSlideIdx: number) => {
+      if (typeof window === "undefined" || !railThumbs.length) return;
+      const vw = window.innerWidth;
+      const heroH = heroRef.current?.offsetHeight || window.innerHeight;
+
+      const search = heroRef.current?.querySelector<HTMLElement>(".search-wrap");
+      const heading = slideRefs.current[0]?.querySelector<HTMLElement>(".slide-title");
+      const colTop = Math.max(74 + 0.085 * heroH,
+        vw > 640 && heading ? heading.offsetTop + heading.offsetHeight + 12 : 0);
+      const gap = Math.max(8, 0.009 * vw);
+      const available = (search?.offsetTop ?? heroH) - colTop - 16;
+      const activeSize = Math.min(
+        Math.max(96, Math.min(0.113 * vw, 190)),
+        Math.max(84, (available - gap * (railThumbs.length - 1)) / (1 + .48 * (railThumbs.length - 1))),
+      );
+      const colX = Math.min(0.855 * vw, document.documentElement.clientWidth - activeSize / 2 - 6);
+      const inactiveSize = Math.max(44, activeSize * .48);
+
+      let cursorY = colTop;
+      let activeCenterY = colTop + activeSize / 2;
+
+      railThumbs.forEach((item) => {
+        const thumbEl = thumbRefs.current[item.order];
+        const isActive = item.slideTarget === targetSlideIdx;
+        const size = isActive ? activeSize : inactiveSize;
+        const left = colX - size / 2;
+        const top = cursorY;
+
+        if (thumbEl) {
+          thumbEl.style.top = `${top}px`;
+          thumbEl.style.left = `${left}px`;
+          thumbEl.style.width = `${size}px`;
+          thumbEl.style.height = `${size}px`;
+        }
+
+        if (isActive) {
+          activeCenterY = top + size / 2;
+        }
+
+        cursorY += size + gap;
+      });
+
+      const innerSize = activeSize + 0.1 * vw;
+      const outerSize = activeSize + 0.216 * vw;
+
+      if (ringInnerRef.current) {
+        ringInnerRef.current.style.top = `${activeCenterY - innerSize / 2}px`;
+        ringInnerRef.current.style.left = `${colX - innerSize / 2}px`;
+        ringInnerRef.current.style.width = `${innerSize}px`;
+        ringInnerRef.current.style.height = `${innerSize}px`;
+      }
+
+      if (ringOuterRef.current) {
+        ringOuterRef.current.style.top = `${activeCenterY - outerSize / 2}px`;
+        ringOuterRef.current.style.left = `${colX - outerSize / 2}px`;
+        ringOuterRef.current.style.width = `${outerSize}px`;
+        ringOuterRef.current.style.height = `${outerSize}px`;
+      }
+
+      const connRight = colX - activeSize / 2 - 0.008 * vw;
+      const connWidth = Math.max(40, 0.047 * vw);
+      const connLeft = connRight - connWidth;
+
+      if (connectorRef.current) {
+        connectorRef.current.style.top = `${activeCenterY - 1.5}px`;
+        connectorRef.current.style.left = `${connLeft}px`;
+        connectorRef.current.style.width = `${connWidth}px`;
+      }
+
+      if (captionBarRef.current) {
+        captionBarRef.current.style.height = `${Math.max(84, 0.065 * vw)}px`;
+      }
+
+      const caption = captionRef.current;
+      const title = slideRefs.current[targetSlideIdx]?.querySelector<HTMLElement>(".slide-title");
+      if (caption && title) {
+        caption.style.right = `${vw - (connLeft - Math.max(16, 0.014 * vw))}px`;
+        // Keep multiline titles clear of the caption without moving the thumbnails.
+        const half = caption.offsetHeight / 2;
+        const top = Math.max(activeCenterY, title.offsetTop + title.offsetHeight + 20 + half);
+        caption.style.top = `${top}px`;
+        caption.style.visibility = top + half + 10 > (search?.offsetTop ?? heroH) ? "hidden" : "";
+        if (connectorRef.current) {
+          connectorRef.current.style.visibility = top > activeCenterY || caption.style.visibility ? "hidden" : "";
+        }
+      }
+    },
+    [railThumbs],
+  );
 
   const clearTransitionState = useCallback(() => {
     if (wipeRafRef.current !== null) {
@@ -157,8 +212,9 @@ export function HeroSection() {
     if (autoTimerRef.current !== null) {
       clearInterval(autoTimerRef.current);
     }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     autoTimerRef.current = setInterval(() => {
-      if (!isDetailOpenRef.current && !document.hidden && !isTransitioningRef.current) {
+      if (!pausedRef.current && !document.hidden && !isTransitioningRef.current) {
         advanceFn();
       }
     }, AUTO_ADVANCE_MS);
@@ -166,7 +222,8 @@ export function HeroSection() {
 
   const goToSlide = useCallback(
     (rawIdx: number, fromUser = false) => {
-      const nextIdx = ((rawIdx % HERO_SLIDES.length) + HERO_SLIDES.length) % HERO_SLIDES.length;
+      if (slides.length <= 1) return;
+      const nextIdx = ((rawIdx % slides.length) + slides.length) % slides.length;
       if (nextIdx === activeIdxRef.current) return;
 
       if (isTransitioningRef.current) {
@@ -182,13 +239,22 @@ export function HeroSection() {
 
       if (!prevEl || !nextEl) return;
 
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        activeIdxRef.current = nextIdx;
+        setIntroPhase("done");
+        setActiveSlide(nextIdx);
+        layoutRail(nextIdx);
+        setCaptionSlideIdx(nextIdx);
+        setCaptionShown(true);
+        return;
+      }
+
       isTransitioningRef.current = true;
       activeIdxRef.current = nextIdx;
       setIntroPhase("done");
       setActiveSlide(nextIdx);
       setUnderSlide(prevIdx);
       setIncomingSlide(nextIdx);
-      setCurrentSlide(nextIdx);
 
       // t = 0: Re-layout rail immediately & hide connector/caption until 650ms
       setCaptionShown(false);
@@ -196,7 +262,7 @@ export function HeroSection() {
 
       if (fromUser) {
         resetAutoAdvance(() => {
-          goToSlide((activeIdxRef.current + 1) % HERO_SLIDES.length, false);
+          goToSlide((activeIdxRef.current + 1) % slides.length, false);
         });
       }
 
@@ -268,13 +334,8 @@ export function HeroSection() {
 
       wipeRafRef.current = requestAnimationFrame(stepWipe);
     },
-    [clearTransitionState, layoutRail, resetAutoAdvance, setCurrentSlide]
+    [clearTransitionState, layoutRail, resetAutoAdvance, slides.length],
   );
-
-  // Register goToSlide with KrungContext
-  useEffect(() => {
-    registerGoToSlide(goToSlide);
-  }, [registerGoToSlide, goToSlide]);
 
   // Intro choreography, initial rail layout & resize listener
   useEffect(() => {
@@ -309,7 +370,12 @@ export function HeroSection() {
     };
 
     window.addEventListener("resize", onResize, { passive: true });
+    const observer = new ResizeObserver(onResize);
+    if (captionRef.current) observer.observe(captionRef.current);
+    const search = heroRef.current?.querySelector(".search-wrap");
+    if (search) observer.observe(search);
     return () => {
+      observer.disconnect();
       cancelAnimationFrame(raf1);
       cancelAnimationFrame(raf2);
       if (wordTimer) clearTimeout(wordTimer);
@@ -321,8 +387,9 @@ export function HeroSection() {
 
   // Auto-advance timer (paused while detail open or tab hidden)
   useEffect(() => {
+    if (slides.length <= 1) return;
     resetAutoAdvance(() => {
-      goToSlide((activeIdxRef.current + 1) % HERO_SLIDES.length, false);
+      goToSlide((activeIdxRef.current + 1) % slides.length, false);
     });
     return () => {
       if (autoTimerRef.current !== null) {
@@ -331,11 +398,15 @@ export function HeroSection() {
       }
       clearTransitionState();
     };
-  }, [clearTransitionState, goToSlide, resetAutoAdvance]);
+  }, [clearTransitionState, goToSlide, resetAutoAdvance, reduceMotion]);
 
   // Continuous Ken Burns (+0.0035/s up to 12s) + smooth pointer parallax (±0.6% X, ±0.5% Y)
   useEffect(() => {
-    kenBurnsStartRef.current = performance.now();
+    if (paused || reduceMotion) return;
+    if (!kenBurnsStartRef.current) kenBurnsStartRef.current = performance.now();
+    const lowPower = navigator.hardwareConcurrency <= 4 ||
+      ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 4;
+    let lastFrame = 0;
     let motionRaf = 0;
 
     const onPointerMove = (e: PointerEvent) => {
@@ -347,7 +418,8 @@ export function HeroSection() {
     };
 
     const tickMotion = (now: number) => {
-      if (!isTransitioningRef.current && !isDetailOpenRef.current && !document.hidden) {
+      if (!isTransitioningRef.current && (!lowPower || now - lastFrame >= 32)) {
+        lastFrame = now;
         const curr = pointerCurrRef.current;
         const target = pointerTargetRef.current;
         curr.x += (target.x - curr.x) * 0.06;
@@ -374,13 +446,23 @@ export function HeroSection() {
       window.removeEventListener("pointermove", onPointerMove);
       cancelAnimationFrame(motionRaf);
     };
-  }, []);
+  }, [paused, reduceMotion]);
 
   // Scroll choreography
   useEffect(() => {
+    if (!visible) return;
+    let frame = 0;
     const applyScrollChoreography = () => {
+      frame = 0;
       const sy = Math.max(0, window.scrollY);
       const vh = window.innerHeight || 900;
+      if (reduceMotion) {
+        [heroSlidesRef, cloudsBottomRef, cloudTopRef, heroRailRef].forEach(ref => {
+          ref.current?.style.removeProperty("transform");
+          ref.current?.style.removeProperty("opacity");
+        });
+        return;
+      }
 
       if (heroSlidesRef.current) {
         heroSlidesRef.current.style.transform = `translate3d(0, ${0.42 * sy}px, 0)`;
@@ -405,54 +487,67 @@ export function HeroSection() {
     };
 
     applyScrollChoreography();
-    window.addEventListener("scroll", applyScrollChoreography, { passive: true });
-    window.addEventListener("resize", applyScrollChoreography, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", applyScrollChoreography);
-      window.removeEventListener("resize", applyScrollChoreography);
+    if (reduceMotion) return;
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(applyScrollChoreography);
     };
-  }, []);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, [visible, reduceMotion]);
 
-  const currentSlideData = HERO_SLIDES[captionSlideIdx] || HERO_SLIDES[0];
+  const currentSlideData = slides[captionSlideIdx] || slides[0];
+  if (!slides.length) {
+    return (
+      <section ref={heroRef} className="hero-fallback" id="hero">
+        <h1 className="section-title">Khám Phá Bangkok</h1>
+        <SearchBar />
+      </section>
+    );
+  }
 
   return (
-    <section id="hero" className="hero" ref={heroRef}>
+    <section id="hero" className={paused ? "hero is-paused" : "hero"} ref={heroRef}>
       <div className="hero-stage">
         <div className="hero-slides" ref={heroSlidesRef}>
-          {HERO_SLIDES.map((slide) => {
-            const isSlideZero = slide.index === 0;
+          {slides.map((slide, idx) => {
+            const isSlideZero = idx === 0;
             const introClass =
               isSlideZero && introPhase === "pending"
                 ? "slide--intro-pending"
                 : isSlideZero && introPhase === "animate"
-                ? "slide--intro-animate"
-                : "";
+                  ? "slide--intro-animate"
+                  : "";
 
             const statusClass =
               incomingSlide !== null
-                ? slide.index === incomingSlide
+                ? idx === incomingSlide
                   ? "is-incoming"
-                  : slide.index === underSlide
-                  ? "is-under"
-                  : ""
-                : slide.index === activeSlide
-                ? "is-active"
-                : "";
+                  : idx === underSlide
+                    ? "is-under"
+                    : ""
+                : idx === activeSlide
+                  ? "is-active"
+                  : "";
 
             let globalWordIdx = 0;
 
             return (
               <div
-                key={slide.index}
+                key={slide.id}
                 ref={(el) => {
-                  slideRefs.current[slide.index] = el;
+                  slideRefs.current[idx] = el;
                 }}
                 className={["slide", statusClass, introClass].filter(Boolean).join(" ")}
               >
                 <div
                   className="slide-photo"
                   ref={(el) => {
-                    photoRefs.current[slide.index] = el;
+                    photoRefs.current[idx] = el;
                   }}
                   style={{
                     backgroundImage: `url("${slide.photoUrl}")`,
@@ -461,7 +556,7 @@ export function HeroSection() {
                 />
                 <div className="slide-tint" />
 
-                {slide.index === 0 ? (
+                {idx === 0 ? (
                   <h1 className={`slide-title slide-title--${slide.titleVariant}`}>
                     {slide.titleLines.map((line, lineIdx) => {
                       const words = line.split(" ");
@@ -529,10 +624,7 @@ export function HeroSection() {
         </div>
 
         <div className="cloud-top" ref={cloudTopRef} aria-hidden="true">
-          <div
-            className="cloud-top-img"
-            style={{ backgroundImage: `url("${CLOUD_IMAGE_URL}")` }}
-          />
+          <div className="cloud-top-img" style={{ backgroundImage: `url("${CLOUD_IMAGE_URL}")` }} />
         </div>
 
         <div className="hero-bottom-fade" aria-hidden="true" />
@@ -552,7 +644,7 @@ export function HeroSection() {
           aria-hidden="true"
         />
 
-        {SORTED_RAIL_THUMBS.map((item) => {
+        {railThumbs.map((item) => {
           const isActive = activeSlide === item.slideTarget;
           return (
             <div
@@ -590,17 +682,19 @@ export function HeroSection() {
           aria-hidden="true"
         />
 
-        <div
-          id="railCaption"
-          className={`rail-caption${captionShown ? " is-shown" : ""}`}
-          ref={captionRef}
-        >
-          <div className="caption-bar" ref={captionBarRef} aria-hidden="true" />
-          <div className="caption-copy">
-            <h2 className="caption-title">{currentSlideData.captionTitle}</h2>
-            <p className="caption-desc">{currentSlideData.captionDesc}</p>
+        {currentSlideData && (
+          <div
+            id="railCaption"
+            className={`rail-caption${captionShown ? " is-shown" : ""}`}
+            ref={captionRef}
+          >
+            <div className="caption-bar" ref={captionBarRef} aria-hidden="true" />
+            <div className="caption-copy">
+              <h2 className="caption-title">{currentSlideData.captionTitle}</h2>
+              <p className="caption-desc">{currentSlideData.captionDesc}</p>
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       <SearchBar isReady={searchReady} />

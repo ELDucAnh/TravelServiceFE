@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Keep development hot reloads from overwriting production server chunks.
+  distDir: process.env.NODE_ENV === "development" ? ".next-dev" : ".next",
+  serverExternalPackages: ["node:sqlite"],
   images: {
     unoptimized: true,
     remotePatterns: [
@@ -9,6 +12,17 @@ const nextConfig: NextConfig = {
         hostname: "images.higgs.ai",
       },
     ],
+  },
+  webpack: (config, { isServer }) => {
+    if (isServer) {
+      const existingExternals = Array.isArray(config.externals)
+        ? config.externals
+        : config.externals
+          ? [config.externals]
+          : [];
+      config.externals = [...existingExternals, "node:sqlite"];
+    }
+    return config;
   },
 };
 

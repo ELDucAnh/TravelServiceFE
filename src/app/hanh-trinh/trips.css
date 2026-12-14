@@ -1,0 +1,89 @@
+.trip-library .trip-fields {
+  align-items: end;
+}
+.trip-library .trip-fields label {
+  min-width: min(100%, 195px);
+}
+.trip-samples,
+.trip-costs .trip-fields,
+.trip-tasks,
+.trip-invite .row {
+  margin-top: 16px;
+}
+.trip-samples,
+.trip-invite,
+.trip-tasks,
+.trip-costs {
+  font-size: 14px;
+}
+.trip-samples .pill {
+  padding: 10px 16px;
+}
+.trip-invite {
+  background: #fff3e7;
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 20px;
+}
+.trip-invite h2 {
+  overflow-wrap: anywhere;
+}
+.trip-flag {
+  display: inline-grid;
+  place-items: center;
+  background: #a33f21;
+  color: white;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+}
+.trip-costs progress,
+.trip-link {
+  width: 100%;
+  accent-color: #ac512a;
+  margin-top: 12px;
+}
+.trip-link {
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+.trip-tasks label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  line-height: 1.5;
+}
+.trip-tasks input {
+  accent-color: #ac512a;
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.trip-tasks input:checked + span {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.trip-tasks .spread {
+  margin-bottom: 12px;
+}
+.itinerary .trip-fields {
+  flex-wrap: wrap;
+}
+.trip-costs label {
+  flex-basis: 140px;
+}
+@media (max-width: 600px) {
+  .trip-library .trip-fields label {
+    flex-basis: 100%;
+  }
+  .trip-costs .trip-fields label {
+    flex-basis: 100%;
+  }
+}
+@media print {
+  .trip-library {
+    display: none;
+  }
+}
