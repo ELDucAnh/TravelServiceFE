@@ -4,9 +4,18 @@ import React from "react";
 import Link from "next/link";
 import { useComboCms } from "@/context/ComboCmsContext";
 import { REGISTRATION_STATUS_META } from "@/types/combo";
+import { FLIGHT_BOOKING_STATUS_META } from "@/types/flight";
 
 export default function AccountOverviewPage() {
-  const { currentUser, savedComboIds, myRegistrations, unreadCount, formatMoney } = useComboCms();
+  const {
+    currentUser,
+    savedComboIds,
+    savedFlightIds,
+    myRegistrations,
+    myFlightBookings,
+    unreadCount,
+    formatMoney,
+  } = useComboCms();
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
@@ -22,14 +31,18 @@ export default function AccountOverviewPage() {
         </p>
       </div>
 
-      <div className="trust-stats">
+      <div className="about-stats-grid">
         <Link href="/tai-khoan/da-luu" className="admin-card clickable">
           <div className="trust-num">{savedComboIds.length}</div>
-          <div className="trust-label">Combo đã lưu (Chỉ lưu &amp; xem lại)</div>
+          <div className="trust-label">Combo đã lưu</div>
         </Link>
         <Link href="/tai-khoan/dang-ky" className="admin-card clickable">
           <div className="trust-num">{myRegistrations.length}</div>
-          <div className="trust-label">Form đăng ký đã gửi</div>
+          <div className="trust-label">Đơn đăng ký Combo</div>
+        </Link>
+        <Link href="/tai-khoan/chuyen-bay" className="admin-card clickable">
+          <div className="trust-num">{myFlightBookings.length}</div>
+          <div className="trust-label">Đơn chuyến bay ({savedFlightIds.length} đã lưu)</div>
         </Link>
         <Link href="/tai-khoan/thong-bao" className="admin-card clickable">
           <div className="trust-num" style={{ color: "var(--orange)" }}>{unreadCount}</div>
@@ -83,6 +96,62 @@ export default function AccountOverviewPage() {
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
                     <strong>{formatMoney(reg.estimatedTotal)}</strong>
+                    <span style={{ fontSize: "12px", fontWeight: 700, padding: "4px 10px", borderRadius: "999px", background: st.bg, color: st.color }}>
+                      {st.label}
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+      </div>
+      <div className="admin-card">
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "16px" }}>
+          <h2 style={{ fontSize: "18px", fontWeight: 700 }}>Chuyến Bay Giữ Chỗ Gần Nhất</h2>
+          <Link href="/tai-khoan/chuyen-bay" className="clickable" style={{ fontSize: "13px", fontWeight: 600, color: "var(--orange)" }}>
+            Quản lý chuyến bay →
+          </Link>
+        </div>
+
+        {myFlightBookings.length === 0 ? (
+          <p style={{ fontSize: "14px", color: "var(--muted)" }}>
+            Bạn chưa đặt giữ chỗ chuyến bay nào.{" "}
+            <Link href="/chuyen-bay" style={{ color: "var(--orange)", fontWeight: 600 }}>
+              Tra cứu chuyến bay Châu Á
+            </Link>
+          </p>
+        ) : (
+          <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+            {myFlightBookings.slice(0, 3).map((fb) => {
+              const st = FLIGHT_BOOKING_STATUS_META[fb.status];
+              return (
+                <Link
+                  key={fb.id}
+                  href="/tai-khoan/chuyen-bay"
+                  className="clickable"
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: "12px",
+                    padding: "14px",
+                    borderRadius: "14px",
+                    background: "#fdfaf8",
+                    border: "1px solid rgba(29,26,28,0.06)",
+                    flexWrap: "wrap",
+                  }}
+                >
+                  <div>
+                    <div style={{ fontSize: "12px", fontWeight: 700, color: "var(--muted)" }}>
+                      {fb.pnr} · {fb.airline} · Bay {fb.departDate}
+                    </div>
+                    <div style={{ fontSize: "15px", fontWeight: 700, marginTop: "2px" }}>
+                      {fb.routeLabel}
+                    </div>
+                  </div>
+                  <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+                    <strong>{formatMoney(fb.estimatedTotal)}</strong>
                     <span style={{ fontSize: "12px", fontWeight: 700, padding: "4px 10px", borderRadius: "999px", background: st.bg, color: st.color }}>
                       {st.label}
                     </span>

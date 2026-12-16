@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { useComboCms } from "@/context/ComboCmsContext";
 import { REGISTRATION_STATUS_META } from "@/types/combo";
+import { FLIGHT_BOOKING_STATUS_META } from "@/types/flight";
 
 const WEEKLY_BARS = [
   { label: "T2", count: 4 },
@@ -16,10 +17,23 @@ const WEEKLY_BARS = [
 ];
 
 export default function AdminDashboardPage() {
-  const { combos, publishedCombos, destinations, registrations, users, formatMoney } = useComboCms();
+  const {
+    combos,
+    publishedCombos,
+    destinations,
+    registrations,
+    flights,
+    publishedFlights,
+    flightBookings,
+    infoArticles,
+    contactInquiries,
+    users,
+    formatMoney,
+  } = useComboCms();
 
   const newCount = registrations.filter((r) => r.status === "MOI").length;
-  const contactedCount = registrations.filter((r) => r.status === "DA_LIEN_HE").length;
+  const newFlightCount = flightBookings.filter((b) => b.status === "MOI").length;
+  const newInquiryCount = contactInquiries.filter((c) => c.status === "MOI").length;
   const customerCount = users.filter((u) => u.role === "CUSTOMER").length;
 
   return (
@@ -44,9 +58,11 @@ export default function AdminDashboardPage() {
           <div style={{ fontSize: "12px", color: "var(--light-muted)", marginTop: "4px" }}>Chờ liên hệ xử lý</div>
         </div>
         <div className="admin-card">
-          <div style={{ fontSize: "12.5px", color: "var(--muted)" }}>Đang tư vấn / giữ chỗ</div>
-          <div className="trust-num" style={{ marginTop: "6px" }}>{contactedCount}</div>
-          <div style={{ fontSize: "12px", color: "var(--light-muted)", marginTop: "4px" }}>Tổng {registrations.length} đơn trong hệ thống</div>
+          <div style={{ fontSize: "12.5px", color: "var(--muted)" }}>Đơn giữ chỗ bay mới</div>
+          <div className="trust-num" style={{ color: "var(--orange)", marginTop: "6px" }}>{newFlightCount}</div>
+          <div style={{ fontSize: "12px", color: "var(--light-muted)", marginTop: "4px" }}>
+            {flightBookings.length} đơn PNR · {publishedFlights.length}/{flights.length} chuyến bay
+          </div>
         </div>
         <div className="admin-card">
           <div style={{ fontSize: "12.5px", color: "var(--muted)" }}>Combo đang mở bán</div>
@@ -56,9 +72,11 @@ export default function AdminDashboardPage() {
           </div>
         </div>
         <div className="admin-card">
-          <div style={{ fontSize: "12.5px", color: "var(--muted)" }}>Khách hàng thành viên</div>
-          <div className="trust-num" style={{ marginTop: "6px" }}>{customerCount}</div>
-          <div style={{ fontSize: "12px", color: "var(--light-muted)", marginTop: "4px" }}>Đã đồng bộ tài khoản</div>
+          <div style={{ fontSize: "12.5px", color: "var(--muted)" }}>Liên hệ &amp; Cẩm nang</div>
+          <div className="trust-num" style={{ marginTop: "6px" }}>{newInquiryCount}</div>
+          <div style={{ fontSize: "12px", color: "var(--light-muted)", marginTop: "4px" }}>
+            Tin mới · {infoArticles.length} bài cẩm nang · {customerCount} khách
+          </div>
         </div>
       </div>
 
@@ -130,6 +148,51 @@ export default function AdminDashboardPage() {
                     <Link href={`/admin/dang-ky/${r.code}`} style={{ color: "var(--orange)", fontWeight: 700 }}>
                       Xử lý →
                     </Link>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <div className="admin-table-wrap">
+        <div style={{ padding: "18px 20px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <h2 style={{ fontSize: "17px", fontWeight: 700 }}>Đơn Chuyến Bay (PNR) Mới Nhất</h2>
+          <Link href="/admin/don-chuyen-bay" style={{ fontSize: "13px", fontWeight: 700, color: "var(--orange)" }}>
+            Quản lý đơn bay →
+          </Link>
+        </div>
+        <table className="admin-table">
+          <thead>
+            <tr>
+              <th>Mã PNR</th>
+              <th>Hành khách</th>
+              <th>Chuyến bay</th>
+              <th>Ngày bay</th>
+              <th>Ước tính</th>
+              <th>Trạng thái</th>
+            </tr>
+          </thead>
+          <tbody>
+            {flightBookings.slice(0, 5).map((fb) => {
+              const st = FLIGHT_BOOKING_STATUS_META[fb.status];
+              return (
+                <tr key={fb.id}>
+                  <td style={{ fontWeight: 700, color: "var(--orange)" }}>{fb.pnr}</td>
+                  <td>
+                    <div style={{ fontWeight: 600 }}>{fb.fullName}</div>
+                    <div style={{ fontSize: "12px", color: "var(--muted)" }}>{fb.phone}</div>
+                  </td>
+                  <td>
+                    <div style={{ fontWeight: 600 }}>{fb.routeLabel}</div>
+                    <div style={{ fontSize: "12px", color: "var(--light-muted)" }}>{fb.airline} ({fb.flightCode})</div>
+                  </td>
+                  <td>{fb.departDate}</td>
+                  <td style={{ fontWeight: 700 }}>{formatMoney(fb.estimatedTotal)}</td>
+                  <td>
+                    <span style={{ fontSize: "12px", fontWeight: 700, padding: "4px 10px", borderRadius: "999px", background: st.bg, color: st.color }}>
+                      {st.label}
+                    </span>
                   </td>
                 </tr>
               );

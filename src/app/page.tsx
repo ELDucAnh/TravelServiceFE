@@ -4,6 +4,7 @@ import HeroSection from "@/components/HeroSection";
 import HomeSections from "@/components/home/HomeSections";
 import SiteFooter from "@/components/SiteFooter";
 import RegistrationModal from "@/components/RegistrationModal";
+import FlightBookingModal from "@/components/FlightBookingModal";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +19,7 @@ export default function HomePage() {
       </main>
       <SiteFooter />
       <RegistrationModal />
+      <FlightBookingModal />
     </>
   );
 }
