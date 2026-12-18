@@ -18,6 +18,7 @@ import ComboCard from "@/components/ComboCard";
 import { useComboCms } from "@/context/ComboCmsContext";
 import { AVATARS } from "@/data/krungData";
 import { HERO_FALLBACK_PHOTO } from "@/data/asiaCombos";
+import { formatDuration } from "@/data/flightsData";
 import { COMBO_TYPE_META, ComboType } from "@/types/combo";
 
 const INCLUDED_ITEMS = [
@@ -60,8 +61,8 @@ const PROCESS_STEPS = [
 
 const HOME_FAQS = [
   {
-    q: "Krung Travel có bán vé máy bay hoặc phòng khách sạn lẻ không?",
-    a: "Không. Chúng tôi chỉ cung cấp Combo du lịch trọn gói (gồm vé máy bay khứ hồi, khách sạn, xe đưa đón sân bay, HDV tiếng Việt và bảo hiểm) nhằm đảm bảo lịch trình đồng bộ và chi phí tối ưu nhất.",
+    q: "Krung Travel có hỗ trợ đặt giữ chỗ chuyến bay Châu Á riêng ngoài Combo không?",
+    a: "Có! Bên cạnh các gói Combo Châu Á trọn gói (vé bay + khách sạn + xe đưa đón + HDV), bạn có thể vào mục Chuyến bay (/chuyen-bay) để tra cứu, so sánh hành lý và giữ chỗ PNR chuyến bay khứ hồi hoặc một chiều từ Việt Nam đi 8 điểm đến Châu Á.",
   },
   {
     q: "Khi gửi form đăng ký combo, tôi có phải thanh toán online ngay không?",
@@ -106,7 +107,7 @@ const TESTIMONIALS = [
 ];
 
 export default function HomeSections() {
-  const { publishedCombos, destinations, openRegModal, formatMoney } = useComboCms();
+  const { publishedCombos, publishedFlights, destinations, openRegModal, openFlightModal, formatMoney } = useComboCms();
   const [selectedType, setSelectedType] = useState<"ALL" | ComboType>("ALL");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [newsletterEmail, setNewsletterEmail] = useState("");
@@ -158,7 +159,7 @@ export default function HomeSections() {
           <div>
             <h2 className="section-title">Combo Châu Á Nổi Bật</h2>
             <p className="section-sub">
-              Chỉ cung cấp combo trọn gói tận nơi: vé máy bay khứ hồi, khách sạn tuyển chọn, xe đưa đón và HDV tiếng Việt. Lưu để so sánh hoặc gửi form đăng ký giữ chỗ.
+              Hành trình đồng bộ vé máy bay khứ hồi, khách sạn tuyển chọn, xe đưa đón và HDV tiếng Việt. Lưu để so sánh hoặc gửi form đăng ký giữ chỗ.
             </p>
           </div>
           <Link href="/combo" className="see-all-btn clickable">
@@ -342,6 +343,101 @@ export default function HomeSections() {
               ))}
             </tbody>
           </table>
+        </div>
+      </section>
+
+      {/* 7.5 Chuyến bay Châu Á nổi bật */}
+      <section className="combo-section">
+        <div className="stays-header">
+          <div>
+            <h2 className="section-title">Chuyến Bay Châu Á Giá Tốt</h2>
+            <p className="section-sub">
+              Bay thẳng từ TP.HCM, Hà Nội, Đà Nẵng đi Bangkok, Tokyo, Seoul, Singapore &amp; Bali — đã gồm hành lý tiêu chuẩn, giữ chỗ PNR miễn phí.
+            </p>
+          </div>
+          <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+            <Link href="/thong-tin?tab=hanh-ly" className="see-all-btn clickable">
+              Hành lý &amp; Visa
+            </Link>
+            <Link href="/chuyen-bay" className="see-all-btn clickable" style={{ background: "var(--ink)", color: "#fff" }}>
+              Xem tất cả ({publishedFlights.length}) →
+            </Link>
+          </div>
+        </div>
+
+        <div className="home-flights-grid">
+          {publishedFlights.filter((f) => f.featured).slice(0, 3).map((fl) => (
+            <article key={fl.id} className="home-flight-mini">
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "10px" }}>
+                <div className="flight-airline-badge">
+                  <span className="flight-airline-code" style={{ background: fl.airlineColor }}>
+                    {fl.airlineCode}
+                  </span>
+                  <div>
+                    <div style={{ fontSize: "14px", fontWeight: 700 }}>{fl.airline}</div>
+                    <div style={{ fontSize: "11.5px", color: "var(--light-muted)" }}>{fl.code}</div>
+                  </div>
+                </div>
+                <span
+                  style={{
+                    fontSize: "11px",
+                    fontWeight: 700,
+                    padding: "3px 9px",
+                    borderRadius: "999px",
+                    background: "rgba(35,155,102,0.12)",
+                    color: "#197a4f",
+                  }}
+                >
+                  {fl.stops === 0 ? "Bay thẳng" : "1 điểm dừng"}
+                </span>
+              </div>
+
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  padding: "12px 14px",
+                  borderRadius: "14px",
+                  background: "#fdf9f6",
+                  border: "1px solid rgba(29,26,28,0.05)",
+                }}
+              >
+                <div>
+                  <div style={{ fontSize: "18px", fontWeight: 800 }}>{fl.outbound.departTime}</div>
+                  <div style={{ fontSize: "12px", color: "var(--muted)" }}>{fl.outbound.departAirport}</div>
+                </div>
+                <div style={{ textAlign: "center", fontSize: "11.5px", color: "var(--light-muted)" }}>
+                  <div>{formatDuration(fl.outbound.durationMinutes)}</div>
+                  <div style={{ color: "var(--orange)", fontWeight: 700 }}>
+                    {fl.tripType === "ROUND_TRIP" ? "⇄ Khứ hồi" : "→ Một chiều"}
+                  </div>
+                </div>
+                <div style={{ textAlign: "right" }}>
+                  <div style={{ fontSize: "18px", fontWeight: 800 }}>{fl.outbound.arriveTime}</div>
+                  <div style={{ fontSize: "12px", color: "var(--muted)" }}>{fl.outbound.arriveAirport}</div>
+                </div>
+              </div>
+
+              <div style={{ fontSize: "12.5px", color: "var(--muted)" }}>
+                {fl.outbound.departCity} → {fl.outbound.arriveCity} · {fl.baggageChecked}
+              </div>
+
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: "auto", paddingTop: "10px", borderTop: "1px solid rgba(29,26,28,0.06)" }}>
+                <div>
+                  <div style={{ fontSize: "11.5px", color: "var(--light-muted)" }}>Giá từ / khách</div>
+                  <strong style={{ fontSize: "18px", color: "var(--ink)" }}>{formatMoney(fl.cabinPrices.ECONOMY)}</strong>
+                </div>
+                <button
+                  type="button"
+                  className="exp-btn clickable"
+                  onClick={() => openFlightModal(fl)}
+                >
+                  Giữ chỗ
+                </button>
+              </div>
+            </article>
+          ))}
         </div>
       </section>
 

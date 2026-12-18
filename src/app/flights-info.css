@@ -1,0 +1,543 @@
+/* ==========================================================================
+   KRUNG TRAVEL — FLIGHTS & INFORMATION MODULE STYLES
+   Harmonized with globals.css & combo.css design tokens
+   ========================================================================== */
+
+/* Flight Search Hero Card */
+.flight-search-box {
+  background: rgba(255, 255, 255, .96);
+  backdrop-filter: blur(12px);
+  border-radius: 22px;
+  padding: 22px 24px;
+  border: 1px solid rgba(29, 26, 28, .08);
+  box-shadow: 0 18px 46px rgba(95, 55, 45, .12);
+  margin-top: 22px;
+}
+
+.flight-trip-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.flight-search-grid {
+  display: grid;
+  grid-template-columns: 1.15fr auto 1.15fr 0.95fr 0.95fr 0.95fr;
+  gap: 10px;
+  align-items: end;
+}
+
+.flight-swap-btn {
+  width: 38px;
+  height: 44px;
+  border-radius: 12px;
+  background: #fdf2ea;
+  border: 1px solid rgba(243, 148, 25, .25);
+  color: var(--orange);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform .25s var(--out), background-color .2s ease;
+}
+
+.flight-swap-btn:hover {
+  background: var(--orange);
+  color: #fff;
+  transform: rotate(180deg);
+}
+
+.flight-quick-routes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(29, 26, 28, .06);
+}
+
+.flight-route-chip {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #fdf6f1;
+  color: var(--muted);
+  border: 1px solid rgba(29, 26, 28, .08);
+  transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+}
+
+.flight-route-chip:hover,
+.flight-route-chip.is-active {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+}
+
+/* Flight Card */
+.flight-card {
+  background: #fff;
+  border-radius: 20px;
+  border: 1px solid rgba(29, 26, 28, .08);
+  box-shadow: 0 12px 30px rgba(95, 55, 45, .07);
+  overflow: hidden;
+  transition: transform .32s var(--out), box-shadow .32s var(--out);
+}
+
+.flight-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 20px 44px rgba(95, 45, 38, .13);
+}
+
+.flight-card-main {
+  display: grid;
+  grid-template-columns: 1fr 230px;
+  gap: 20px;
+  padding: 20px 22px;
+  align-items: center;
+}
+
+.flight-airline-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.flight-airline-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.flight-airline-code {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 6px 14px rgba(29, 26, 28, .15);
+}
+
+.flight-legs {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.flight-leg-row {
+  display: grid;
+  grid-template-columns: 68px 92px 1fr 92px;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #fdf9f6;
+  border: 1px solid rgba(29, 26, 28, .05);
+}
+
+.flight-leg-tag {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--orange);
+}
+
+.flight-time {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.1;
+}
+
+.flight-airport {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.flight-timeline {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 110px;
+}
+
+.flight-duration {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.flight-line {
+  position: relative;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(29, 26, 28, .16) 0%, var(--orange) 50%, rgba(29, 26, 28, .16) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.flight-line-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--orange);
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 2px rgba(243, 148, 25, .28);
+}
+
+.flight-stops-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #197a4f;
+}
+
+.flight-stops-label.is-stop {
+  color: #b86807;
+}
+
+.flight-card-perks {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+.flight-perk-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f8f2ee;
+  color: var(--muted);
+}
+
+.flight-card-aside {
+  border-left: 1px dashed rgba(29, 26, 28, .12);
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  text-align: right;
+}
+
+.flight-price-main {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.1;
+}
+
+.flight-price-orig {
+  font-size: 12.5px;
+  color: var(--light-muted);
+  text-decoration: line-through;
+}
+
+.flight-card-expand {
+  padding: 16px 22px 20px;
+  background: #fffaf6;
+  border-top: 1px solid rgba(29, 26, 28, .06);
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 20px;
+}
+
+/* Save Heart inline button for flights */
+.flight-save-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #fdf2ea;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform .22s var(--out), background-color .2s ease, color .2s ease;
+}
+
+.flight-save-btn:hover {
+  transform: scale(1.08);
+  background: #fbe3d2;
+}
+
+.flight-save-btn.is-saved {
+  background: rgba(255, 77, 94, .14);
+  color: var(--heart-red);
+}
+
+/* Cabin option selector inside FlightBookingModal */
+.cabin-option-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.cabin-option-btn {
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(29, 26, 28, .1);
+  background: #fff;
+  text-align: left;
+  transition: border-color .2s ease, background-color .2s ease;
+}
+
+.cabin-option-btn:hover {
+  border-color: rgba(243, 148, 25, .5);
+}
+
+.cabin-option-btn.is-active {
+  border-color: var(--orange);
+  background: #fff5ec;
+}
+
+/* Info Hub & Tabs */
+.info-tabs-bar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+
+.info-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .86);
+  border: 1px solid rgba(29, 26, 28, .08);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+  transition: background-color .22s ease, color .22s ease, transform .22s var(--out);
+}
+
+.info-tab-btn:hover {
+  background: #fff;
+  transform: translateY(-2px);
+}
+
+.info-tab-btn.is-active {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+  box-shadow: 0 10px 24px rgba(29, 26, 28, .18);
+}
+
+/* Visa & Policy Cards */
+.visa-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.visa-card {
+  background: #fff;
+  border-radius: 20px;
+  padding: 22px 24px;
+  border: 1px solid rgba(29, 26, 28, .07);
+  box-shadow: 0 12px 30px rgba(95, 55, 45, .07);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.visa-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #fdf8f4;
+  border: 1px solid rgba(29, 26, 28, .05);
+  font-size: 12.5px;
+}
+
+/* Articles Grid */
+.articles-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+
+.article-card {
+  background: #fff;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid rgba(29, 26, 28, .07);
+  box-shadow: 0 12px 30px rgba(95, 55, 45, .07);
+  display: flex;
+  flex-direction: column;
+  transition: transform .32s var(--out), box-shadow .32s var(--out);
+}
+
+.article-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 22px 44px rgba(95, 45, 38, .14);
+}
+
+.article-card-thumb {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #ecd0be;
+}
+
+.article-card-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .7s var(--out);
+}
+
+.article-card:hover .article-card-thumb img {
+  transform: scale(1.06);
+}
+
+.article-card-body {
+  padding: 18px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+/* About Partners & Values */
+.about-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+
+.partner-chips-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.partner-chip {
+  background: #fff;
+  border-radius: 16px;
+  padding: 16px;
+  border: 1px solid rgba(29, 26, 28, .07);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 8px 22px rgba(95, 55, 45, .05);
+}
+
+/* Home Flight Preview Grid */
+.home-flights-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-top: 24px;
+}
+
+.home-flight-mini {
+  background: #fff;
+  border-radius: 20px;
+  padding: 20px;
+  border: 1px solid rgba(29, 26, 28, .07);
+  box-shadow: 0 12px 30px rgba(95, 55, 45, .07);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: transform .3s var(--out), box-shadow .3s var(--out);
+}
+
+.home-flight-mini:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 44px rgba(95, 45, 38, .13);
+}
+
+/* Combo Detail Flights Upgrade */
+.combo-flight-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin-top: 14px;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1120px) {
+  .flight-search-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .flight-swap-btn {
+    display: none;
+  }
+  .articles-grid,
+  .home-flights-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .about-stats-grid,
+  .partner-chips-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 1000px) {
+  .flight-card-main {
+    grid-template-columns: 1fr;
+  }
+  .flight-card-aside {
+    border-left: 0;
+    border-top: 1px dashed rgba(29, 26, 28, .12);
+    padding-left: 0;
+    padding-top: 14px;
+    align-items: flex-start;
+    text-align: left;
+  }
+  .flight-card-expand,
+  .visa-grid,
+  .combo-flight-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .flight-search-grid,
+  .articles-grid,
+  .home-flights-grid,
+  .about-stats-grid,
+  .partner-chips-grid,
+  .cabin-option-grid {
+    grid-template-columns: 1fr;
+  }
+  .flight-leg-row {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .flight-leg-tag {
+    grid-column: 1 / -1;
+  }
+  .flight-timeline {
+    grid-column: 1 / -1;
+  }
+  .visa-meta-grid {
+    grid-template-columns: 1fr;
+  }
+}

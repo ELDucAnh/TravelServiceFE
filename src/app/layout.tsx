@@ -9,13 +9,14 @@ import "./visit.css";
 import "./search.css";
 import "./map.css";
 import "./combo.css";
+import "./flights-info.css";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Krung Travel — Combo Châu Á Trọn Gói | Bay + Khách Sạn + Đưa Đón Tận Nơi",
+  title: "Krung Travel — Combo & Chuyến Bay Châu Á Trọn Gói",
   description:
-    "Nền tảng combo du lịch Châu Á trọn gói: vé máy bay khứ hồi, khách sạn 4–5★, xe đưa đón sân bay và HDV tiếng Việt tại Thái Lan, Nhật Bản, Hàn Quốc, Singapore, Đài Loan, Bali.",
+    "Nền tảng combo du lịch Châu Á trọn gói & đặt giữ chỗ chuyến bay quốc tế: Thái Lan, Nhật Bản, Hàn Quốc, Singapore, Đài Loan, Bali cùng cẩm nang Visa & hành lý.",
 };
 
 export default function RootLayout({

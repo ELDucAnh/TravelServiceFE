@@ -9,6 +9,8 @@ import {
   SEED_USERS,
   formatVnd,
 } from "@/data/asiaCombos";
+import { SEED_FLIGHTS, SEED_FLIGHT_BOOKINGS } from "@/data/flightsData";
+import { SEED_CONTACT_INQUIRIES, SEED_INFO_ARTICLES } from "@/data/infoData";
 import {
   AppNotification,
   AsiaDestination,
@@ -17,6 +19,17 @@ import {
   MockUser,
   RegistrationStatus,
 } from "@/types/combo";
+import {
+  CabinClass,
+  FlightBooking,
+  FlightBookingStatus,
+  FlightItem,
+} from "@/types/flight";
+import {
+  ContactInquiry,
+  ContactInquiryStatus,
+  InfoArticle,
+} from "@/types/info";
 
 const STORAGE_KEY = "krung_combo_cms_v1";
 const SESSION_USER_KEY = "krung_combo_user_id_v1";
@@ -28,6 +41,45 @@ interface CmsPersistedState {
   savedByUser: Record<string, string[]>;
   registrations: ComboRegistration[];
   notifications: AppNotification[];
+  flights: FlightItem[];
+  savedFlightsByUser: Record<string, string[]>;
+  flightBookings: FlightBooking[];
+  infoArticles: InfoArticle[];
+  contactInquiries: ContactInquiry[];
+}
+
+export interface FlightModalOptions {
+  cabinClass?: CabinClass;
+  departDate?: string;
+  returnDate?: string;
+  adults?: number;
+  children?: number;
+}
+
+export interface SubmitFlightBookingInput {
+  flight: FlightItem;
+  cabinClass: CabinClass;
+  departDate: string;
+  returnDate?: string;
+  fullName: string;
+  phone: string;
+  email: string;
+  passportNumber?: string;
+  adults: number;
+  children: number;
+  infants: number;
+  extraBaggage: string;
+  seatPreference: string;
+  mealPreference: string;
+  note: string;
+}
+
+export interface SubmitContactInquiryInput {
+  fullName: string;
+  phone: string;
+  email: string;
+  topic: string;
+  message: string;
 }
 
 export interface SubmitRegistrationInput {
@@ -66,11 +118,28 @@ interface ComboCmsContextValue {
   toggleCurrency: () => void;
   formatMoney: (vnd: number) => string;
 
+  // Flight & Info state
+  flights: FlightItem[];
+  publishedFlights: FlightItem[];
+  savedFlightIds: string[];
+  flightBookings: FlightBooking[];
+  myFlightBookings: FlightBooking[];
+  infoArticles: InfoArticle[];
+  publishedInfoArticles: InfoArticle[];
+  contactInquiries: ContactInquiry[];
+  myContactInquiries: ContactInquiry[];
+
   // Registration centered popup
   regModalCombo: ComboPackage | null;
   regModalDate: string;
   openRegModal: (combo: ComboPackage, initialDate?: string) => void;
   closeRegModal: () => void;
+
+  // Flight Booking centered popup
+  flightModalItem: FlightItem | null;
+  flightModalOptions: FlightModalOptions;
+  openFlightModal: (flight: FlightItem, options?: FlightModalOptions) => void;
+  closeFlightModal: () => void;
 
   // Toast
   toastMsg: string | null;
@@ -87,10 +156,14 @@ interface ComboCmsContextValue {
   logout: () => void;
   updateProfile: (payload: { name: string; phone: string; newPassword?: string }) => void;
 
-  // Customer actions (Save & Submit only)
+  // Customer actions (Save & Submit)
   toggleSaveCombo: (comboId: string) => void;
   isComboSaved: (comboId: string) => boolean;
   submitRegistration: (input: SubmitRegistrationInput) => ComboRegistration;
+  toggleSaveFlight: (flightId: string) => void;
+  isFlightSaved: (flightId: string) => boolean;
+  submitFlightBooking: (input: SubmitFlightBookingInput) => FlightBooking;
+  submitContactInquiry: (input: SubmitContactInquiryInput) => ContactInquiry;
 
   // Notifications
   markNotificationRead: (id: string) => void;
@@ -105,6 +178,15 @@ interface ComboCmsContextValue {
   deleteDestination: (id: string) => void;
   updateRegistrationStatus: (id: string, status: RegistrationStatus, adminNote: string) => void;
   updateUserRole: (userId: string, role: "CUSTOMER" | "ADMIN") => void;
+  createFlight: (flight: Omit<FlightItem, "id">) => FlightItem;
+  updateFlight: (id: string, patch: Partial<FlightItem>) => void;
+  deleteFlight: (id: string) => void;
+  updateFlightBookingStatus: (id: string, status: FlightBookingStatus, adminNote: string) => void;
+  createInfoArticle: (article: Omit<InfoArticle, "id">) => InfoArticle;
+  updateInfoArticle: (id: string, patch: Partial<InfoArticle>) => void;
+  deleteInfoArticle: (id: string) => void;
+  updateContactInquiryStatus: (id: string, status: ContactInquiryStatus, adminReply: string) => void;
+  deleteContactInquiry: (id: string) => void;
   resetDemoData: () => void;
 }
 
@@ -118,6 +200,14 @@ const DEFAULT_PERSISTED: CmsPersistedState = {
   },
   registrations: SEED_REGISTRATIONS,
   notifications: SEED_NOTIFICATIONS,
+  flights: SEED_FLIGHTS,
+  savedFlightsByUser: {
+    "user-cust-1": ["fl-vn-sgn-bkk", "fl-nh-sgn-nrt"],
+    guest: [],
+  },
+  flightBookings: SEED_FLIGHT_BOOKINGS,
+  infoArticles: SEED_INFO_ARTICLES,
+  contactInquiries: SEED_CONTACT_INQUIRIES,
 };
 
 const ComboCmsContext = createContext<ComboCmsContextValue | null>(null);
@@ -129,6 +219,8 @@ export function ComboCmsProvider({ children }: { children: React.ReactNode }) {
   const [currency, setCurrency] = useState<"VND" | "USD">("VND");
   const [regModalCombo, setRegModalCombo] = useState<ComboPackage | null>(null);
   const [regModalDate, setRegModalDate] = useState<string>("");
+  const [flightModalItem, setFlightModalItem] = useState<FlightItem | null>(null);
+  const [flightModalOptions, setFlightModalOptions] = useState<FlightModalOptions>({});
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const notifyToast = useCallback((msg: string) => {
@@ -155,6 +247,11 @@ export function ComboCmsProvider({ children }: { children: React.ReactNode }) {
             savedByUser: parsed.savedByUser || DEFAULT_PERSISTED.savedByUser,
             registrations: Array.isArray(parsed.registrations) ? parsed.registrations : SEED_REGISTRATIONS,
             notifications: Array.isArray(parsed.notifications) ? parsed.notifications : SEED_NOTIFICATIONS,
+            flights: Array.isArray(parsed.flights) ? parsed.flights : SEED_FLIGHTS,
+            savedFlightsByUser: parsed.savedFlightsByUser || DEFAULT_PERSISTED.savedFlightsByUser,
+            flightBookings: Array.isArray(parsed.flightBookings) ? parsed.flightBookings : SEED_FLIGHT_BOOKINGS,
+            infoArticles: Array.isArray(parsed.infoArticles) ? parsed.infoArticles : SEED_INFO_ARTICLES,
+            contactInquiries: Array.isArray(parsed.contactInquiries) ? parsed.contactInquiries : SEED_CONTACT_INQUIRIES,
           });
         }
         const uid = localStorage.getItem(SESSION_USER_KEY);
@@ -198,10 +295,25 @@ export function ComboCmsProvider({ children }: { children: React.ReactNode }) {
     [state.combos]
   );
 
+  const publishedFlights = useMemo(
+    () => state.flights.filter((f) => f.published),
+    [state.flights]
+  );
+
+  const publishedInfoArticles = useMemo(
+    () => state.infoArticles.filter((a) => a.published),
+    [state.infoArticles]
+  );
+
   const activeSaveKey = currentUser?.id || "guest";
   const savedComboIds = useMemo(
     () => state.savedByUser[activeSaveKey] || [],
     [state.savedByUser, activeSaveKey]
+  );
+
+  const savedFlightIds = useMemo(
+    () => state.savedFlightsByUser[activeSaveKey] || [],
+    [state.savedFlightsByUser, activeSaveKey]
   );
 
   const myRegistrations = useMemo(() => {
@@ -212,6 +324,24 @@ export function ComboCmsProvider({ children }: { children: React.ReactNode }) {
         r.email.toLowerCase() === currentUser.email.toLowerCase()
     );
   }, [state.registrations, currentUser]);
+
+  const myFlightBookings = useMemo(() => {
+    if (!currentUser) return [];
+    return state.flightBookings.filter(
+      (b) =>
+        b.userId === currentUser.id ||
+        b.email.toLowerCase() === currentUser.email.toLowerCase()
+    );
+  }, [state.flightBookings, currentUser]);
+
+  const myContactInquiries = useMemo(() => {
+    if (!currentUser) return [];
+    return state.contactInquiries.filter(
+      (c) =>
+        c.userId === currentUser.id ||
+        c.email.toLowerCase() === currentUser.email.toLowerCase()
+    );
+  }, [state.contactInquiries, currentUser]);
 
   const myNotifications = useMemo(() => {
     return state.notifications.filter((n) => {
@@ -256,6 +386,22 @@ export function ComboCmsProvider({ children }: { children: React.ReactNode }) {
   const closeRegModal = useCallback(() => {
     setRegModalCombo(null);
     setRegModalDate("");
+  }, []);
+
+  const openFlightModal = useCallback((flight: FlightItem, options: FlightModalOptions = {}) => {
+    setFlightModalItem(flight);
+    setFlightModalOptions({
+      cabinClass: options.cabinClass || "ECONOMY",
+      departDate: options.departDate || flight.departureDates[0] || "2026-12-24",
+      returnDate: options.returnDate || "",
+      adults: options.adults || 1,
+      children: options.children || 0,
+    });
+  }, []);
+
+  const closeFlightModal = useCallback(() => {
+    setFlightModalItem(null);
+    setFlightModalOptions({});
   }, []);
 
   const setSessionUser = useCallback((uid: string | null) => {
@@ -335,8 +481,9 @@ export function ComboCmsProvider({ children }: { children: React.ReactNode }) {
         createdAt: new Date().toISOString(),
       };
       persistState((prev) => {
-        // Merge guest saved combos into the new account
+        // Merge guest saved combos & flights into the new account
         const guestSaved = prev.savedByUser.guest || [];
+        const guestSavedFlights = prev.savedFlightsByUser.guest || [];
         return {
           ...prev,
           users: [newUser, ...prev.users],
@@ -344,9 +491,19 @@ export function ComboCmsProvider({ children }: { children: React.ReactNode }) {
             ...prev.savedByUser,
             [newUser.id]: guestSaved,
           },
-          // Link any prior registrations matching this email
+          savedFlightsByUser: {
+            ...prev.savedFlightsByUser,
+            [newUser.id]: guestSavedFlights,
+          },
+          // Link any prior registrations, flight bookings & contact inquiries matching this email
           registrations: prev.registrations.map((r) =>
             r.email.toLowerCase() === cleanEmail && !r.userId ? { ...r, userId: newUser.id } : r
+          ),
+          flightBookings: prev.flightBookings.map((b) =>
+            b.email.toLowerCase() === cleanEmail && !b.userId ? { ...b, userId: newUser.id } : b
+          ),
+          contactInquiries: prev.contactInquiries.map((inq) =>
+            inq.email.toLowerCase() === cleanEmail && !inq.userId ? { ...inq, userId: newUser.id } : inq
           ),
         };
       });
@@ -412,6 +569,191 @@ export function ComboCmsProvider({ children }: { children: React.ReactNode }) {
   const isComboSaved = useCallback(
     (comboId: string) => savedComboIds.includes(comboId),
     [savedComboIds]
+  );
+
+  const toggleSaveFlight = useCallback(
+    (flightId: string) => {
+      const key = currentUser?.id || "guest";
+      let nowSaved = false;
+      persistState((prev) => {
+        const list = prev.savedFlightsByUser[key] || [];
+        const exists = list.includes(flightId);
+        nowSaved = !exists;
+        const nextList = exists ? list.filter((id) => id !== flightId) : [flightId, ...list];
+        return {
+          ...prev,
+          savedFlightsByUser: {
+            ...prev.savedFlightsByUser,
+            [key]: nextList,
+          },
+        };
+      });
+      notifyToast(
+        nowSaved
+          ? "Đã lưu chuyến bay vào mục Chuyến bay của bạn."
+          : "Đã bỏ chuyến bay khỏi danh sách đã lưu."
+      );
+    },
+    [currentUser, persistState, notifyToast]
+  );
+
+  const isFlightSaved = useCallback(
+    (flightId: string) => savedFlightIds.includes(flightId),
+    [savedFlightIds]
+  );
+
+  const submitFlightBooking = useCallback(
+    (input: SubmitFlightBookingInput) => {
+      const codeNum = Math.floor(100000 + Math.random() * 899999);
+      const pnr = `KTFL-${codeNum}`;
+      const baseAdult = input.flight.cabinPrices[input.cabinClass] || input.flight.cabinPrices.ECONOMY;
+      const baseChild = Math.round(baseAdult * 0.75);
+      const baseInfant = Math.round(baseAdult * 0.1);
+      const extraBagFee =
+        input.extraBaggage.includes("+15kg")
+          ? 450000
+          : input.extraBaggage.includes("+20kg")
+            ? 650000
+            : input.extraBaggage.includes("+30kg")
+              ? 950000
+              : 0;
+      const estimatedTotal =
+        input.adults * baseAdult +
+        input.children * baseChild +
+        input.infants * baseInfant +
+        extraBagFee * (input.adults + input.children);
+      const nowIso = new Date().toISOString();
+      const arrow = input.flight.tripType === "ROUND_TRIP" ? "⇄" : "→";
+      const routeLabel = `${input.flight.outbound.departCity} (${input.flight.outbound.departAirport}) ${arrow} ${input.flight.outbound.arriveCity} (${input.flight.outbound.arriveAirport})`;
+
+      const newBooking: FlightBooking = {
+        id: `fb-${Date.now()}`,
+        pnr,
+        userId: currentUser?.id || null,
+        flightId: input.flight.id,
+        flightCode: input.flight.code,
+        airline: input.flight.airline,
+        routeLabel,
+        tripType: input.flight.tripType,
+        cabinClass: input.cabinClass,
+        departDate: input.departDate,
+        returnDate: input.flight.tripType === "ROUND_TRIP" ? input.returnDate : undefined,
+        fullName: input.fullName.trim(),
+        phone: input.phone.trim(),
+        email: input.email.trim().toLowerCase(),
+        passportNumber: input.passportNumber?.trim() || "",
+        adults: input.adults,
+        children: input.children,
+        infants: input.infants,
+        extraBaggage: input.extraBaggage,
+        seatPreference: input.seatPreference,
+        mealPreference: input.mealPreference,
+        note: input.note,
+        estimatedTotal,
+        status: "MOI",
+        adminNote: "",
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      };
+
+      const adminNotif: AppNotification = {
+        id: `notif-adm-fl-${Date.now()}`,
+        userId: "admin",
+        title: `Đơn giữ chỗ bay mới: ${pnr}`,
+        message: `${newBooking.fullName} (${newBooking.adults + newBooking.children} khách) đặt ${newBooking.airline} ${newBooking.routeLabel}.`,
+        href: "/admin/don-chuyen-bay",
+        read: false,
+        createdAt: nowIso,
+        kind: "registration",
+      };
+
+      const custNotif: AppNotification | null = currentUser
+        ? {
+            id: `notif-cust-fl-${Date.now()}`,
+            userId: currentUser.id,
+            title: `Đã tạo mã giữ chỗ bay ${pnr}`,
+            message: `Yêu cầu chuyến bay ${newBooking.airline} (${newBooking.routeLabel}) đã gửi tới chuyên viên xuất vé.`,
+            href: "/tai-khoan/chuyen-bay",
+            read: false,
+            createdAt: nowIso,
+            kind: "registration",
+          }
+        : null;
+
+      persistState((prev) => ({
+        ...prev,
+        flightBookings: [newBooking, ...prev.flightBookings],
+        notifications: [
+          adminNotif,
+          ...(custNotif ? [custNotif] : []),
+          ...prev.notifications,
+        ],
+      }));
+
+      notifyToast(`Đã tạo mã giữ chỗ ${pnr} thành công! Tư vấn viên sẽ liên hệ trong 15 phút.`);
+      return newBooking;
+    },
+    [currentUser, persistState, notifyToast]
+  );
+
+  const submitContactInquiry = useCallback(
+    (input: SubmitContactInquiryInput) => {
+      const codeNum = Math.floor(100000 + Math.random() * 899999);
+      const code = `LH-${codeNum}`;
+      const nowIso = new Date().toISOString();
+      const created: ContactInquiry = {
+        id: `inq-${Date.now()}`,
+        code,
+        userId: currentUser?.id || null,
+        fullName: input.fullName.trim(),
+        phone: input.phone.trim(),
+        email: input.email.trim().toLowerCase(),
+        topic: input.topic,
+        message: input.message.trim(),
+        status: "MOI",
+        adminReply: "",
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      };
+
+      const adminNotif: AppNotification = {
+        id: `notif-adm-inq-${Date.now()}`,
+        userId: "admin",
+        title: `Tin nhắn tư vấn mới: ${code}`,
+        message: `${created.fullName} hỏi về "${created.topic}".`,
+        href: "/admin/lien-he",
+        read: false,
+        createdAt: nowIso,
+        kind: "system",
+      };
+
+      const custNotif: AppNotification | null = currentUser
+        ? {
+            id: `notif-cust-inq-${Date.now()}`,
+            userId: currentUser.id,
+            title: `Đã tiếp nhận yêu cầu ${code}`,
+            message: `Krung Travel đã nhận nội dung tư vấn "${created.topic}" và sẽ phản hồi sớm nhất.`,
+            href: "/tai-khoan/thong-bao",
+            read: false,
+            createdAt: nowIso,
+            kind: "system",
+          }
+        : null;
+
+      persistState((prev) => ({
+        ...prev,
+        contactInquiries: [created, ...prev.contactInquiries],
+        notifications: [
+          adminNotif,
+          ...(custNotif ? [custNotif] : []),
+          ...prev.notifications,
+        ],
+      }));
+
+      notifyToast(`Đã gửi yêu cầu tư vấn ${code} thành công!`);
+      return created;
+    },
+    [currentUser, persistState, notifyToast]
   );
 
   const submitRegistration = useCallback(
@@ -645,6 +987,164 @@ export function ComboCmsProvider({ children }: { children: React.ReactNode }) {
     [persistState, notifyToast]
   );
 
+  // Admin Flights CRUD
+  const createFlight = useCallback(
+    (flight: Omit<FlightItem, "id">) => {
+      const created: FlightItem = {
+        ...flight,
+        id: `fl-${Date.now()}`,
+      };
+      persistState((prev) => ({
+        ...prev,
+        flights: [created, ...prev.flights],
+      }));
+      notifyToast(`Đã thêm chuyến bay ${created.code} (${created.airline}).`);
+      return created;
+    },
+    [persistState, notifyToast]
+  );
+
+  const updateFlight = useCallback(
+    (id: string, patch: Partial<FlightItem>) => {
+      persistState((prev) => ({
+        ...prev,
+        flights: prev.flights.map((f) => (f.id === id ? { ...f, ...patch } : f)),
+      }));
+      notifyToast("Đã cập nhật thông tin chuyến bay.");
+    },
+    [persistState, notifyToast]
+  );
+
+  const deleteFlight = useCallback(
+    (id: string) => {
+      persistState((prev) => ({
+        ...prev,
+        flights: prev.flights.filter((f) => f.id !== id),
+      }));
+      notifyToast("Đã xóa chuyến bay khỏi hệ thống.");
+    },
+    [persistState, notifyToast]
+  );
+
+  const updateFlightBookingStatus = useCallback(
+    (id: string, status: FlightBookingStatus, adminNote: string) => {
+      const nowIso = new Date().toISOString();
+      persistState((prev) => {
+        const target = prev.flightBookings.find((b) => b.id === id);
+        const updatedBookings = prev.flightBookings.map((b) =>
+          b.id === id ? { ...b, status, adminNote, updatedAt: nowIso } : b
+        );
+        const statusNotif: AppNotification | null =
+          target && target.userId
+            ? {
+                id: `notif-fl-st-${Date.now()}`,
+                userId: target.userId,
+                title: `Cập nhật chuyến bay ${target.pnr}`,
+                message: adminNote
+                  ? `Phản hồi xuất vé: ${adminNote}`
+                  : `Trạng thái mã giữ chỗ ${target.pnr} đã được cập nhật.`,
+                href: "/tai-khoan/chuyen-bay",
+                read: false,
+                createdAt: nowIso,
+                kind: "status",
+              }
+            : null;
+        return {
+          ...prev,
+          flightBookings: updatedBookings,
+          notifications: statusNotif ? [statusNotif, ...prev.notifications] : prev.notifications,
+        };
+      });
+      notifyToast("Đã cập nhật trạng thái đơn chuyến bay & gửi thông báo.");
+    },
+    [persistState, notifyToast]
+  );
+
+  // Admin Info Articles CRUD
+  const createInfoArticle = useCallback(
+    (article: Omit<InfoArticle, "id">) => {
+      const created: InfoArticle = {
+        ...article,
+        id: `art-${Date.now()}`,
+      };
+      persistState((prev) => ({
+        ...prev,
+        infoArticles: [created, ...prev.infoArticles],
+      }));
+      notifyToast(`Đã xuất bản bài viết "${created.title}".`);
+      return created;
+    },
+    [persistState, notifyToast]
+  );
+
+  const updateInfoArticle = useCallback(
+    (id: string, patch: Partial<InfoArticle>) => {
+      persistState((prev) => ({
+        ...prev,
+        infoArticles: prev.infoArticles.map((a) => (a.id === id ? { ...a, ...patch } : a)),
+      }));
+      notifyToast("Đã cập nhật bài viết cẩm nang.");
+    },
+    [persistState, notifyToast]
+  );
+
+  const deleteInfoArticle = useCallback(
+    (id: string) => {
+      persistState((prev) => ({
+        ...prev,
+        infoArticles: prev.infoArticles.filter((a) => a.id !== id),
+      }));
+      notifyToast("Đã xóa bài viết khỏi hệ thống.");
+    },
+    [persistState, notifyToast]
+  );
+
+  // Admin Contact Inquiries
+  const updateContactInquiryStatus = useCallback(
+    (id: string, status: ContactInquiryStatus, adminReply: string) => {
+      const nowIso = new Date().toISOString();
+      persistState((prev) => {
+        const target = prev.contactInquiries.find((c) => c.id === id);
+        const updatedInqs = prev.contactInquiries.map((c) =>
+          c.id === id ? { ...c, status, adminReply, updatedAt: nowIso } : c
+        );
+        const replyNotif: AppNotification | null =
+          target && target.userId
+            ? {
+                id: `notif-inq-st-${Date.now()}`,
+                userId: target.userId,
+                title: `Phản hồi yêu cầu ${target.code}`,
+                message: adminReply
+                  ? adminReply
+                  : `Yêu cầu tư vấn "${target.topic}" đã được cập nhật trạng thái.`,
+                href: "/tai-khoan/thong-bao",
+                read: false,
+                createdAt: nowIso,
+                kind: "status",
+              }
+            : null;
+        return {
+          ...prev,
+          contactInquiries: updatedInqs,
+          notifications: replyNotif ? [replyNotif, ...prev.notifications] : prev.notifications,
+        };
+      });
+      notifyToast("Đã lưu phản hồi & cập nhật trạng thái liên hệ.");
+    },
+    [persistState, notifyToast]
+  );
+
+  const deleteContactInquiry = useCallback(
+    (id: string) => {
+      persistState((prev) => ({
+        ...prev,
+        contactInquiries: prev.contactInquiries.filter((c) => c.id !== id),
+      }));
+      notifyToast("Đã xóa tin nhắn liên hệ.");
+    },
+    [persistState, notifyToast]
+  );
+
   const resetDemoData = useCallback(() => {
     setState(DEFAULT_PERSISTED);
     try {
@@ -672,10 +1172,23 @@ export function ComboCmsProvider({ children }: { children: React.ReactNode }) {
         currency,
         toggleCurrency,
         formatMoney,
+        flights: state.flights,
+        publishedFlights,
+        savedFlightIds,
+        flightBookings: state.flightBookings,
+        myFlightBookings,
+        infoArticles: state.infoArticles,
+        publishedInfoArticles,
+        contactInquiries: state.contactInquiries,
+        myContactInquiries,
         regModalCombo,
         regModalDate,
         openRegModal,
         closeRegModal,
+        flightModalItem,
+        flightModalOptions,
+        openFlightModal,
+        closeFlightModal,
         toastMsg,
         notifyToast,
         loginWithCredentials,
@@ -686,6 +1199,10 @@ export function ComboCmsProvider({ children }: { children: React.ReactNode }) {
         toggleSaveCombo,
         isComboSaved,
         submitRegistration,
+        toggleSaveFlight,
+        isFlightSaved,
+        submitFlightBooking,
+        submitContactInquiry,
         markNotificationRead,
         markAllNotificationsRead,
         createCombo,
@@ -696,6 +1213,15 @@ export function ComboCmsProvider({ children }: { children: React.ReactNode }) {
         deleteDestination,
         updateRegistrationStatus,
         updateUserRole,
+        createFlight,
+        updateFlight,
+        deleteFlight,
+        updateFlightBookingStatus,
+        createInfoArticle,
+        updateInfoArticle,
+        deleteInfoArticle,
+        updateContactInquiryStatus,
+        deleteContactInquiry,
         resetDemoData,
       }}
     >

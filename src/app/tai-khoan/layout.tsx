@@ -3,11 +3,12 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, FileText, Heart, LayoutDashboard, LogOut, User } from "lucide-react";
+import { Bell, FileText, Heart, LayoutDashboard, LogOut, Plane, User } from "lucide-react";
 import CustomCursor from "@/components/CustomCursor";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
 import RegistrationModal from "@/components/RegistrationModal";
+import FlightBookingModal from "@/components/FlightBookingModal";
 import { useComboCms } from "@/context/ComboCmsContext";
 
 export default function AccountLayout({ children }: { children: React.ReactNode }) {
@@ -16,7 +17,9 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
     hydrated,
     currentUser,
     savedComboIds,
+    savedFlightIds,
     myRegistrations,
+    myFlightBookings,
     unreadCount,
     logout,
     loginWithGoogle,
@@ -25,7 +28,13 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
   const navLinks = [
     { href: "/tai-khoan", label: "Tổng quan", icon: LayoutDashboard },
     { href: "/tai-khoan/da-luu", label: "Combo đã lưu", icon: Heart, badge: savedComboIds.length },
-    { href: "/tai-khoan/dang-ky", label: "Đơn đăng ký của tôi", icon: FileText, badge: myRegistrations.length },
+    { href: "/tai-khoan/dang-ky", label: "Đơn đăng ký Combo", icon: FileText, badge: myRegistrations.length },
+    {
+      href: "/tai-khoan/chuyen-bay",
+      label: "Chuyến bay của tôi",
+      icon: Plane,
+      badge: myFlightBookings.length + savedFlightIds.length,
+    },
     { href: "/tai-khoan/thong-bao", label: "Thông báo", icon: Bell, badge: unreadCount },
     { href: "/tai-khoan/ho-so", label: "Hồ sơ cá nhân", icon: User },
   ];
@@ -37,7 +46,7 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
 
       {!hydrated ? (
         <div className="page-peach-header">Đang tải thông tin tài khoản...</div>
-      ) : !currentUser && pathname !== "/tai-khoan/da-luu" ? (
+      ) : !currentUser && pathname !== "/tai-khoan/da-luu" && pathname !== "/tai-khoan/chuyen-bay" ? (
         <main className="page-peach-header" style={{ minHeight: "74vh", display: "flex", alignItems: "center", justifyContent: "center" }}>
           <div className="admin-card" style={{ maxWidth: "480px", width: "100%", textAlign: "center", padding: "32px" }}>
             <h1 className="section-title" style={{ fontSize: "28px" }}>Đăng Nhập Để Xem Tài Khoản</h1>
@@ -137,6 +146,7 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
 
       <SiteFooter />
       <RegistrationModal />
+      <FlightBookingModal />
     </>
   );
 }

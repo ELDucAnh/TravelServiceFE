@@ -18,8 +18,10 @@ import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
 import ComboCard from "@/components/ComboCard";
 import RegistrationModal from "@/components/RegistrationModal";
+import FlightBookingModal from "@/components/FlightBookingModal";
 import { useComboCms } from "@/context/ComboCmsContext";
 import { HERO_FALLBACK_PHOTO } from "@/data/asiaCombos";
+import { formatDuration } from "@/data/flightsData";
 import { COMBO_TYPE_META } from "@/types/combo";
 
 const DETAIL_TABS = [
@@ -36,11 +38,13 @@ export default function ComboDetailPage() {
   const {
     combos,
     publishedCombos,
+    publishedFlights,
     destinations,
     formatMoney,
     isComboSaved,
     toggleSaveCombo,
     openRegModal,
+    openFlightModal,
     notifyToast,
   } = useComboCms();
 
@@ -60,6 +64,14 @@ export default function ComboDetailPage() {
         .filter((c) => c.id !== combo?.id)
         .slice(0, 4),
     [publishedCombos, combo]
+  );
+
+  const matchingFlights = useMemo(
+    () =>
+      publishedFlights
+        .filter((f) => f.destinationId === combo?.destinationId)
+        .slice(0, 2),
+    [publishedFlights, combo]
   );
 
   const [selectedDate, setSelectedDate] = useState<string>(combo?.departures[0]?.startDate || "");
@@ -319,11 +331,95 @@ export default function ComboDetailPage() {
               </section>
 
               <section id="flights" style={{ marginBottom: "34px", scrollMarginTop: "140px" }}>
-                <h2 className="detail-subhead">Thông Tin Chuyến Bay Dự Kiến</h2>
-                <div className="admin-card" style={{ display: "flex", alignItems: "center", gap: "14px" }}>
-                  <div className="included-icon"><Plane size={20} /></div>
-                  <div style={{ fontSize: "14.5px", color: "var(--ink)", lineHeight: 1.55 }}>{combo.flightInfo}</div>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", flexWrap: "wrap", marginBottom: "12px" }}>
+                  <h2 className="detail-subhead" style={{ margin: 0 }}>Thông Tin Chuyến Bay Dự Kiến</h2>
+                  <Link
+                    href={`/chuyen-bay?dest=${combo.destinationId}`}
+                    className="clickable"
+                    style={{ fontSize: "13px", fontWeight: 700, color: "var(--orange)" }}
+                  >
+                    Xem thêm chuyến bay tuyến này →
+                  </Link>
                 </div>
+
+                <div className="admin-card" style={{ display: "flex", alignItems: "center", gap: "14px", background: "#fffaf6" }}>
+                  <div className="included-icon"><Plane size={20} /></div>
+                  <div>
+                    <div style={{ fontSize: "12px", fontWeight: 700, textTransform: "uppercase", color: "var(--orange)" }}>
+                      Tiêu chuẩn bay đi kèm trong Combo
+                    </div>
+                    <div style={{ fontSize: "14.5px", color: "var(--ink)", lineHeight: 1.55, marginTop: "2px" }}>
+                      {combo.flightInfo}
+                    </div>
+                  </div>
+                </div>
+
+                {matchingFlights.length > 0 && (
+                  <div className="combo-flight-grid">
+                    {matchingFlights.map((fl) => (
+                      <div key={fl.id} className="admin-card" style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px" }}>
+                          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                            <span className="flight-airline-code" style={{ width: "30px", height: "30px", fontSize: "11px", background: fl.airlineColor }}>
+                              {fl.airlineCode}
+                            </span>
+                            <div>
+                              <div style={{ fontSize: "13.5px", fontWeight: 700 }}>{fl.airline}</div>
+                              <div style={{ fontSize: "11.5px", color: "var(--light-muted)" }}>{fl.code} · {fl.outbound.aircraft}</div>
+                            </div>
+                          </div>
+                          <span style={{ fontSize: "11px", fontWeight: 700, color: "#197a4f", background: "rgba(35,155,102,0.12)", padding: "3px 8px", borderRadius: "999px" }}>
+                            {fl.stops === 0 ? "Bay thẳng" : "1 điểm dừng"}
+                          </span>
+                        </div>
+
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 12px", borderRadius: "12px", background: "#fdf9f6" }}>
+                          <div>
+                            <div style={{ fontSize: "16px", fontWeight: 800 }}>{fl.outbound.departTime}</div>
+                            <div style={{ fontSize: "11.5px", color: "var(--muted)" }}>{fl.outbound.departAirport}</div>
+                          </div>
+                          <div style={{ textAlign: "center", fontSize: "11px", color: "var(--light-muted)" }}>
+                            <div>{formatDuration(fl.outbound.durationMinutes)}</div>
+                            <div style={{ color: "var(--orange)", fontWeight: 700 }}>Chiều đi</div>
+                          </div>
+                          <div style={{ textAlign: "right" }}>
+                            <div style={{ fontSize: "16px", fontWeight: 800 }}>{fl.outbound.arriveTime}</div>
+                            <div style={{ fontSize: "11.5px", color: "var(--muted)" }}>{fl.outbound.arriveAirport}</div>
+                          </div>
+                        </div>
+
+                        {fl.inbound && (
+                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 12px", borderRadius: "12px", background: "#fdf9f6" }}>
+                            <div>
+                              <div style={{ fontSize: "16px", fontWeight: 800 }}>{fl.inbound.departTime}</div>
+                              <div style={{ fontSize: "11.5px", color: "var(--muted)" }}>{fl.inbound.departAirport}</div>
+                            </div>
+                            <div style={{ textAlign: "center", fontSize: "11px", color: "var(--light-muted)" }}>
+                              <div>{formatDuration(fl.inbound.durationMinutes)}</div>
+                              <div style={{ color: "var(--ink)", fontWeight: 700 }}>Chiều về</div>
+                            </div>
+                            <div style={{ textAlign: "right" }}>
+                              <div style={{ fontSize: "16px", fontWeight: 800 }}>{fl.inbound.arriveTime}</div>
+                              <div style={{ fontSize: "11.5px", color: "var(--muted)" }}>{fl.inbound.arriveAirport}</div>
+                            </div>
+                          </div>
+                        )}
+
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "12px", color: "var(--muted)", marginTop: "2px" }}>
+                          <span>{fl.baggageCarryOn} · {fl.baggageChecked}</span>
+                          <button
+                            type="button"
+                            className="clickable"
+                            style={{ color: "var(--orange)", fontWeight: 700 }}
+                            onClick={() => openFlightModal(fl, { departDate: activeDep?.startDate })}
+                          >
+                            Đặt riêng vé bay →
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </section>
 
               <section id="departures" style={{ marginBottom: "34px", scrollMarginTop: "140px" }}>
@@ -498,6 +594,7 @@ export default function ComboDetailPage() {
 
       <SiteFooter />
       <RegistrationModal />
+      <FlightBookingModal />
     </>
   );
 }
