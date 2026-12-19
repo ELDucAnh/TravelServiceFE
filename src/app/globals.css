@@ -1,6 +1,6 @@
 :root {
   --font-sans: 'Be Vietnam Pro';
-  --font-serif: 'Cormorant Garamond';
+  --font-serif: 'Cormorant Garamond Variable';
   --peach: #f7d9c6;
   --peach-mid: #fbe7da;
   --peach-end: #fdf0e7;
@@ -491,13 +491,21 @@ body.is-rec #cursor.is-down {
 .slide-photo {
   position: absolute;
   inset: -3%;
-  background-size: cover;
-  background-repeat: no-repeat;
   transform: translate3d(0, 0, 0) scale(1.04);
   transform-origin: center center;
   will-change: transform;
 }
 
+.slide-photo img, .cloud-copy img, .cloud-top-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+}
+.cloud-copy img[data-photo], .cloud-top-img img[data-photo] {
+  background: none;
+  animation: none;
+}
 .slide-tint {
   position: absolute;
   inset: 0;

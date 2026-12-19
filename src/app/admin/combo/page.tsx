@@ -1,5 +1,6 @@
 "use client";
 
+import { TravelPhoto } from "@/components/TravelPhoto";
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { Edit, Plus, Search, Star, Trash2, X } from "lucide-react";
@@ -74,7 +75,7 @@ export default function AdminComboListPage() {
                 <tr key={c.id}>
                   <td>
                     <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                      <img src={c.coverImage} alt={c.title} style={{ width: "60px", height: "44px", borderRadius: "8px", objectFit: "cover", flexShrink: 0 }} />
+                      <TravelPhoto sizes="64px" src={c.coverImage} alt={c.title} style={{ width: "60px", height: "44px", borderRadius: "8px", objectFit: "cover", flexShrink: 0 }} />
                       <div>
                         <div style={{ fontWeight: 700 }}>{c.title}</div>
                         <div style={{ fontSize: "12px", color: "var(--light-muted)" }}>{c.days}N{c.nights}Đ · {c.departures.length} lịch khởi hành</div>
@@ -137,7 +138,7 @@ export default function AdminComboListPage() {
             </button>
             <h2 className="section-title" style={{ fontSize: "24px" }}>Xác nhận xóa combo?</h2>
             <p style={{ fontSize: "14px", color: "var(--muted)", marginTop: "8px", lineHeight: 1.55 }}>
-              Bạn có chắc muốn xóa <strong>{deleteTarget.title}</strong> khỏi hệ thống? Thao tác này có thể khôi phục bằng nút Khôi phục dữ liệu mẫu.
+              Bạn có chắc muốn xóa <strong>{deleteTarget.title}</strong> khỏi hệ thống? Thao tác này không thể hoàn tác.
             </p>
             <div style={{ display: "flex", gap: "10px", marginTop: "20px" }}>
               <button type="button" className="see-all-btn" style={{ flex: 1 }} onClick={() => setDeleteTarget(null)}>
@@ -147,8 +148,8 @@ export default function AdminComboListPage() {
                 type="button"
                 className="btn-primary"
                 style={{ flex: 1, background: "#c93b47" }}
-                onClick={() => {
-                  deleteCombo(deleteTarget.id);
+                onClick={async () => {
+                  if (!await deleteCombo(deleteTarget.id)) return;
                   setDeleteTarget(null);
                 }}
               >

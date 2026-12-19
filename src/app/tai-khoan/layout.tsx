@@ -7,8 +7,7 @@ import { Bell, FileText, Heart, LayoutDashboard, LogOut, Plane, User } from "luc
 import CustomCursor from "@/components/CustomCursor";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
-import RegistrationModal from "@/components/RegistrationModal";
-import FlightBookingModal from "@/components/FlightBookingModal";
+import BookingDialogs from "@/components/BookingDialogs";
 import { useComboCms } from "@/context/ComboCmsContext";
 
 export default function AccountLayout({ children }: { children: React.ReactNode }) {
@@ -22,7 +21,6 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
     myFlightBookings,
     unreadCount,
     logout,
-    loginWithGoogle,
   } = useComboCms();
 
   const navLinks = [
@@ -46,20 +44,17 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
 
       {!hydrated ? (
         <div className="page-peach-header">Đang tải thông tin tài khoản...</div>
-      ) : !currentUser && pathname !== "/tai-khoan/da-luu" && pathname !== "/tai-khoan/chuyen-bay" ? (
+      ) : !currentUser && pathname !== "/tai-khoan/da-luu" && pathname !== "/tai-khoan/chuyen-bay" && !/^\/tai-khoan\/dang-ky(?:\/[^/]+)?$/.test(pathname) ? (
         <main className="page-peach-header" style={{ minHeight: "74vh", display: "flex", alignItems: "center", justifyContent: "center" }}>
           <div className="admin-card" style={{ maxWidth: "480px", width: "100%", textAlign: "center", padding: "32px" }}>
             <h1 className="section-title" style={{ fontSize: "28px" }}>Đăng Nhập Để Xem Tài Khoản</h1>
             <p style={{ fontSize: "14px", color: "var(--muted)", marginTop: "8px", lineHeight: 1.6 }}>
-              Vui lòng đăng nhập bằng Email hoặc Google để xem lại các combo đã lưu và chi tiết đơn đăng ký của bạn.
+              Vui lòng đăng nhập để xem lại các combo đã lưu và chi tiết đơn đăng ký của bạn.
             </p>
             <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginTop: "20px" }}>
               <Link href={`/dang-nhap?next=${encodeURIComponent(pathname)}`} className="btn-primary clickable" style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
                 Đến trang Đăng nhập
               </Link>
-              <button type="button" className="btn-dark clickable" onClick={() => loginWithGoogle("CUSTOMER")}>
-                Đăng nhập nhanh với Google
-              </button>
             </div>
           </div>
         </main>
@@ -87,7 +82,7 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
               <div style={{ paddingBottom: "14px", marginBottom: "12px", borderBottom: "1px solid rgba(29,26,28,0.08)" }}>
                 <div style={{ fontSize: "14.5px", fontWeight: 700 }}>Khách tham quan</div>
                 <div style={{ fontSize: "12px", color: "var(--muted)", marginTop: "2px" }}>
-                  Đăng nhập để đồng bộ dài hạn
+                  Đơn khách được lưu theo trình duyệt này. Đăng nhập để xem đơn của tài khoản.
                 </div>
                 <Link href="/dang-nhap" className="btn-primary clickable" style={{ marginTop: "10px", height: "38px", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "13px" }}>
                   Đăng nhập
@@ -145,8 +140,7 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
       )}
 
       <SiteFooter />
-      <RegistrationModal />
-      <FlightBookingModal />
+      <BookingDialogs />
     </>
   );
 }

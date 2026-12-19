@@ -1,5 +1,6 @@
 "use client";
 
+import { TravelPhoto } from "@/components/TravelPhoto";
 import React, { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -19,15 +20,10 @@ import {
 import CustomCursor from "@/components/CustomCursor";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
-import RegistrationModal from "@/components/RegistrationModal";
-import FlightBookingModal from "@/components/FlightBookingModal";
+import BookingDialogs from "@/components/BookingDialogs";
 import { useComboCms } from "@/context/ComboCmsContext";
 import { HERO_FALLBACK_PHOTO } from "@/data/asiaCombos";
-import {
-  AIRLINE_BAGGAGE_RULES,
-  ASIA_VISA_REQUIREMENTS,
-  TRAVEL_POLICIES,
-} from "@/data/infoData";
+import { useContent } from "@/context/ContentContext";
 import { INFO_CATEGORY_META, InfoArticle, InfoCategory } from "@/types/info";
 
 type InfoTab = "hanh-ly" | "visa" | "chinh-sach" | "cam-nang";
@@ -48,6 +44,7 @@ const CHECKIN_TIMELINE = [
 
 function InfoCenterContent() {
   const searchParams = useSearchParams();
+  const { baggage: AIRLINE_BAGGAGE_RULES, visa: ASIA_VISA_REQUIREMENTS, policies: TRAVEL_POLICIES } = useContent();
   const { publishedInfoArticles } = useComboCms();
 
   const tabParam = searchParams.get("tab") as InfoTab | null;
@@ -75,7 +72,7 @@ function InfoCenterContent() {
         b.airlineCode.toLowerCase().includes(q) ||
         b.specialNotes.toLowerCase().includes(q)
     );
-  }, [baggageQuery]);
+  }, [baggageQuery, AIRLINE_BAGGAGE_RULES]);
 
   // Tab 2: Visa filter
   const [visaMode, setVisaMode] = useState<"ALL" | "FREE" | "REQUIRED">("ALL");
@@ -85,7 +82,7 @@ function InfoCenterContent() {
       if (visaMode === "REQUIRED") return v.visaRequired;
       return true;
     });
-  }, [visaMode]);
+  }, [visaMode, ASIA_VISA_REQUIREMENTS]);
 
   // Tab 4: Articles filter & reader modal
   const [articleCat, setArticleCat] = useState<"" | InfoCategory>("");
@@ -521,13 +518,10 @@ function InfoCenterContent() {
                     return (
                       <article key={art.id} className="article-card">
                         <div className="article-card-thumb">
-                          <img
+                          <TravelPhoto sizes="(max-width: 640px) 100vw, 420px"
                             src={art.coverImage || HERO_FALLBACK_PHOTO}
                             alt={art.title}
                             loading="lazy"
-                            onError={(e) => {
-                              e.currentTarget.src = HERO_FALLBACK_PHOTO;
-                            }}
                           />
                         </div>
                         <div className="article-card-body">
@@ -605,7 +599,7 @@ function InfoCenterContent() {
 
             <div style={{ maxHeight: "88vh", overflowY: "auto" }}>
               <div style={{ height: "240px", overflow: "hidden", background: "#ecd0be" }}>
-                <img
+                <TravelPhoto sizes="(max-width: 768px) 100vw, 768px" fetchPriority="high"
                   src={readingArticle.coverImage || HERO_FALLBACK_PHOTO}
                   alt={readingArticle.title}
                   style={{ width: "100%", height: "100%", objectFit: "cover" }}
@@ -682,8 +676,7 @@ function InfoCenterContent() {
       )}
 
       <SiteFooter />
-      <RegistrationModal />
-      <FlightBookingModal />
+      <BookingDialogs />
     </>
   );
 }

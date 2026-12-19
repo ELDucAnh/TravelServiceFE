@@ -15,7 +15,7 @@ export default function MyRegistrationsPage() {
           Đơn Đăng Ký Của Tôi ({myRegistrations.length})
         </h1>
         <p style={{ fontSize: "14px", color: "var(--muted)", marginTop: "6px" }}>
-          Xem lại toàn bộ thông tin form bạn đã gửi và trạng thái tư vấn từ Krung Travel (chế độ chỉ đọc).
+          Xem lại toàn bộ thông tin form bạn đã gửi và trạng thái tư vấn từ Krung Travel.
         </p>
       </div>
 
@@ -59,7 +59,7 @@ export default function MyRegistrationsPage() {
                     <td style={{ fontWeight: 700 }}>{formatMoney(reg.estimatedTotal)}</td>
                     <td>
                       <span style={{ fontSize: "12px", fontWeight: 700, padding: "4px 10px", borderRadius: "999px", background: st.bg, color: st.color, whiteSpace: "nowrap" }}>
-                        {st.label}
+                        {reg.cancelRequestedAt?"Chờ duyệt hủy":st.label}
                       </span>
                     </td>
                     <td>

@@ -1,4 +1,5 @@
 "use client";
+import { BookingProgress } from "@/components/BookingProgress";
 
 import React, { useMemo } from "react";
 import Link from "next/link";
@@ -7,13 +8,13 @@ import { ArrowLeft } from "lucide-react";
 import { useComboCms } from "@/context/ComboCmsContext";
 import { COMBO_TYPE_META, REGISTRATION_STATUS_META } from "@/types/combo";
 
-export default function RegistrationDetailReadOnlyPage() {
+export default function RegistrationDetailPage() {
   const params = useParams<{ code: string }>();
-  const { registrations, formatMoney } = useComboCms();
+  const { myRegistrations, formatMoney } = useComboCms();
 
   const reg = useMemo(
-    () => registrations.find((r) => r.code === params.code),
-    [registrations, params.code]
+    () => myRegistrations.find((r) => r.code === params.code),
+    [myRegistrations, params.code]
   );
 
   if (!reg) {
@@ -42,13 +43,14 @@ export default function RegistrationDetailReadOnlyPage() {
         </div>
 
         <h1 className="section-title" style={{ fontSize: "28px", marginTop: "14px" }}>
-          Chi Tiết Form Đã Gửi: {reg.code}
+          Chi tiết đơn {reg.code}
         </h1>
         <p style={{ fontSize: "13.5px", color: "var(--muted)", marginTop: "4px" }}>
-          Ngày gửi: {new Date(reg.createdAt).toLocaleString("vi-VN")} · Chế độ chỉ đọc
+          Ngày gửi: {new Date(reg.createdAt).toLocaleString("vi-VN")}
         </p>
       </div>
 
+      <div className="admin-card"><BookingProgress order={reg} customer/></div>
       {reg.adminNote && (
         <div className="admin-card" style={{ background: "#fdf6f0", borderColor: "rgba(243,148,25,0.28)" }}>
           <div style={{ fontSize: "12px", fontWeight: 700, textTransform: "uppercase", color: "var(--orange)", marginBottom: "6px" }}>

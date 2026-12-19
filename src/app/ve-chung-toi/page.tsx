@@ -1,19 +1,19 @@
 "use client";
 
 import React from "react";
+import { useContent } from "@/context/ContentContext";
 import Link from "next/link";
 import { Award, Building2, Compass, Headphones, Plane, ShieldCheck } from "lucide-react";
 import CustomCursor from "@/components/CustomCursor";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
-import RegistrationModal from "@/components/RegistrationModal";
-import FlightBookingModal from "@/components/FlightBookingModal";
+import BookingDialogs from "@/components/BookingDialogs";
 
 const STATS = [
   { num: "18.500+", label: "Lượt khách bay & đi Combo Châu Á" },
   { num: "8 hãng bay", label: "Đối tác hàng không 4–5★ Châu Á" },
   { num: "120+", label: "Đoàn doanh nghiệp MICE đã tổ chức" },
-  { num: "15 phút", label: "Thời gian phản hồi giữ chỗ PNR & Combo" },
+  { num: "15 phút", label: "Thời gian phản hồi yêu cầu đặt chỗ" },
 ];
 
 const AIRLINE_PARTNERS = [
@@ -51,6 +51,7 @@ const COMMITMENTS = [
 ];
 
 export default function AboutPage() {
+  const { brand } = useContent();
   return (
     <>
       <CustomCursor />
@@ -161,17 +162,15 @@ export default function AboutPage() {
               </div>
             </div>
             <div style={{ fontSize: "13.5px", color: "var(--muted)", lineHeight: 1.75 }}>
-              <div><strong style={{ color: "var(--ink)" }}>Văn phòng TP.HCM:</strong> Tầng 8, Saigon Centre, Quận 1</div>
-              <div><strong style={{ color: "var(--ink)" }}>Văn phòng Bangkok:</strong> 128 Charoen Krung Rd, Khlong San</div>
-              <div><strong style={{ color: "var(--ink)" }}>Hotline 8:00–22:00:</strong> 1900 6888</div>
-              <div><strong style={{ color: "var(--ink)" }}>Email:</strong> hello@krungtravel.vn</div>
+              <div><strong style={{ color: "var(--ink)" }}>Văn phòng</strong> {brand?.officeAddress}</div>
+              <div><strong style={{ color: "var(--ink)" }}>Hotline 8:00–22:00:</strong> {brand?.contactPhone}</div>
+              <div><strong style={{ color: "var(--ink)" }}>Email:</strong> {brand?.contactEmail}</div>
             </div>
           </div>
         </div>
       </main>
       <SiteFooter />
-      <RegistrationModal />
-      <FlightBookingModal />
+      <BookingDialogs />
     </>
   );
 }

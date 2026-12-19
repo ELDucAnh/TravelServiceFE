@@ -1,164 +1,47 @@
-import crypto from "node:crypto";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { getDb } from "@/lib/db";
-import { verifyPassword, hashPassword } from "@/lib/password";
-import { AdminSessionUser } from "@/types/krung";
+import type { User } from "@supabase/supabase-js";
+import type { CmsUser } from "@/types/combo";
+import { createClient } from "@/lib/supabase/server";
+import { hasSession } from "@/lib/supabase/session";
 
-export const SESSION_COOKIE_NAME = "krung_admin_session";
-const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
+type Client = Awaited<ReturnType<typeof createClient>>;
 
-interface SessionPayload extends AdminSessionUser {
-  exp: number;
-}
-
-function getSessionSecret(): string {
-  if (process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 16) {
-    return process.env.SESSION_SECRET;
-  }
-  const db = getDb();
-  const row = db
-    .prepare("SELECT value FROM site_settings WHERE key = ?")
-    .get("__session_secret") as { value: string } | undefined;
-  return row?.value || "krung-travel-fallback-secret";
-}
-
-function signPayload(payloadB64: string): string {
-  return crypto
-    .createHmac("sha256", getSessionSecret())
-    .update(payloadB64)
-    .digest("base64url");
-}
-
-export function createSessionToken(user: AdminSessionUser): string {
-  const payload: SessionPayload = {
-    id: user.id,
-    username: user.username,
-    displayName: user.displayName,
-    exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS,
-  };
-  const payloadB64 = Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
-  const sig = signPayload(payloadB64);
-  return `${payloadB64}.${sig}`;
-}
-
-export function verifySessionToken(token: string | undefined): AdminSessionUser | null {
-  if (!token) return null;
-  const parts = token.split(".");
-  if (parts.length !== 2) return null;
-  const [payloadB64, sig] = parts;
-  if (!payloadB64 || !sig) return null;
-
-  const expectedSig = signPayload(payloadB64);
-  const sigBuf = Buffer.from(sig);
-  const expectedBuf = Buffer.from(expectedSig);
-  if (sigBuf.length !== expectedBuf.length) return null;
-  if (!crypto.timingSafeEqual(sigBuf, expectedBuf)) return null;
-
-  try {
-    const parsed = JSON.parse(
-      Buffer.from(payloadB64, "base64url").toString("utf8")
-    ) as SessionPayload;
-    if (!parsed.exp || parsed.exp < Math.floor(Date.now() / 1000)) {
-      return null;
-    }
-    return {
-      id: parsed.id,
-      username: parsed.username,
-      displayName: parsed.displayName,
-    };
-  } catch {
-    return null;
-  }
-}
-
-export async function getAdminSession(): Promise<AdminSessionUser | null> {
-  const cookieStore = await cookies();
-  const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
-  return verifySessionToken(token);
-}
-
-export async function requireAdmin(): Promise<
-  { admin: AdminSessionUser; errorResponse: null } | { admin: null; errorResponse: NextResponse }
-> {
-  const admin = await getAdminSession();
-  if (!admin) {
-    return {
-      admin: null,
-      errorResponse: NextResponse.json(
-        { error: "Phiên đăng nhập quản trị đã hết hạn hoặc chưa đăng nhập." },
-        { status: 401 }
-      ),
-    };
-  }
-  return { admin, errorResponse: null };
-}
-
-export function setSessionCookie(response: NextResponse, user: AdminSessionUser): void {
-  const token = createSessionToken(user);
-  response.cookies.set({
-    name: SESSION_COOKIE_NAME,
-    value: token,
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    maxAge: SESSION_TTL_SECONDS,
-    secure: process.env.COOKIE_SECURE === "true",
-  });
-}
-
-export function clearSessionCookie(response: NextResponse): void {
-  response.cookies.set({
-    name: SESSION_COOKIE_NAME,
-    value: "",
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    maxAge: 0,
-  });
-}
-
-export function authenticateAdmin(username: string, password: string): AdminSessionUser | null {
-  const db = getDb();
-  const row = db
-    .prepare("SELECT id, username, display_name, password_hash FROM admins WHERE username = ?")
-    .get(username.trim()) as
-    | { id: number; username: string; display_name: string; password_hash: string }
-    | undefined;
-
-  if (!row) return null;
-  if (!verifyPassword(password, row.password_hash)) return null;
-
+export async function readProfile(client: Client, user: User): Promise<CmsUser | null> {
+  const { data } = await client.from("profiles")
+    .select("id,role,name,phone,avatar_url,created_at").eq("id", user.id).single();
+  if (!data || data.id !== user.id) return null;
   return {
-    id: row.id,
-    username: row.username,
-    displayName: row.display_name,
+    id: data.id, role: data.role, name: data.name || user.email?.split("@")[0] || "Thành viên",
+    email: user.email ?? "", phone: data.phone, avatar: data.avatar_url || "/avatar.svg",
+    provider: user.app_metadata?.provider === "google" ? "google" : "credentials",
+    createdAt: data.created_at,
   };
 }
 
-export function changeAdminPassword(
-  adminId: number,
-  currentPassword: string,
-  newPassword: string
-): { ok: boolean; message: string } {
-  const db = getDb();
-  const row = db
-    .prepare("SELECT id, password_hash FROM admins WHERE id = ?")
-    .get(adminId) as { id: number; password_hash: string } | undefined;
+// Server Components share the result only within a single render.
+// getUser validates the token with Auth. Authorization always reads the current database role.
+export const getCurrentUser = cache(async (): Promise<CmsUser | null> => {
+  if (!hasSession((await cookies()).getAll())) return null;
+  const client = await createClient();
+  const { data, error } = await client.auth.getUser();
+  if (error || !data.user) return null;
+  return readProfile(client, data.user);
+});
 
-  if (!row) {
-    return { ok: false, message: "Không tìm thấy tài khoản quản trị." };
-  }
-  if (!verifyPassword(currentPassword, row.password_hash)) {
-    return { ok: false, message: "Mật khẩu hiện tại không đúng." };
-  }
-  if (newPassword.trim().length < 6) {
-    return { ok: false, message: "Mật khẩu mới phải có ít nhất 6 ký tự." };
-  }
+export async function getAdminSession() {
+  const user = await getCurrentUser();
+  return user?.role === "ADMIN" || user?.role === "STAFF" ? user : null;
+}
 
-  db.prepare("UPDATE admins SET password_hash = ? WHERE id = ?").run(
-    hashPassword(newPassword.trim()),
-    adminId
-  );
-  return { ok: true, message: "Đã cập nhật mật khẩu quản trị thành công." };
+export async function requireAdmin(adminOnly = false) {
+  const user = await getCurrentUser();
+  if (!user) {
+    return { admin: null, errorResponse: NextResponse.json({ error: "Vui lòng đăng nhập." }, { status: 401 }) };
+  }
+  if (user.role !== "ADMIN" && (adminOnly || user.role !== "STAFF")) {
+    return { admin: null, errorResponse: NextResponse.json({ error: "Bạn không có quyền thực hiện thao tác này." }, { status: 403 }) };
+  }
+  return { admin: user, errorResponse: null };
 }

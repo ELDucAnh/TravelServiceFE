@@ -46,6 +46,11 @@ yarn-error.log*
 # Vercel
 .vercel
 
+# Supabase CLI cache and reproducible demo data
+/supabase/.temp/
+/supabase/.branches/
+/supabase/seed.sql
+
 # TypeScript
 *.tsbuildinfo
 next-env.d.ts

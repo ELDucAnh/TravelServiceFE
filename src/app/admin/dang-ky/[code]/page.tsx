@@ -1,38 +1,30 @@
 "use client";
+import BookingEditor from "@/components/admin/BookingEditor";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
   ArrowLeft,
-  Bell,
   Building2,
   Calendar,
   CheckCircle2,
   Mail,
   MapPin,
   Phone,
-  Save,
   Users,
 } from "lucide-react";
 import { useComboCms } from "@/context/ComboCmsContext";
 import {
   COMBO_TYPE_META,
   REGISTRATION_STATUS_META,
-  RegistrationStatus,
 } from "@/types/combo";
 
-const STATUS_OPTIONS: { value: RegistrationStatus; label: string }[] = [
-  { value: "MOI", label: "Mới tiếp nhận" },
-  { value: "DA_LIEN_HE", label: "Đã liên hệ tư vấn" },
-  { value: "DA_XAC_NHAN", label: "Đã xác nhận giữ chỗ" },
-  { value: "HUY", label: "Đã huỷ" },
-];
 
 export default function AdminRegistrationDetailPage() {
   const params = useParams<{ code: string }>();
   const code = params?.code ? decodeURIComponent(params.code) : "";
-  const { registrations, combos, formatMoney, updateRegistrationStatus } = useComboCms();
+  const { registrations, combos, formatMoney } = useComboCms();
 
   const reg = useMemo(
     () => registrations.find((r) => r.code.toLowerCase() === code.toLowerCase()),
@@ -44,23 +36,16 @@ export default function AdminRegistrationDetailPage() {
     [combos, reg]
   );
 
-  const [status, setStatus] = useState<RegistrationStatus>("MOI");
-  const [adminNote, setAdminNote] = useState("");
   const [savedBanner, setSavedBanner] = useState(false);
 
-  useEffect(() => {
-    if (reg) {
-      setStatus(reg.status);
-      setAdminNote(reg.adminNote || "");
-    }
-  }, [reg]);
+
 
   if (!reg) {
     return (
       <div className="admin-card" style={{ padding: "36px", textAlign: "center" }}>
         <h1 className="section-title" style={{ fontSize: "26px" }}>Không tìm thấy đơn {code}</h1>
         <p style={{ color: "var(--muted)", marginTop: "8px", marginBottom: "18px" }}>
-          Mã đơn không tồn tại hoặc dữ liệu mẫu đã được đặt lại.
+          Hãy kiểm tra mã đơn hoặc tải lại trang.
         </p>
         <Link href="/admin/dang-ky" className="btn-primary" style={{ width: "auto", padding: "0 20px", display: "inline-flex", alignItems: "center", gap: "6px" }}>
           <ArrowLeft size={15} /> Quay lại danh sách đơn
@@ -72,10 +57,7 @@ export default function AdminRegistrationDetailPage() {
   const stMeta = REGISTRATION_STATUS_META[reg.status];
   const typeMeta = COMBO_TYPE_META[reg.comboType];
 
-  function handleSave(e: React.FormEvent) {
-    e.preventDefault();
-    if (!reg) return;
-    updateRegistrationStatus(reg.id, status, adminNote.trim());
+  function saved(){
     setSavedBanner(true);
     setTimeout(() => setSavedBanner(false), 3200);
   }
@@ -146,14 +128,14 @@ export default function AdminRegistrationDetailPage() {
           }}
         >
           <CheckCircle2 size={18} />
-          Đã lưu trạng thái &amp; ghi chú tư vấn. Hệ thống đã tự động gửi thông báo tới khách hàng.
+          Đã cập nhật đơn. Khách có thể xem phản hồi trong chi tiết đơn.
         </div>
       )}
 
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))",
           gap: "20px",
           alignItems: "start",
         }}
@@ -295,60 +277,10 @@ export default function AdminRegistrationDetailPage() {
           </div>
         </div>
 
-        {/* Right: Admin Status & Note Form */}
-        <form onSubmit={handleSave} className="admin-card" style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            <Bell size={18} color="var(--orange)" />
-            <h2 className="section-title" style={{ fontSize: "20px" }}>
-              Xử lý đơn &amp; Phản hồi khách
-            </h2>
-          </div>
-          <p style={{ fontSize: "13px", color: "var(--muted)", lineHeight: 1.55 }}>
-            Khi lưu cập nhật, khách hàng sẽ thấy trạng thái mới và ghi chú tư vấn trong mục{" "}
-            <strong>Đơn đã gửi</strong>, đồng thời nhận thông báo trên chuông báo.
-          </p>
-
-          <div className="form-group" style={{ marginBottom: 0 }}>
-            <label className="form-label" htmlFor="reg-status">
-              Trạng thái xử lý
-            </label>
-            <select
-              id="reg-status"
-              className="form-input"
-              value={status}
-              onChange={(e) => setStatus(e.target.value as RegistrationStatus)}
-            >
-              {STATUS_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="form-group" style={{ marginBottom: 0 }}>
-            <label className="form-label" htmlFor="admin-note">
-              Ghi chú từ chuyên viên tư vấn (Hiển thị cho khách xem)
-            </label>
-            <textarea
-              id="admin-note"
-              className="form-input"
-              rows={5}
-              style={{ height: "auto", padding: "12px 14px", lineHeight: 1.55 }}
-              placeholder="Ví dụ: Đã gọi xác nhận giữ chỗ 2 khách, gửi báo giá chi tiết chuyến bay Vietnam Airlines qua email..."
-              value={adminNote}
-              onChange={(e) => setAdminNote(e.target.value)}
-            />
-          </div>
-
-          <button
-            type="submit"
-            className="btn-primary"
-            style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "8px" }}
-          >
-            <Save size={16} /> Lưu cập nhật &amp; Thông báo cho khách
-          </button>
-        </form>
+        <section className="admin-card">
+          <h2 style={{fontSize:18}}>Xử lý đơn</h2>
+          <BookingEditor key={reg.updatedAt} order={reg} onSaved={saved}/>
+        </section>
       </div>
     </div>
   );

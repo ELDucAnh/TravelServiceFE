@@ -10,23 +10,25 @@ import {
   RegistrationStatus,
 } from "@/types/combo";
 
-const STATUS_TABS: { key: "" | RegistrationStatus; label: string }[] = [
+const STATUS_TABS: { key: "" | "CANCEL_REQUEST" | RegistrationStatus; label: string }[] = [
   { key: "", label: "Tất cả" },
   { key: "MOI", label: "Mới tiếp nhận" },
   { key: "DA_LIEN_HE", label: "Đã liên hệ" },
   { key: "DA_XAC_NHAN", label: "Đã xác nhận" },
+  { key: "HOAN_THANH", label: "Hoàn thành" },
+  { key: "CANCEL_REQUEST", label: "Chờ duyệt hủy" },
   { key: "HUY", label: "Đã huỷ" },
 ];
 
 export default function AdminRegistrationsPage() {
   const { registrations, combos, formatMoney } = useComboCms();
-  const [statusFilter, setStatusFilter] = useState<"" | RegistrationStatus>("");
+  const [statusFilter, setStatusFilter] = useState<"" | "CANCEL_REQUEST" | RegistrationStatus>("");
   const [comboFilter, setComboFilter] = useState("");
   const [query, setQuery] = useState("");
 
   const filtered = useMemo(() => {
     return registrations.filter((r) => {
-      if (statusFilter && r.status !== statusFilter) return false;
+      if (statusFilter==="CANCEL_REQUEST" ? !r.cancelRequestedAt : statusFilter && r.status !== statusFilter) return false;
       if (comboFilter && r.comboId !== comboFilter) return false;
       if (query.trim()) {
         const q = query.trim().toLowerCase();
@@ -42,6 +44,7 @@ export default function AdminRegistrationsPage() {
     for (const r of registrations) {
       counts[r.status] = (counts[r.status] || 0) + 1;
     }
+    counts.CANCEL_REQUEST=registrations.filter(r=>r.cancelRequestedAt).length;
     return counts;
   }, [registrations]);
 
@@ -256,7 +259,7 @@ export default function AdminRegistrationsPage() {
                           whiteSpace: "nowrap",
                         }}
                       >
-                        {st.label}
+                        {reg.cancelRequestedAt?"Chờ duyệt hủy":st.label}
                       </span>
                     </td>
                     <td>

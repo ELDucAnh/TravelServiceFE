@@ -9,7 +9,7 @@ import { COMBO_TYPE_META, ComboRegistration } from "@/types/combo";
 export default function RegistrationModal() {
   const {
     regModalCombo,
-    regModalDate,
+    regModalDate, regGuests,
     closeRegModal,
     currentUser,
     formatMoney,
@@ -32,12 +32,15 @@ export default function RegistrationModal() {
   const [organizationName, setOrganizationName] = useState("");
   const [budgetPerPax, setBudgetPerPax] = useState("");
   const [miceNeeds, setMiceNeeds] = useState("");
-  const [agreed, setAgreed] = useState(true);
+  const [agreed, setAgreed] = useState(false);
+  const requestId = React.useRef("");
+  const [sending,setSending]=useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submittedReg, setSubmittedReg] = useState<ComboRegistration | null>(null);
 
   useEffect(() => {
     if (!regModalCombo) return;
+    requestId.current = crypto.randomUUID();
     setStep(1);
     setSubmittedReg(null);
     setError(null);
@@ -45,18 +48,18 @@ export default function RegistrationModal() {
     setPhone(currentUser?.phone || "");
     setEmail(currentUser?.email || "");
     setPickupCity(regModalCombo.departureCities[0] || "TP. Hồ Chí Minh");
-    setDepartureDate(regModalDate || regModalCombo.departures[0]?.startDate || "2026-12-24");
-    setAdults(Math.max(regModalCombo.minPax, 2));
-    setChildren(0);
-    setInfants(0);
+    setDepartureDate(regModalDate || regModalCombo.departures[0]?.startDate || "");
+    setAdults(regGuests?.adults ?? Math.min(regModalCombo.maxPax, regModalCombo.departures.find(d=>d.startDate===regModalDate)?.seatsLeft ?? 2, Math.max(regModalCombo.minPax, 2)));
+    setChildren(regGuests?.children ?? 0);
+    setInfants(regGuests?.infants ?? 0);
     setRoomPref("Phòng đôi giường lớn (King)");
     setDietaryNote("");
     setNote("");
     setOrganizationName("");
     setBudgetPerPax("");
     setMiceNeeds("");
-    setAgreed(true);
-  }, [regModalCombo, regModalDate, currentUser]);
+    setAgreed(false);
+  }, [regModalCombo, regModalDate, regGuests, currentUser]);
 
   const estimatedVnd = useMemo(() => {
     if (!regModalCombo) return 0;
@@ -76,16 +79,27 @@ export default function RegistrationModal() {
     setStep(2);
   };
 
-  const handleFinalSubmit = (e: React.FormEvent) => {
+  const handleFinalSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!regModalCombo) return;
+    const schedule=regModalCombo.departures.find((d)=>d.startDate===departureDate);
+    if (!schedule || adults+children>schedule.seatsLeft || adults+children<regModalCombo.minPax || adults+children>regModalCombo.maxPax) {
+      setError("Hãy kiểm tra lịch và số khách từ "+regModalCombo.minPax+" đến "+Math.min(schedule?.seatsLeft??0,regModalCombo.maxPax)+" người (không tính em bé).");
+      return;
+    }
+    if (infants>adults) {setError("Mỗi em bé cần một người lớn đi cùng.");return;}
     if (!agreed) {
       setError("Vui lòng đồng ý với chính sách tư vấn & giữ chỗ của Krung Travel.");
       return;
     }
     setError(null);
-    const created = submitRegistration({
+    if (sending) return;
+    setSending(true);
+    try {
+    const created = await submitRegistration({
       combo: regModalCombo,
+      requestId:requestId.current,
+      quotedTotal:estimatedVnd,
       fullName,
       phone,
       email,
@@ -102,6 +116,11 @@ export default function RegistrationModal() {
       miceNeeds: regModalCombo.type === "DOAN" ? miceNeeds : undefined,
     });
     setSubmittedReg(created);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Chưa gửi được yêu cầu.");
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -146,15 +165,14 @@ export default function RegistrationModal() {
                   <CheckCircle2 size={30} />
                 </div>
                 <h2 className="section-title" style={{ fontSize: "30px" }}>
-                  Đăng Ký Giữ Chỗ Thành Công!
+                  Đã nhận yêu cầu đăng ký
                 </h2>
                 <p style={{ fontSize: "14px", color: "var(--muted)", marginTop: "8px", lineHeight: 1.6 }}>
                   Mã đăng ký của bạn là{" "}
                   <strong style={{ color: "var(--ink)", fontSize: "16px" }}>
                     {submittedReg.code}
                   </strong>
-                  . Đội ngũ tư vấn sẽ liên hệ qua số <strong>{submittedReg.phone}</strong> trong
-                  vòng 15 phút để xác nhận vé bay &amp; phòng khách sạn (không thu phí trực tuyến).
+                  . Đội ngũ tư vấn sẽ liên hệ qua số <strong>{submittedReg.phone}</strong> để xác nhận. Đơn đang chờ xử lý và chưa trừ chỗ.
                 </p>
 
                 <div
@@ -178,8 +196,7 @@ export default function RegistrationModal() {
                 </div>
 
                 <div style={{ display: "flex", gap: "10px", marginTop: "22px", flexWrap: "wrap" }}>
-                  {currentUser ? (
-                    <Link
+                                      <Link
                       href={`/tai-khoan/dang-ky/${submittedReg.code}`}
                       className="btn-primary clickable"
                       onClick={closeRegModal}
@@ -192,21 +209,7 @@ export default function RegistrationModal() {
                     >
                       Xem đơn của tôi
                     </Link>
-                  ) : (
-                    <Link
-                      href={`/dang-ky?email=${encodeURIComponent(submittedReg.email)}&name=${encodeURIComponent(submittedReg.fullName)}&phone=${encodeURIComponent(submittedReg.phone)}`}
-                      className="btn-primary clickable"
-                      onClick={closeRegModal}
-                      style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        flex: 1,
-                      }}
-                    >
-                      Tạo tài khoản để theo dõi đơn
-                    </Link>
-                  )}
+                  {!currentUser && <p style={{flexBasis:"100%",fontSize:13}}>Dùng lại trình duyệt này để xem đơn khách và gửi yêu cầu hủy.</p>}
                   <button
                     type="button"
                     className="btn-dark clickable"
@@ -334,7 +337,7 @@ export default function RegistrationModal() {
                     )}
 
                     <button
-                      type="submit"
+                      disabled={sending} type="submit"
                       className="btn-primary clickable"
                       style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "8px" }}
                     >
@@ -538,7 +541,7 @@ export default function RegistrationModal() {
                         <ArrowLeft size={14} />
                         <span>Quay lại</span>
                       </button>
-                      <button type="submit" className="btn-primary clickable" style={{ flex: 1 }}>
+                      <button disabled={sending} type="submit" className="btn-primary clickable" style={{ flex: 1 }}>
                         Xác Nhận Gửi Đăng Ký
                       </button>
                     </div>

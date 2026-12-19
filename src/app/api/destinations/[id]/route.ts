@@ -16,7 +16,7 @@ export async function GET(
 ) {
   const { id } = await context.params;
   const admin = await getAdminSession();
-  const item = getDestinationByIdOrSlug(id, Boolean(admin));
+  const item = await getDestinationByIdOrSlug(id, Boolean(admin));
   if (!item) {
     return jsonError("Không tìm thấy điểm đến.", 404);
   }
@@ -42,7 +42,7 @@ export async function PATCH(
     return jsonError("Dữ liệu cập nhật không hợp lệ.", 400);
   }
 
-  const updated = updateDestination(numId, body);
+  const updated = await updateDestination(numId, body);
   if (!updated) {
     return jsonError("Không tìm thấy điểm đến.", 404);
   }
@@ -64,12 +64,12 @@ export async function DELETE(
     return jsonError("ID điểm đến không hợp lệ.", 400);
   }
 
-  const existing = getDestinationByIdOrSlug(numId, true);
+  const existing = await getDestinationByIdOrSlug(numId, true);
   if (!existing) {
     return jsonError("Không tìm thấy điểm đến.", 404);
   }
 
-  deleteDestination(numId);
+  await deleteDestination(numId);
   revalidatePublicSite([`/diem-den/${existing.slug}`]);
   return jsonOk({ ok: true });
 }

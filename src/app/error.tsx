@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { ViewState } from "@/components/ViewState";
 
 export default function ErrorPage({ reset }: { reset: () => void }) {
@@ -13,9 +14,9 @@ export default function ErrorPage({ reset }: { reset: () => void }) {
             <button className="pill" onClick={reset}>
               Thử lại
             </button>
-            <a className="pill" href="/">
+            <Link className="pill" href="/">
               Về trang chủ
-            </a>
+            </Link>
           </div>
         }
       >

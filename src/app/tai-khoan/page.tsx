@@ -1,12 +1,14 @@
 "use client";
 
 import React from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useComboCms } from "@/context/ComboCmsContext";
 import { REGISTRATION_STATUS_META } from "@/types/combo";
 import { FLIGHT_BOOKING_STATUS_META } from "@/types/flight";
 
 export default function AccountOverviewPage() {
+  const denied = useSearchParams().get("access") === "denied";
   const {
     currentUser,
     savedComboIds,
@@ -19,6 +21,7 @@ export default function AccountOverviewPage() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
+      {denied && <p role="alert" className="admin-card">Tài khoản này không có quyền truy cập trang quản trị.</p>}
       <div className="admin-card" style={{ background: "linear-gradient(135deg, #fff 0%, #fdf2ea 100%)" }}>
         <span style={{ fontSize: "12px", fontWeight: 700, textTransform: "uppercase", color: "var(--orange)" }}>
           Trang thành viên Krung Travel
@@ -144,7 +147,7 @@ export default function AccountOverviewPage() {
                 >
                   <div>
                     <div style={{ fontSize: "12px", fontWeight: 700, color: "var(--muted)" }}>
-                      {fb.pnr} · {fb.airline} · Bay {fb.departDate}
+                      {fb.code} · {fb.airline} · Bay {fb.departDate}
                     </div>
                     <div style={{ fontSize: "15px", fontWeight: 700, marginTop: "2px" }}>
                       {fb.routeLabel}

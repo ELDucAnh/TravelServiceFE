@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
+import MediaInput, { GalleryInput } from "./MediaInput";
 import { Plus, Trash2 } from "lucide-react";
 import { useComboCms } from "@/context/ComboCmsContext";
 import { HERO_FALLBACK_PHOTO } from "@/data/asiaCombos";
@@ -33,9 +34,9 @@ export default function ComboEditorForm({ initialCombo }: ComboEditorFormProps) 
   const [priceFrom, setPriceFrom] = useState(initialCombo?.priceFrom || 12900000);
   const [originalPrice, setOriginalPrice] = useState(initialCombo?.originalPrice || 14900000);
   const [coverImage, setCoverImage] = useState(initialCombo?.coverImage || HERO_FALLBACK_PHOTO);
-  const [galleryText, setGalleryText] = useState(
-    (initialCombo?.gallery || [HERO_FALLBACK_PHOTO]).join("\n")
-  );
+  const [gallery, setGallery] = useState(()=>Array.from(new Set(initialCombo?.gallery || [])));
+  const [pendingUploads,setPendingUploads]=useState(0);
+  const onBusy=(b:boolean)=>setPendingUploads(n=>n+(b?1:-1));
   const [summary, setSummary] = useState(initialCombo?.summary || "");
   const [includesText, setIncludesText] = useState(
     (
@@ -87,22 +88,20 @@ export default function ComboEditorForm({ initialCombo }: ComboEditorFormProps) 
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/(^-|-$)/g, "");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (pendingUploads) return;
     const payload: Omit<ComboPackage, "id"> = {
       title: title.trim(),
       slug: (slug.trim() || autoSlug(title)) + (initialCombo ? "" : `-${Date.now().toString().slice(-3)}`),
       destinationId,
       type,
       days: Number(days) || 4,
-      nights: Number(nights) || 3,
+      nights: Number(nights),
       priceFrom: Number(priceFrom) || 10000000,
       originalPrice: Number(originalPrice) || Number(priceFrom) + 2000000,
       coverImage: coverImage.trim() || HERO_FALLBACK_PHOTO,
-      gallery: galleryText
-        .split("\n")
-        .map((s) => s.trim())
-        .filter(Boolean),
+      gallery,
       summary: summary.trim(),
       includes: includesText
         .split("\n")
@@ -129,9 +128,9 @@ export default function ComboEditorForm({ initialCombo }: ComboEditorFormProps) 
     };
 
     if (initialCombo) {
-      updateCombo(initialCombo.id, payload);
+      if (!await updateCombo(initialCombo.id, payload)) return;
     } else {
-      createCombo(payload);
+      if (!await createCombo(payload)) return;
     }
     router.push("/admin/combo");
   };
@@ -213,16 +212,15 @@ export default function ComboEditorForm({ initialCombo }: ComboEditorFormProps) 
         </div>
       </div>
 
-      {/* Group 2: Media URLs */}
       <div className="admin-card">
-        <h2 style={{ fontSize: "17px", fontWeight: 700, marginBottom: "14px" }}>2. Hình Ảnh (URL)</h2>
+        <h2 style={{fontSize:17,marginBottom:14}}>2. Hình ảnh combo</h2>
         <div className="form-group">
-          <label className="form-label">Ảnh bìa chính (URL)</label>
-          <input className="form-input" value={coverImage} onChange={(e) => setCoverImage(e.target.value)} />
+          <span className="form-label">Ảnh bìa chính</span>
+          <MediaInput value={coverImage} onChange={setCoverImage} onBusy={onBusy}/>
         </div>
         <div className="form-group">
-          <label className="form-label">Thư viện ảnh (mỗi dòng 1 URL)</label>
-          <textarea rows={3} className="form-input" value={galleryText} onChange={(e) => setGalleryText(e.target.value)} />
+          <span className="form-label">Album ảnh ({gallery.length})</span>
+          <GalleryInput value={gallery} onChange={setGallery} onBusy={onBusy} onCover={setCoverImage}/>
         </div>
       </div>
 
@@ -357,6 +355,11 @@ export default function ComboEditorForm({ initialCombo }: ComboEditorFormProps) 
                 value={h.note}
                 onChange={(e) => setHotels((prev) => prev.map((x, idx) => (idx === i ? { ...x, note: e.target.value } : x)))}
               />
+              <div style={{gridColumn:"1 / -1"}}>
+                <span className="form-label">Ảnh khách sạn {i+1}</span>
+                <MediaInput value={h.image} onBusy={onBusy}
+                  onChange={image=>setHotels(prev=>prev.map((x,idx)=>idx===i?{...x,image}:x))}/>
+              </div>
             </div>
           ))}
         </div>
@@ -392,8 +395,8 @@ export default function ComboEditorForm({ initialCombo }: ComboEditorFormProps) 
               type="number"
               className="form-input"
               placeholder="Chỗ"
-              value={d.seatsLeft}
-              onChange={(e) => setDepartures((prev) => prev.map((x, i) => (i === idx ? { ...x, seatsLeft: Number(e.target.value) } : x)))}
+              value={d.capacity ?? d.seatsLeft}
+              onChange={(e) => setDepartures((prev) => prev.map((x, i) => (i === idx ? { ...x, capacity: Number(e.target.value) } : x)))}
             />
             <input
               type="number"
@@ -423,7 +426,8 @@ export default function ComboEditorForm({ initialCombo }: ComboEditorFormProps) 
       </div>
 
       <div style={{ display: "flex", gap: "12px" }}>
-        <button type="submit" className="btn-primary" style={{ width: "auto", padding: "0 28px" }}>
+        {pendingUploads>0 && <span role="status">Đang tải ảnh…</span>}
+        <button type="submit" disabled={!!pendingUploads} className="btn-primary" style={{ width: "auto", padding: "0 28px" }}>
           {initialCombo ? "Lưu Cập Nhật Combo" : "Tạo Combo Mới"}
         </button>
         <button type="button" className="see-all-btn" onClick={() => router.push("/admin/combo")}>

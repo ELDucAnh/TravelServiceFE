@@ -6,9 +6,8 @@ import { ChevronDown, Search } from "lucide-react";
 import CustomCursor from "@/components/CustomCursor";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
-import RegistrationModal from "@/components/RegistrationModal";
-import FlightBookingModal from "@/components/FlightBookingModal";
-import { SEED_FAQS } from "@/data/infoData";
+import BookingDialogs from "@/components/BookingDialogs";
+import { useContent } from "@/context/ContentContext";
 import { FAQ_CATEGORY_META, FaqCategory } from "@/types/info";
 
 const CATEGORIES: ("" | FaqCategory)[] = [
@@ -22,12 +21,13 @@ const CATEGORIES: ("" | FaqCategory)[] = [
 ];
 
 export default function FaqPage() {
+  const { faqs } = useContent();
   const [selectedCat, setSelectedCat] = useState<"" | FaqCategory>("");
   const [query, setQuery] = useState("");
-  const [openId, setOpenId] = useState<string | null>(SEED_FAQS[0]?.id || null);
+  const [openId, setOpenId] = useState<string | null>(faqs[0]?.id || null);
 
   const filtered = useMemo(() => {
-    return SEED_FAQS.filter((item) => {
+    return faqs.filter((item) => {
       if (selectedCat && item.category !== selectedCat) return false;
       if (query.trim()) {
         const q = query.trim().toLowerCase();
@@ -40,7 +40,7 @@ export default function FaqPage() {
       }
       return true;
     });
-  }, [selectedCat, query]);
+  }, [faqs, selectedCat, query]);
 
   return (
     <>
@@ -85,7 +85,7 @@ export default function FaqPage() {
                 className={`filter-pill clickable${selectedCat === cat ? " is-active" : ""}`}
                 onClick={() => setSelectedCat(cat)}
               >
-                {cat === "" ? `Tất cả (${SEED_FAQS.length})` : FAQ_CATEGORY_META[cat].label}
+                {cat === "" ? `Tất cả (${faqs.length})` : FAQ_CATEGORY_META[cat].label}
               </button>
             ))}
           </div>
@@ -165,8 +165,7 @@ export default function FaqPage() {
         </div>
       </main>
       <SiteFooter />
-      <RegistrationModal />
-      <FlightBookingModal />
+      <BookingDialogs />
     </>
   );
 }

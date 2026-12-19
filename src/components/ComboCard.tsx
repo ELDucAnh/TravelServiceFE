@@ -1,5 +1,6 @@
 "use client";
 
+import { TravelPhoto } from "@/components/TravelPhoto";
 import React from "react";
 import Link from "next/link";
 import { Calendar, Heart, MapPin, Star } from "lucide-react";
@@ -32,14 +33,11 @@ export default function ComboCard({ combo }: ComboCardProps) {
         className="place-preview clickable"
         aria-label={`Xem chi tiết ${combo.title}`}
       >
-        <img
+        <TravelPhoto sizes="(max-width: 640px) 88vw, 360px"
           src={combo.coverImage || HERO_FALLBACK_PHOTO}
           alt={combo.title}
           className="stay-card-img"
           loading="lazy"
-          onError={(e) => {
-            e.currentTarget.src = HERO_FALLBACK_PHOTO;
-          }}
         />
         <div className="stay-card-grad" aria-hidden="true" />
       </Link>

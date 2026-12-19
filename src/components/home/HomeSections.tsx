@@ -1,5 +1,6 @@
 "use client";
 
+import { TravelPhoto } from "@/components/TravelPhoto";
 import React, { useState } from "react";
 import Link from "next/link";
 import {
@@ -15,8 +16,8 @@ import {
   Users,
 } from "lucide-react";
 import ComboCard from "@/components/ComboCard";
+import { useContent } from "@/context/ContentContext";
 import { useComboCms } from "@/context/ComboCmsContext";
-import { AVATARS } from "@/data/krungData";
 import { HERO_FALLBACK_PHOTO } from "@/data/asiaCombos";
 import { formatDuration } from "@/data/flightsData";
 import { COMBO_TYPE_META, ComboType } from "@/types/combo";
@@ -59,65 +60,21 @@ const PROCESS_STEPS = [
   },
 ];
 
-const HOME_FAQS = [
-  {
-    q: "Krung Travel có hỗ trợ đặt giữ chỗ chuyến bay Châu Á riêng ngoài Combo không?",
-    a: "Có! Bên cạnh các gói Combo Châu Á trọn gói (vé bay + khách sạn + xe đưa đón + HDV), bạn có thể vào mục Chuyến bay (/chuyen-bay) để tra cứu, so sánh hành lý và giữ chỗ PNR chuyến bay khứ hồi hoặc một chiều từ Việt Nam đi 8 điểm đến Châu Á.",
-  },
-  {
-    q: "Khi gửi form đăng ký combo, tôi có phải thanh toán online ngay không?",
-    a: "Không. Khách hàng chỉ gửi form thông tin đăng ký để giữ chỗ. Sau khi tư vấn viên kiểm tra chính xác chỗ máy bay và phòng khách sạn rồi gọi xác nhận, hai bên mới tiến hành các bước tiếp theo.",
-  },
-  {
-    q: "Tôi có thể xem lại các combo đã lưu và form đã gửi ở đâu?",
-    a: "Bạn có thể đăng nhập bằng Email hoặc Google, sau đó truy cập mục Tài khoản để xem toàn bộ danh sách Combo đã lưu (chỉ lưu và xem lại) cũng như chi tiết các đơn đăng ký đã gửi.",
-  },
-  {
-    q: "Công ty tôi muốn đặt Combo theo đoàn riêng 30–100 người thì sao?",
-    a: "Bạn có thể chọn bất kỳ Combo Theo đoàn nào hoặc vào trang Theo đoàn (/doan) để điền thông tin tổ chức, ngân sách dự kiến và yêu cầu MICE (hội nghị, gala dinner, team building).",
-  },
-  {
-    q: "Krung Travel hiện có combo đến những quốc gia Châu Á nào?",
-    a: "Chúng tôi cung cấp combo trọn gói tới Thái Lan (Bangkok, Phuket), Nhật Bản (Tokyo, Phú Sĩ, Kyoto, Osaka), Hàn Quốc (Seoul, Đảo Nami), Singapore, Đài Loan (Đài Bắc, Cửu Phần) và Indonesia (Bali).",
-  },
-];
 
-const TESTIMONIALS = [
-  {
-    name: "Nguyễn Minh Anh",
-    trip: "Combo Bangkok Di Sản 4N3Đ",
-    avatar: AVATARS[0],
-    quote:
-      "Mình thích nhất là mọi thứ gói gọn trong một combo từ vé bay, xe đón sân bay tới phòng hướng sông. Chỉ gửi form đăng ký xong là có bạn tư vấn viên gọi giữ chỗ rất nhanh.",
-  },
-  {
-    name: "Trần Quốc Bảo",
-    trip: "Đoàn 28 nhân sự · Bangkok – Pattaya MICE",
-    avatar: AVATARS[1],
-    quote:
-      "Công ty mình đặt combo đoàn trên Krung Travel rất nhàn: từ khâu gửi form yêu cầu gala dinner đến khi nhận thông báo trạng thái đơn ngay trên web đều rõ ràng.",
-  },
-  {
-    name: "Lê Thảo Nhi",
-    trip: "Combo Gia Đình Tokyo – Phú Sĩ 5N4Đ",
-    avatar: AVATARS[2],
-    quote:
-      "Bố mẹ và các bé đi Nhật rất thoải mái vì phòng khách sạn thông nhau và có HDV tiếng Việt theo sát. Mình lưu 3–4 combo vào tài khoản để cả nhà bàn bạc trước khi gửi đơn.",
-  },
-];
 
 export default function HomeSections() {
+  const { testimonials: TESTIMONIALS, faqs } = useContent();
   const { publishedCombos, publishedFlights, destinations, openRegModal, openFlightModal, formatMoney } = useComboCms();
   const [selectedType, setSelectedType] = useState<"ALL" | ComboType>("ALL");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [newsletterEmail, setNewsletterEmail] = useState("");
-  const [newsletterDone, setNewsletterDone] = useState(false);
+  const [signup, setSignup] = useState<"idle" | "pending" | "done" | "error">("idle");
 
   const featuredCombos = publishedCombos
     .filter((c) => (selectedType === "ALL" ? true : c.type === selectedType))
     .slice(0, 8);
 
-  const bentoDestinations = destinations.slice(0, 5);
+  const bentoDestinations = destinations.filter((d) => d.featured).slice(0, 5);
 
   const upcomingRows = publishedCombos
     .flatMap((c) =>
@@ -252,13 +209,10 @@ export default function HomeSections() {
                 href={`/diem-den/${dest.slug}`}
                 className={`dest-bento-card clickable${idx === 0 ? " dest-bento-card--lead" : ""}`}
               >
-                <img
+                <TravelPhoto sizes={idx === 0 ? "(max-width: 768px) 100vw, 640px" : "320px"}
                   src={dest.heroImage || HERO_FALLBACK_PHOTO}
                   alt={`${dest.name}, ${dest.country}`}
                   loading="lazy"
-                  onError={(e) => {
-                    e.currentTarget.src = HERO_FALLBACK_PHOTO;
-                  }}
                 />
                 <div className="dest-bento-overlay">
                   <span style={{ fontSize: "11.5px", fontWeight: 600, opacity: 0.9, textTransform: "uppercase" }}>
@@ -352,7 +306,7 @@ export default function HomeSections() {
           <div>
             <h2 className="section-title">Chuyến Bay Châu Á Giá Tốt</h2>
             <p className="section-sub">
-              Bay thẳng từ TP.HCM, Hà Nội, Đà Nẵng đi Bangkok, Tokyo, Seoul, Singapore &amp; Bali — đã gồm hành lý tiêu chuẩn, giữ chỗ PNR miễn phí.
+              Bay thẳng từ TP.HCM, Hà Nội, Đà Nẵng đi Bangkok, Tokyo, Seoul, Singapore &amp; Bali — đã gồm hành lý tiêu chuẩn, gửi yêu cầu đặt chỗ miễn phí.
             </p>
           </div>
           <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
@@ -522,7 +476,7 @@ export default function HomeSections() {
               </div>
               <p className="testi-quote">&ldquo;{item.quote}&rdquo;</p>
               <div className="testi-author">
-                <img src={item.avatar} alt={item.name} />
+                <TravelPhoto sizes="48px" src={item.avatar} alt={item.name} />
                 <div>
                   <div style={{ fontSize: "14px", fontWeight: 600 }}>{item.name}</div>
                   <div style={{ fontSize: "12px", color: "var(--light-muted)" }}>{item.trip}</div>
@@ -539,16 +493,16 @@ export default function HomeSections() {
           <div>
             <h2 className="section-title">Câu Hỏi Thường Gặp</h2>
             <div className="faq-list">
-              {HOME_FAQS.map((faq, idx) => {
+              {faqs.slice(0, 5).map((faq, idx) => {
                 const isOpen = openFaq === idx;
                 return (
-                  <div key={faq.q} className="faq-item">
+                  <div key={faq.question} className="faq-item">
                     <button
                       type="button"
                       className="faq-trigger clickable"
                       onClick={() => setOpenFaq(isOpen ? null : idx)}
                     >
-                      <span>{faq.q}</span>
+                      <span>{faq.question}</span>
                       <ChevronDown
                         size={18}
                         style={{
@@ -558,7 +512,7 @@ export default function HomeSections() {
                         }}
                       />
                     </button>
-                    {isOpen && <div className="faq-body">{faq.a}</div>}
+                    {isOpen && <div className="faq-body">{faq.answer}</div>}
                   </div>
                 );
               })}
@@ -575,16 +529,26 @@ export default function HomeSections() {
             <p style={{ fontSize: "13.5px", color: "var(--muted)", marginTop: "8px", lineHeight: 1.55 }}>
               Để lại email để nhận thông báo khi mở bán đợt combo mới tới Nhật Bản, Hàn Quốc, Thái Lan, Singapore, Đài Loan và Bali.
             </p>
-            {newsletterDone ? (
+            {signup === "done" ? (
               <div style={{ marginTop: "16px", padding: "14px", borderRadius: "12px", background: "rgba(35,155,102,0.12)", color: "#197a4f", fontWeight: 600, fontSize: "13.5px" }}>
                 Đã đăng ký nhận bản tin ưu đãi Krung Travel!
               </div>
             ) : (
               <form
-                onSubmit={(e) => {
+                onSubmit={async (e) => {
                   e.preventDefault();
-                  if (!newsletterEmail.trim()) return;
-                  setNewsletterDone(true);
+                  if (signup === "pending") return;
+                  setSignup("pending");
+                  try {
+                    const response = await fetch("/api/newsletter", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ email: newsletterEmail }),
+                    });
+                    setSignup(response.ok ? "done" : "error");
+                  } catch {
+                    setSignup("error");
+                  }
                 }}
                 style={{ marginTop: "16px", display: "flex", flexDirection: "column", gap: "10px" }}
               >
@@ -593,11 +557,14 @@ export default function HomeSections() {
                   required
                   className="form-input clickable"
                   placeholder="Nhập email của bạn..."
+                  maxLength={254}
+                  disabled={signup === "pending"}
                   value={newsletterEmail}
                   onChange={(e) => setNewsletterEmail(e.target.value)}
                 />
-                <button type="submit" className="btn-primary clickable">
-                  Đăng Ký Nhận Ưu Đãi
+                {signup === "error" && <span role="alert">Chưa đăng ký được. Kiểm tra email rồi thử lại.</span>}
+                <button type="submit" disabled={signup === "pending"} className="btn-primary clickable">
+                  {signup === "pending" ? "Đang đăng ký…" : "Đăng Ký Nhận Ưu Đãi"}
                 </button>
               </form>
             )}

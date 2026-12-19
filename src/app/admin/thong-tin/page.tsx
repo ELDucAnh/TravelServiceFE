@@ -2,17 +2,21 @@
 
 import React, { useMemo, useState } from "react";
 import { Edit, Eye, EyeOff, Plus, Search, Trash2, X } from "lucide-react";
-import { useComboCms } from "@/context/ComboCmsContext";
+import { useContent, useEditor } from "@/context/ContentContext";
+import MediaInput from "@/components/admin/MediaInput";
 import { HERO_FALLBACK_PHOTO } from "@/data/asiaCombos";
 import { INFO_CATEGORY_META, InfoArticle, InfoCategory } from "@/types/info";
 
 export default function AdminInfoArticlesPage() {
-  const { infoArticles, createInfoArticle, updateInfoArticle, deleteInfoArticle } = useComboCms();
+  const { articles: infoArticles } = useContent();
+  const editor = useEditor();
+  const [uploading, setUploading] = useState(false);
+  type Row = (typeof infoArticles)[number];
 
   const [query, setQuery] = useState("");
   const [catFilter, setCatFilter] = useState<"" | InfoCategory>("");
   const [modalOpen, setModalOpen] = useState(false);
-  const [editing, setEditing] = useState<InfoArticle | null>(null);
+  const [editing, setEditing] = useState<Row | null>(null);
 
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState<InfoCategory>("CAM_NANG");
@@ -23,7 +27,7 @@ export default function AdminInfoArticlesPage() {
   const [readMinutes, setReadMinutes] = useState(4);
   const [tagsText, setTagsText] = useState("Kinh nghiệm bay, Châu Á");
   const [featured, setFeatured] = useState(false);
-  const [published, setPublished] = useState(true);
+  const [published, setPublished] = useState(false);
 
   const filtered = useMemo(() => {
     return infoArticles.filter((a) => {
@@ -57,11 +61,11 @@ export default function AdminInfoArticlesPage() {
     setReadMinutes(4);
     setTagsText("Châu Á, Kinh nghiệm bay");
     setFeatured(false);
-    setPublished(true);
+    setPublished(false);
     setModalOpen(true);
   };
 
-  const openEdit = (a: InfoArticle) => {
+  const openEdit = (a: Row) => {
     setEditing(a);
     setTitle(a.title);
     setCategory(a.category);
@@ -76,14 +80,15 @@ export default function AdminInfoArticlesPage() {
     setModalOpen(true);
   };
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (uploading) return;
     const paragraphs = contentText
       .split(/\n+/)
       .map((p) => p.trim())
       .filter(Boolean);
-    const payload: Omit<InfoArticle, "id"> = {
-      slug: editing?.slug || `${makeSlug(title)}-${Date.now().toString().slice(-3)}`,
+    const payload: Omit<InfoArticle, "id" | "updatedAt"> = {
+      slug: editing?.slug || `${makeSlug(title).slice(0, 170).replace(/-$/, "") || "bai-viet"}-${crypto.randomUUID().slice(0, 8)}`,
       title: title.trim(),
       category,
       excerpt: excerpt.trim(),
@@ -91,7 +96,6 @@ export default function AdminInfoArticlesPage() {
       coverImage: coverImage.trim() || HERO_FALLBACK_PHOTO,
       author: author.trim() || "Ban Biên Tập Krung Travel",
       readMinutes: Math.max(1, Number(readMinutes) || 4),
-      updatedAt: new Date().toISOString().slice(0, 10),
       tags: tagsText
         .split(",")
         .map((t) => t.trim())
@@ -100,9 +104,7 @@ export default function AdminInfoArticlesPage() {
       published,
     };
 
-    if (editing) updateInfoArticle(editing.id, payload);
-    else createInfoArticle(payload);
-    setModalOpen(false);
+    if (await editor.save("articles", editing, payload)) setModalOpen(false);
   };
 
   return (
@@ -182,6 +184,7 @@ export default function AdminInfoArticlesPage() {
                       />
                       <div style={{ maxWidth: "420px" }}>
                         <div style={{ fontWeight: 700, lineHeight: 1.35 }}>{a.title}</div>
+                        {a.published && <a href={"/bai-viet/" + a.slug} target="_blank" rel="noreferrer" style={{ color: "var(--orange)", fontSize: 12 }}>Xem bài ↗</a>}
                         <div style={{ fontSize: "12px", color: "var(--light-muted)", marginTop: "2px" }}>
                           {a.readMinutes} phút đọc · {a.tags.slice(0, 3).map((t) => `#${t}`).join(" ")}
                         </div>
@@ -200,7 +203,7 @@ export default function AdminInfoArticlesPage() {
                   <td>
                     <button
                       type="button"
-                      onClick={() => updateInfoArticle(a.id, { published: !a.published })}
+                      disabled={editor.busy} onClick={() => editor.publish("articles", a)}
                       style={{
                         padding: "4px 10px",
                         borderRadius: "999px",
@@ -228,7 +231,7 @@ export default function AdminInfoArticlesPage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => deleteInfoArticle(a.id)}
+                        disabled={editor.busy} onClick={() => editor.remove("articles", a, a.title)}
                         style={{ color: "#c93b47", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: "4px" }}
                       >
                         <Trash2 size={14} /> Xóa
@@ -244,13 +247,13 @@ export default function AdminInfoArticlesPage() {
 
       {/* Editor Modal */}
       {modalOpen && (
-        <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={() => setModalOpen(false)}>
+        <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={() => !uploading && setModalOpen(false)}>
           <div className="modal-card" style={{ width: "min(640px, 100%)", padding: "26px" }} onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="modal-close" onClick={() => setModalOpen(false)}>
+            <button type="button" className="modal-close" onClick={() => !uploading && setModalOpen(false)}>
               <X size={17} />
             </button>
             <h2 className="section-title" style={{ fontSize: "24px", marginBottom: "14px" }}>
-              {editing ? "Chỉnh Sửa Bài Cẩm Nang" : "Xuất Bản Bài Cẩm Nang Mới"}
+              {editing ? "Chỉnh Sửa Bài Cẩm Nang" : "Viết bài mới"}
             </h2>
 
             <form onSubmit={handleSave} style={{ maxHeight: "75vh", overflowY: "auto", paddingRight: "4px" }}>
@@ -290,8 +293,8 @@ export default function AdminInfoArticlesPage() {
 
               <div style={{ display: "grid", gridTemplateColumns: "1.2fr 1fr", gap: "10px" }}>
                 <div className="form-group">
-                  <label className="form-label">URL Ảnh bìa</label>
-                  <input className="form-input" value={coverImage} onChange={(e) => setCoverImage(e.target.value)} />
+                  <label className="form-label">Ảnh bìa</label>
+                  <MediaInput onBusy={setUploading} value={coverImage} onChange={setCoverImage} />
                 </div>
                 <div className="form-group">
                   <label className="form-label">Thẻ tags (cách nhau dấu phẩy)</label>
@@ -310,8 +313,8 @@ export default function AdminInfoArticlesPage() {
                 </label>
               </div>
 
-              <button type="submit" className="btn-primary">
-                {editing ? "Lưu thay đổi" : "Xuất bản bài viết"}
+              <button disabled={uploading || editor.busy} type="submit" className="btn-primary">
+                {editor.busy ? "Đang lưu…" : !published ? "Lưu bản nháp" : editing ? "Lưu thay đổi" : "Xuất bản bài viết"}
               </button>
             </form>
           </div>

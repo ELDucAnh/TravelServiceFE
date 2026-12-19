@@ -18,7 +18,7 @@ export async function GET(req: Request) {
     includeUnpublished = Boolean(admin);
   }
 
-  const items = listDestinations({
+  const items = await listDestinations({
     includeUnpublished,
     district,
     category,
@@ -38,7 +38,7 @@ export async function POST(req: Request) {
     return jsonError("Vui lòng điền đầy đủ tên điểm đến, khu vực, ảnh đại diện và mô tả.", 400);
   }
 
-  const created = createDestination({
+  const created = await createDestination({
     slug: body.slug,
     name: body.name,
     area: body.area,

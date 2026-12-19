@@ -3,10 +3,12 @@
 import React, { useMemo, useState } from "react";
 import { Edit, Eye, EyeOff, Plus, Search, Star, Trash2, X } from "lucide-react";
 import { useComboCms } from "@/context/ComboCmsContext";
-import { DESTINATION_AIRPORTS, ORIGIN_AIRPORTS, formatDuration } from "@/data/flightsData";
+import { useContent } from "@/context/ContentContext";
+import { formatDuration } from "@/data/flightsData";
 import { FlightItem, TRIP_TYPE_META, TripType } from "@/types/flight";
 
 export default function AdminFlightsPage() {
+  const { airports: { origins: ORIGIN_AIRPORTS, destinations: DESTINATION_AIRPORTS } } = useContent();
   const { flights, formatMoney, createFlight, updateFlight, deleteFlight } = useComboCms();
 
   const [query, setQuery] = useState("");
@@ -36,6 +38,7 @@ export default function AdminFlightsPage() {
   const [originalPrice, setOriginalPrice] = useState(5200000);
   const [baggageCarryOn, setBaggageCarryOn] = useState("12kg xách tay");
   const [baggageChecked, setBaggageChecked] = useState("23kg ký gửi");
+  const [dates,setDates]=useState("");
   const [seatsLeft, setSeatsLeft] = useState(10);
   const [mealIncluded, setMealIncluded] = useState(true);
   const [refundable, setRefundable] = useState(true);
@@ -60,6 +63,7 @@ export default function AdminFlightsPage() {
 
   const openCreate = () => {
     setEditing(null);
+    setDates("");
     setCode("VN603 / VN604");
     setAirline("Vietnam Airlines");
     setAirlineCode("VN");
@@ -93,6 +97,7 @@ export default function AdminFlightsPage() {
 
   const openEdit = (f: FlightItem) => {
     setEditing(f);
+    setDates(f.departureDates.join(", "));
     setCode(f.code);
     setAirline(f.airline);
     setAirlineCode(f.airlineCode);
@@ -114,7 +119,7 @@ export default function AdminFlightsPage() {
     setOriginalPrice(f.originalPrice);
     setBaggageCarryOn(f.baggageCarryOn);
     setBaggageChecked(f.baggageChecked);
-    setSeatsLeft(f.seatsLeft);
+    setSeatsLeft(f.schedules?.[0]?.capacity ?? f.seatsLeft);
     setMealIncluded(f.mealIncluded);
     setRefundable(f.refundable);
     setChangeable(f.changeable);
@@ -124,10 +129,11 @@ export default function AdminFlightsPage() {
     setModalOpen(true);
   };
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     const origAp = ORIGIN_AIRPORTS.find((a) => a.code === departAirport) || ORIGIN_AIRPORTS[0];
     const destAp = DESTINATION_AIRPORTS.find((a) => a.code === arriveAirport) || DESTINATION_AIRPORTS[0];
+    if(!origAp || !destAp)return;
     const outboundFlightNo = code.split("/")[0]?.trim() || `${airlineCode} 101`;
 
     const payload: Omit<FlightItem, "id"> = {
@@ -183,15 +189,13 @@ export default function AdminFlightsPage() {
         .map((l) => l.trim())
         .filter(Boolean),
       seatsLeft: Math.max(1, Number(seatsLeft) || 8),
-      departureDates: editing?.departureDates || ["2026-12-24", "2027-01-05", "2027-01-18"],
+      departureDates: dates.split(/[,\s]+/).filter(Boolean),
       featured,
       published,
       rating: editing?.rating || 4.8,
     };
 
-    if (editing) updateFlight(editing.id, payload);
-    else createFlight(payload);
-    setModalOpen(false);
+    if (await (editing ? updateFlight(editing.id, payload) : createFlight(payload))) setModalOpen(false);
   };
 
   return (
@@ -469,7 +473,9 @@ export default function AdminFlightsPage() {
                   <input type="number" className="form-input" value={priceBus} onChange={(e) => setPriceBus(Number(e.target.value))} />
                 </div>
                 <div className="form-group">
-                  <label className="form-label">Số ghế còn</label>
+                  <label className="form-label">Ngày bay (YYYY-MM-DD, cách nhau bằng dấu phẩy)</label>
+                  <input required className="form-input" value={dates} onChange={(e)=>setDates(e.target.value)} />
+                  <label className="form-label">Sức chứa mỗi lịch bay</label>
                   <input type="number" min={1} className="form-input" value={seatsLeft} onChange={(e) => setSeatsLeft(Number(e.target.value))} />
                 </div>
               </div>

@@ -49,10 +49,10 @@ export default function AdminContactInboxPage() {
     setAdminReply(item.adminReply || "");
   };
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selected) return;
-    updateContactInquiryStatus(selected.id, nextStatus, adminReply.trim());
+    if (!await updateContactInquiryStatus(selected.id, nextStatus, adminReply.trim())) return;
     setSelected(null);
   };
 

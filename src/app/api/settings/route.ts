@@ -6,11 +6,11 @@ import { SiteSettings } from "@/types/krung";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  return jsonOk({ settings: getSiteSettings() });
+  return jsonOk({ settings: await getSiteSettings() });
 }
 
 export async function PATCH(req: Request) {
-  const { errorResponse } = await requireAdmin();
+  const { errorResponse } = await requireAdmin(true);
   if (errorResponse) return errorResponse;
 
   const body = await parseJsonBody<Partial<SiteSettings>>(req);
@@ -18,7 +18,7 @@ export async function PATCH(req: Request) {
     return jsonError("Dữ liệu cấu hình không hợp lệ.", 400);
   }
 
-  const settings = updateSiteSettings(body);
+  const settings = await updateSiteSettings(body);
   revalidatePublicSite();
   return jsonOk({ settings });
 }

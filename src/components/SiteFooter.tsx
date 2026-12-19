@@ -1,20 +1,20 @@
 "use client";
 
 import React from "react";
+import { useContent } from "@/context/ContentContext";
 import Link from "next/link";
 import { useComboCms } from "@/context/ComboCmsContext";
 
 export default function SiteFooter() {
+  const { brand } = useContent();
   const { currency, toggleCurrency, currentUser } = useComboCms();
 
   return (
     <footer className="site-footer">
       <div className="footer-grid">
         <div>
-          <div className="footer-brand">Krung Travel</div>
-          <p className="footer-tagline">
-            Nền tảng combo du lịch Châu Á trọn gói và đặt giữ chỗ chuyến bay quốc tế — đồng bộ vé máy bay, khách sạn 4–5★, xe đưa đón và cẩm nang hành khách tận tâm.
-          </p>
+          <div className="footer-brand">{brand?.brandName ?? "Krung Travel"}</div>
+          <p className="footer-tagline">{brand?.brandTagline}</p>
           <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", marginTop: "18px" }}>
             <Link
               href="/combo"
@@ -69,10 +69,12 @@ export default function SiteFooter() {
         <div>
           <h4 className="footer-col-title">Liên Hệ Tư Vấn</h4>
           <div className="footer-links">
-            <span>Khlong San, Bangkok · Quận 1, TP.HCM</span>
+            <span>{brand?.officeAddress}</span>
             <Link href="/lien-he" className="clickable" style={{ color: "var(--orange)", fontWeight: 600 }}>Gửi yêu cầu tư vấn trực tuyến →</Link>
-            <a href="mailto:hello@krungtravel.vn" className="clickable">hello@krungtravel.vn</a>
-            <a href="tel:19006888" className="clickable">Hotline: 1900 6888 (8:00 – 22:00)</a>
+            {brand && <>
+              <a href={"mailto:" + brand.contactEmail} className="clickable">{brand.contactEmail}</a>
+              <a href={"tel:" + brand.contactPhone.replace(/\s/g, "")} className="clickable">Hotline {brand.contactPhone}</a>
+            </>}
             <button type="button" className="clickable" onClick={toggleCurrency}>
               Đơn vị hiển thị: {currency}
             </button>
@@ -81,8 +83,8 @@ export default function SiteFooter() {
       </div>
 
       <div className="footer-bottom">
-        <span>© 2026 Krung Travel. Nền tảng Combo &amp; Chuyến Bay Châu Á Trọn Gói.</span>
-        <span>Giữ chỗ Combo &amp; PNR Chuyến bay — tư vấn xác nhận tận tâm</span>
+        <span>© 2026 {brand?.brandName ?? 'Krung Travel'}. Nền tảng Combo &amp; Chuyến Bay Châu Á Trọn Gói.</span>
+        <span>Đăng ký combo và chuyến bay — tư vấn xác nhận tận tâm</span>
       </div>
     </footer>
   );

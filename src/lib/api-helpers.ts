@@ -1,3 +1,4 @@
+import { refreshCatalog } from "@/lib/supabase/catalog";
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 
@@ -34,6 +35,7 @@ export function slugifyVi(input: string): string {
 
 export function revalidatePublicSite(extraPaths: string[] = []) {
   try {
+    refreshCatalog();
     revalidatePath("/");
     revalidatePath("/hanh-trinh");
     revalidatePath("/admin");

@@ -12,7 +12,7 @@ export async function GET(req: Request) {
     const admin = await getAdminSession();
     onlyPublished = !admin;
   }
-  return jsonOk({ items: listExperiences(onlyPublished) });
+  return jsonOk({ items: await listExperiences(onlyPublished) });
 }
 
 export async function POST(req: Request) {
@@ -35,7 +35,7 @@ export async function POST(req: Request) {
     return jsonError("Vui lòng nhập tiêu đề, khu vực, ảnh và mô tả trải nghiệm.", 400);
   }
 
-  const item = createExperience({
+  const item = await createExperience({
     slug: body.slug,
     title: body.title,
     timing: body.timing || "Linh hoạt trong ngày",

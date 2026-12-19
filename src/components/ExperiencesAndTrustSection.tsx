@@ -3,10 +3,11 @@ import { ViewState } from "@/components/ViewState";
 import { TravelPhoto } from "@/components/TravelPhoto";
 
 import React, { useEffect, useRef, useState } from "react";
-import { TESTIMONIALS } from "@/data/krungData";
+import { useContent } from "@/context/ContentContext";
 import { Star } from "lucide-react";
 import { useKrung } from "@/context/KrungContext";
 export default function ExperiencesAndTrustSection() {
+  const { testimonials: TESTIMONIALS } = useContent();
   const { experiences, destinations, settings, openConsultModal } = useKrung();
 
   const expSectionRef = useRef<HTMLElement | null>(null);

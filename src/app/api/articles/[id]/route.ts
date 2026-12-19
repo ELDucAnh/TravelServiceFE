@@ -15,7 +15,7 @@ export async function GET(
 ) {
   const { id } = await context.params;
   const admin = await getAdminSession();
-  const item = getArticleByIdOrSlug(id, Boolean(admin));
+  const item = await getArticleByIdOrSlug(id, Boolean(admin));
   if (!item) {
     return jsonError("Không tìm thấy bài viết.", 404);
   }
@@ -40,7 +40,7 @@ export async function PATCH(
     return jsonError("Dữ liệu cập nhật không hợp lệ.", 400);
   }
 
-  const updated = updateArticle(numId, body);
+  const updated = await updateArticle(numId, body);
   if (!updated) {
     return jsonError("Không tìm thấy bài viết.", 404);
   }
@@ -62,12 +62,12 @@ export async function DELETE(
     return jsonError("ID bài viết không hợp lệ.", 400);
   }
 
-  const existing = getArticleByIdOrSlug(numId, true);
+  const existing = await getArticleByIdOrSlug(numId, true);
   if (!existing) {
     return jsonError("Không tìm thấy bài viết.", 404);
   }
 
-  deleteArticle(numId);
+  await deleteArticle(numId);
   revalidatePublicSite([`/bai-viet/${existing.slug}`]);
   return jsonOk({ ok: true });
 }

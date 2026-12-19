@@ -1,4 +1,4 @@
-import {
+import type {
   Destination,
   ExperienceItem,
   HeroSlide,

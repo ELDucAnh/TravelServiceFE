@@ -193,7 +193,7 @@ export default function FlightCard({
               color: flight.seatsLeft <= 6 ? "#c72d3d" : "#b86807",
             }}
           >
-            Còn {flight.seatsLeft} ghế giá tốt
+            {flight.departureDates[0]?.split("-").reverse().join("/")} · Còn {flight.seatsLeft} ghế
           </span>
 
           <div>
