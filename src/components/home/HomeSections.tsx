@@ -456,7 +456,7 @@ export default function HomeSections() {
         </div>
       </section>
 
-      {/* 10. Đánh giá khách hàng */}
+      {TESTIMONIALS.length > 0 && (
       <section className="combo-section">
         <div>
           <h2 className="section-title">Cảm Nhận Từ Du Khách</h2>
@@ -465,8 +465,8 @@ export default function HomeSections() {
           </p>
         </div>
         <div className="testi-grid">
-          {TESTIMONIALS.map((item) => (
-            <article key={item.name} className="testi-card">
+          {TESTIMONIALS.map((item, index) => (
+            <article key={index} className="testi-card">
               <div style={{ marginBottom: "12px" }}>
                 <span className="stars-yellow">
                   {[0, 1, 2, 3, 4].map((idx) => (
@@ -487,6 +487,7 @@ export default function HomeSections() {
         </div>
       </section>
 
+      )}
       {/* 11. FAQ ngắn & CTA nhận ưu đãi */}
       <section className="combo-section">
         <div style={{ display: "grid", gridTemplateColumns: "1.3fr 1fr", gap: "28px", alignItems: "start" }} className="detail-layout">

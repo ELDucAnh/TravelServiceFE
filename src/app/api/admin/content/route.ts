@@ -1,3 +1,4 @@
+import { directory } from "@/lib/cms/directory";
 import { refreshCatalog } from "@/lib/supabase/catalog";
 import { imageUrl } from "@/lib/media";
 import { z } from "zod";
@@ -36,6 +37,11 @@ const identity = { id: line, version };
 const collection = z.enum(["articles", "destinations", "banners"]);
 const edit = { id: line.optional(), version: version.optional() };
 const input = z.union([
+  z.strictObject({ kind: z.literal("baggage"), version, value: directory.baggage }),
+  z.strictObject({ kind: z.literal("visa"), version, value: directory.visa }),
+  z.strictObject({ kind: z.literal("policies"), version, value: directory.policies }),
+  z.strictObject({ kind: z.literal("testimonials"), version, value: directory.testimonials }),
+  z.strictObject({ kind: z.literal("airports"), version, value: directory.airports }),
   z.strictObject({ kind: collection, ...identity, remove: z.literal(true) }),
   z.strictObject({ kind: collection, ...identity, published: z.boolean() }),
   z.strictObject({ kind: z.literal("articles"), ...edit, value: article }),
@@ -56,14 +62,15 @@ export async function POST(request: Request) {
   const parsed = input.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return fail("Kiểm tra nội dung, đường dẫn, URL ảnh HTTPS và các trường bắt buộc.");
   const op = parsed.data;
-  if ((op.kind === "brand" || op.kind === "faqs") && admin.role !== "ADMIN") {
+  if (!collection.safeParse(op.kind).success && admin.role !== "ADMIN") {
     return fail("Chỉ quản trị viên được sửa cấu hình.", 403);
   }
   const client = await createClient();
 
   // Compare updated_at in the same statement to avoid overwriting another editor's work.
   async function write() {
-    if (op.kind === "brand" || op.kind === "faqs") {
+    if (op.kind !== "articles" && op.kind !== "destinations" && op.kind !== "banners") {
+      if (!("value" in op)) return null;
       let value = op.value;
       if (op.kind === "brand") {
         const { data } = await client.from("site_settings").select("value").eq("key", op.kind).single();
@@ -88,7 +95,7 @@ export async function POST(request: Request) {
   }
 
   if ("id" in op && !!op.id !== !!op.version) return fail("Thiếu phiên bản nội dung.");
-  if (!("id" in op) && op.kind !== "brand" && op.kind !== "faqs" && op.version) return fail("Thiếu mã nội dung.");
+  if (!("id" in op) && collection.safeParse(op.kind).success && op.version) return fail("Thiếu mã nội dung.");
   const result = await write();
   if (!result || result.error?.code === "42501") return fail("Bạn không có quyền thay đổi mục này.", 403);
   if (result.error?.code === "23505") return fail("Đường dẫn đã tồn tại. Vui lòng chọn đường dẫn khác.", 409);

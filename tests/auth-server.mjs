@@ -1,10 +1,11 @@
 import { visits } from "../src/data/visits.ts";
 import { SEED_ASIA_DESTINATIONS } from "../src/data/asiaCombos.ts";
-import { SEED_INFO_ARTICLES, SEED_FAQS } from "../src/data/infoData.ts";
+import { ORIGIN_AIRPORTS, DESTINATION_AIRPORTS } from "../src/data/flightsData.ts";
+import { SEED_INFO_ARTICLES, SEED_FAQS, TRAVEL_POLICIES, AIRLINE_BAGGAGE_RULES, ASIA_VISA_REQUIREMENTS } from "../src/data/infoData.ts";
 import { startPoints } from "../src/data/startPoints.ts";
 import {
   SEED_DESTINATIONS,
-  DEFAULT_SITE_SETTINGS,
+  DEFAULT_SITE_SETTINGS, TESTIMONIALS,
 } from "../src/data/krungData.ts";
 import { randomUUID, createHash } from "node:crypto";
 import { once } from "node:events";
@@ -12,6 +13,14 @@ import { createServer } from "node:http";
 
 // Local HTTP fixture. Next.js uses the real SSR client and cookie handling.
 // PostgreSQL policies and RPC permissions are tested separately in supabase/check.sql.
+export const directorySeed = {
+  baggage: AIRLINE_BAGGAGE_RULES,
+  visa: ASIA_VISA_REQUIREMENTS,
+  policies: TRAVEL_POLICIES,
+  testimonials: TESTIMONIALS,
+  airports: { origins: ORIGIN_AIRPORTS, destinations: DESTINATION_AIRPORTS },
+};
+
 export async function startAuth(
   t,
   { bookings = [], flights = [], combos = [], banners = [] } = {},
@@ -81,6 +90,7 @@ export async function startAuth(
     })),
     banners,
     site_settings: [
+      ...Object.entries(directorySeed).map(([key, value]) => ({ key, value, updated_at: now })),
       { key: "brand", value: DEFAULT_SITE_SETTINGS, updated_at: now },
       { key: "faqs", value: SEED_FAQS, updated_at: now },
     ],

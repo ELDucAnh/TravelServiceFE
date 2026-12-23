@@ -64,6 +64,12 @@ Tuần bắt đầu từ thứ Hai. Dùng mũi tên để xem kỳ trước ho�
 | `/admin/combo`, `/admin/chuyen-bay` | Quản lý sản phẩm, lịch, giá, sức chứa và trạng thái xuất bản | STAFF, ADMIN |
 | `/admin/dang-ky`, `/admin/don-chuyen-bay`, `/admin/lien-he` | Xử lý đơn và phản hồi khách | STAFF, ADMIN |
 | `/admin/cau-hinh` | Thông tin liên hệ, chân trang, danh sách và thứ tự FAQ | ADMIN |
+| `/admin/danh-muc` | Hành lý, visa, chính sách, cảm nhận khách hàng và sân bay đi/đến | ADMIN |
+
+Trong **Danh mục nội dung**, chọn một nhóm để tìm, thêm hoặc sửa mục. Dùng mũi tên
+để đổi thứ tự khi ô tìm kiếm trống. Thay đổi được lưu vào `site_settings` theo phiên
+bản của từng nhóm. Hai danh sách sân bay dùng chung một phiên bản. Thay đổi ở đây
+chỉ cập nhật lựa chọn tìm kiếm, không sửa lịch bay hay các đơn đã đặt.
 
 Nội dung đọc từ Supabase theo phiên. Khi ghi qua `/api/admin/content`, API kiểm tra quyền,
 dữ liệu và mốc cập nhật gần nhất. Nếu gặp HTTP 409 do có người vừa sửa, sao chép

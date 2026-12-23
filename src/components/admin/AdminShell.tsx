@@ -70,7 +70,9 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
     { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
     { href: "/admin/thu-vien-anh", label: "Thư viện ảnh", icon: GalleryHorizontalEnd },
     { href: "/admin/banner", label: "Banner trang chủ", icon: Images },
-    ...(currentUser?.role === "ADMIN" ? [{ href: "/admin/cau-hinh", label: "Liên hệ & FAQ", icon: Settings }] : []),
+    ...(currentUser?.role === "ADMIN" ? [
+      { href: "/admin/danh-muc", label: "Danh mục nội dung", icon: FileText },
+      { href: "/admin/cau-hinh", label: "Liên hệ & FAQ", icon: Settings }] : []),
     { href: "/admin/combo", label: "Quản lý Combo", icon: Package },
     { href: "/admin/diem-den", label: "Điểm đến Châu Á", icon: MapPin },
     { href: "/admin/dang-ky", label: "Đơn đăng ký Combo", icon: FileText, badge: pendingRegsCount },

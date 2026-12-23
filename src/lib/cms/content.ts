@@ -44,6 +44,7 @@ export const readContent = cache(async (includeDrafts = false) => {
   const brandData = brandFields.safeParse(brand?.value);
   const questions = faqList.safeParse(faq?.value);
   return {
+    settingVersions: Object.fromEntries((settings.data ?? []).map(row => [row.key, row.updated_at])),
     combos: products.combos, flights: products.flights,
     settings: brand?.value as unknown as SiteSettings,
     airports: (settings.data?.find((r) => r.key === "airports")?.value ?? { origins: [], destinations: [] }) as unknown as { origins: AirportOption[]; destinations: AirportOption[] },

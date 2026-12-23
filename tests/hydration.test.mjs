@@ -138,6 +138,18 @@ test("CMS renders after hydration and allows navigation from login to the editor
   page.once("dialog", dialog => dialog.accept());
   await page.getByRole("button", { name: "Xóa khỏi kho" }).click();
   await page.getByRole("button", { name: "Chưa dùng 1" }).waitFor();
+  await page.goto("/admin/danh-muc");
+  const panel = page.locator(".cms-panel");
+  await panel.getByRole("button", { name: "Cảm nhận" }).click();
+  await panel.getByRole("button", { name: "Thêm mới" }).click();
+  await panel.getByLabel("Tên khách").fill("Khách kiểm thử");
+  await panel.getByLabel("Chuyến đi").fill("Tokyo");
+  await panel.locator("textarea").fill("Trải nghiệm QA mới");
+  await panel.getByLabel("Đường dẫn ảnh").fill("https://example.test/one.jpg");
+  await panel.getByRole("button", { name: "Lưu thay đổi" }).click();
+  await panel.getByText("Khách kiểm thử").waitFor();
+  await page.goto("/");
+  await page.getByText("Trải nghiệm QA mới", { exact: false }).first().waitFor();
   assert.deepEqual(errors, []);
 });
 

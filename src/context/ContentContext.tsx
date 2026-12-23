@@ -61,7 +61,7 @@ export function useEditor() {
     remove: (kind: Collection, row: Row, title: string) =>
       window.confirm("Xóa “" + title + "”? Thao tác này không thể hoàn tác.") &&
       change({ kind, id: row.id, version: row.version, remove: true }),
-    settings: (kind: "brand" | "faqs", version: string | undefined, value: object) =>
+    settings: (kind: "brand" | "faqs" | "baggage" | "visa" | "policies" | "testimonials" | "airports", version: string | undefined, value: object) =>
       change({ kind, version, value }),
   };
 }

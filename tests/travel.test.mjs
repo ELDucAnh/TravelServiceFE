@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { startServer } from "./server.mjs";
-import { startAuth } from "./auth-server.mjs";
+import { startAuth, directorySeed } from "./auth-server.mjs";
 
 test("Road geometry follows the chosen order and converts OSRM coordinates", async (t) => {
   const { getRoad, roadKey, describe } = await import("../src/lib/road.ts");
@@ -267,6 +267,23 @@ test("Bangkok discovery, visitor actions and consultation receipts", async (t) =
     await send(media, { path: used.path }, cookie, 409, "DELETE");
     await send(media, { path: free.path }, cookie, 200, "DELETE");
     await send(media, { path: free.path }, cookie, 404, "DELETE");
+  });
+  await t.test("Directory validates each public list, admin role and stale updates", async () => {
+    const staff = await login("staff");
+    const url = "admin/content";
+    for (const [kind, value] of Object.entries(directorySeed)) {
+      const body = { kind, version: settingsVersion, value };
+      await send(url, { ...body, value: [{}] }, cookie, 400);
+      await send(url, body, staff.cookie, 403);
+      const saved = await send(url, body, cookie);
+      assert.equal(saved.id, kind);
+      await send(url, body, cookie, 409);
+      if (kind === "airports") {
+        await send(url, { ...body, version: saved.version, value: {
+          ...value, origins: [...value.origins, value.origins[0]],
+        } }, cookie, 400);
+      }
+    }
   });
   await t.test("Only admins can update FAQ and contact details shown to visitors", async () => {
     const staff = await login("staff");
