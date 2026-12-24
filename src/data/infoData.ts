@@ -226,17 +226,17 @@ export const TRAVEL_POLICIES: PolicyItem[] = [
   {
     id: "pol-flight",
     code: "CS-01",
-    title: "Chính Sách Giữ Chỗ, Đổi & Hoàn Vé Máy Bay",
+    title: "Chính Sách Vé Máy Bay Khứ Hồi & Giữ Chỗ Trong Combo",
     summary:
-      "Krung Travel áp dụng quy trình giữ chỗ xác nhận trước khi thanh toán giúp bạn yên tâm chốt lịch bay và hồ sơ visa.",
+      "Krung Travel cung cấp vé máy bay khứ hồi đồng bộ bên trong từng gói Combo trọn gói (không tách bán vé máy bay lẻ) với quy trình giữ chỗ xác nhận trước khi thanh toán.",
     highlights: [
-      "Giữ chỗ PNR miễn phí từ 12 – 24 giờ (tùy hạng vé & hãng hàng không).",
-      "Không thu phí ẩn: báo giá đã bao gồm đầy đủ thuế phí sân bay & hành lý gói tiêu chuẩn.",
-      "Hỗ trợ đổi ngày/giờ bay 24/7 qua Hotline 1900 6888.",
+      "Giữ suất bay khứ hồi đồng bộ theo lịch Combo trong 12 – 24 giờ sau khi tư vấn viên xác nhận còn chỗ.",
+      "Không thu phí ẩn: giá Combo đã bao gồm trọn gói vé khứ hồi, thuế phí sân bay & hành lý tiêu chuẩn.",
+      "Hỗ trợ điều chỉnh giờ bay hoặc nâng hạng ghế trong Combo 24/7 qua Hotline 1900 6888.",
     ],
     details: [
-      "Đổi ngày/giờ bay: Áp dụng theo điều kiện hạng vé của từng hãng hàng không (Vietnam Airlines, ANA, JAL, Korean Air, Singapore Airlines, EVA Air...). Krung Travel miễn 100% phí dịch vụ hỗ trợ lần đổi đầu tiên.",
-      "Hoàn/hủy vé: Với các vé có nhãn 'Hỗ trợ hoàn vé', tiền hoàn sẽ được chuyển về tài khoản khách hàng trong 7 – 15 ngày làm việc sau khi hãng xác nhận (trừ phí hoàn theo biểu phí công khai của hãng).",
+      "Đổi ngày/giờ bay trong Combo: Áp dụng theo điều kiện hạng vé của hãng hàng không đối tác (Vietnam Airlines, ANA, JAL, Korean Air, Singapore Airlines, EVA Air...). Krung Travel miễn 100% phí dịch vụ hỗ trợ lần đổi đầu tiên.",
+      "Bảo vệ rủi ro hoàn/dời Combo: Khi phát sinh lý do bất khả kháng từ hãng bay hoặc từ chối thị thực có xác nhận chính thức, phần vé và dịch vụ sẽ được hỗ trợ bảo lưu hoặc hoàn theo mức quy định minh bạch của đối tác.",
       "Sai tên hành khách: Hỗ trợ xử lý hiệu chỉnh tên miễn phí trong vòng 2 giờ sau xuất vé (với các hãng hỗ trợ) hoặc theo biểu phí đổi tên của hãng.",
     ],
   },
@@ -270,7 +270,7 @@ export const TRAVEL_POLICIES: PolicyItem[] = [
     ],
     details: [
       "Mọi Combo Châu Á trọn gói tại Krung Travel đều đã bao gồm sẵn gói bảo hiểm du lịch quốc tế Chubb / Bảo Việt.",
-      "Khách đặt vé máy bay lẻ trên /chuyen-bay có thể yêu cầu kích hoạt thêm gói bảo hiểm chuyến bay quốc tế chỉ từ 180.000₫/chuyến.",
+      "Khách đi đoàn doanh nghiệp (MICE) hoặc gia đình có trẻ nhỏ/người cao tuổi có thể yêu cầu nâng hạn mức bảo hiểm quốc tế theo gói nhu cầu riêng.",
       "Hỗ trợ cấp cứu y tế đa ngôn ngữ 24/7 tại Thái Lan, Nhật Bản, Hàn Quốc, Singapore, Đài Loan và Indonesia.",
     ],
   },
@@ -286,8 +286,8 @@ export const TRAVEL_POLICIES: PolicyItem[] = [
       "Hóa đơn điện tử VAT xuất đầy đủ cho khách cá nhân & doanh nghiệp.",
     ],
     details: [
-      "Dữ liệu hộ chiếu, ngày sinh và liên hệ được mã hóa khi chuyển tới hệ thống xuất vé GDS của hãng hàng không.",
-      "Mọi phản hồi về trạng thái đơn Combo hoặc mã PNR chuyến bay đều được thông báo trực tiếp qua chuông thông báo tài khoản, email và hotline chính thức 1900 6888.",
+      "Dữ liệu hộ chiếu, ngày sinh và liên hệ được mã hóa khi chuyển tới hệ thống xuất vé & đặt phòng cho gói Combo của bạn.",
+      "Mọi phản hồi về trạng thái đơn đăng ký Combo và thông tin hành trình đều được thông báo trực tiếp qua chuông thông báo tài khoản, email và hotline chính thức 1900 6888.",
     ],
   },
 ];
@@ -304,7 +304,7 @@ export const SEED_INFO_ARTICLES: InfoArticle[] = [
       "Với các chuyến bay quốc tế đi Thái Lan, Nhật Bản, Hàn Quốc, Singapore hay Đài Loan, bạn nên có mặt tại Nhà ga Quốc tế T2 trước giờ khởi hành tối thiểu 2,5 đến 3 tiếng — đặc biệt vào khung giờ cao điểm buổi sáng (07:00 – 10:00) và khuya (21:00 – 23:30).",
       "Mẹo quan trọng nhất để tiết kiệm 30–45 phút xếp hàng là làm thủ tục trực tuyến (Online Check-in) ngay khi hãng mở cổng (thường trước 24 – 48 giờ). Khi đến sân bay, bạn chỉ cần đi thẳng vào làn Baggage Drop để gửi vali ký gửi thay vì xếp hàng chung.",
       "Đừng quên kiểm tra kỹ 3 vật dụng bắt buộc luôn để trong túi nhỏ dễ lấy: Hộ chiếu gốc còn hạn trên 6 tháng, thẻ lên máy bay (Boarding Pass) và bản in hoặc PDF xác nhận vé khứ hồi + khách sạn. Pin sạc dự phòng (tối đa 100Wh/27.000mAh) tuyệt đối phải để trong hành lý xách tay, không để trong vali ký gửi.",
-      "Nếu bạn đặt Combo hoặc Chuyến bay qua Krung Travel, đội ngũ tư vấn sẽ gửi nhắc lịch check-in online tự động trước 24 giờ và hướng dẫn vị trí quầy/cửa đón xe tại sân bay đến.",
+      "Nếu bạn đăng ký Combo trọn gói qua Krung Travel, đội ngũ tư vấn sẽ gửi nhắc lịch check-in online tự động trước 24 giờ và hướng dẫn vị trí quầy/cửa đón xe riêng tại sân bay đến.",
     ],
     coverImage:
       "https://images.unsplash.com/photo-1573275497579-fdcdc8a17115?auto=format&fit=crop&w=1200&q=85",
@@ -348,7 +348,7 @@ export const SEED_INFO_ARTICLES: InfoArticle[] = [
       "Nhật Bản và Hàn Quốc là hai thị trường được du khách Việt yêu thích nhất quanh năm. Để hồ sơ xét duyệt suôn sẻ ngay lần đầu, yếu tố quan trọng nhất là sự đồng nhất giữa 3 nhóm giấy tờ: Nhân thân, Công việc và Tài chính.",
       "Về công việc: Nhân viên văn phòng cần có Hợp đồng lao động (hoặc quyết định bổ nhiệm), đơn xin nghỉ phép trùng khớp ngày bay và ảnh chụp quá trình đóng BHXH trên ứng dụng VssID. Chủ doanh nghiệp nộp Giấy phép đăng ký kinh doanh và biên lai nộp thuế 3 tháng gần nhất.",
       "Về tài chính: Sao kê tài khoản nhận lương 6 tháng có dấu đỏ ngân hàng cùng sổ tiết kiệm tối thiểu 100–120 triệu VNĐ (mở trước ít nhất 1 tháng) sẽ tăng độ tin cậy rất cao. Tránh chuyển một khoản tiền lớn bất thường vào tài khoản ngay sát ngày nộp hồ sơ.",
-      "Khách đặt vé máy bay hoặc Combo trọn gói tại Krung Travel sẽ được hỗ trợ xuất xác nhận đặt chỗ (booking confirmation) đúng chuẩn Lãnh sự quán và kiểm tra hồ sơ miễn phí trước ngày nộp.",
+      "Khách đăng ký Combo trọn gói tại Krung Travel sẽ được hỗ trợ xuất xác nhận đặt chỗ máy bay & khách sạn đúng chuẩn Lãnh sự quán và kiểm tra hồ sơ miễn phí trước ngày nộp.",
     ],
     coverImage:
       "https://images.unsplash.com/photo-1744542318508-e936f0b90593?auto=format&fit=crop&w=1200&q=85",
@@ -387,10 +387,10 @@ export const SEED_INFO_ARTICLES: InfoArticle[] = [
     title: "Lịch du lịch Châu Á 4 mùa: Nên đặt vé đi Thái Lan, Nhật, Hàn, Đài Loan vào tháng nào?",
     category: "CAM_NANG",
     excerpt:
-      "Gợi ý thời điểm săn vé máy bay & combo giá tốt nhất tương ứng với mùa hoa anh đào, mùa lá đỏ, biển xanh Phuket – Bali và lễ hội cuối năm.",
+      "Gợi ý thời điểm đăng ký Combo Châu Á trọn gói giá tốt nhất tương ứng với mùa hoa anh đào, mùa lá đỏ, biển xanh Phuket – Bali và lễ hội cuối năm.",
     content: [
       "Tháng 11 – Tháng 3 (Mùa khô Đông Nam Á & Mùa tuyết Đông Bắc Á): Thời điểm vàng đi Bangkok, Phuket, Singapore và Đài Bắc với thời tiết mát mẻ, ít mưa. Nếu muốn ngắm tuyết và trượt tuyết, Tokyo – Phú Sĩ hay Seoul – Đảo Nami tháng 12 đến tháng 2 là lựa chọn tuyệt vời.",
-      "Tháng 3 – Tháng 4 (Mùa hoa anh đào): Nhật Bản (Tokyo, Kyoto, Osaka) và Hàn Quốc (Seoul, Jinhae) bước vào mùa cao điểm đẹp nhất năm. Bạn nên giữ chỗ vé máy bay hoặc Combo trước 2–3 tháng để có giờ bay đẹp và giá tốt.",
+      "Tháng 3 – Tháng 4 (Mùa hoa anh đào): Nhật Bản (Tokyo, Kyoto, Osaka) và Hàn Quốc (Seoul, Jinhae) bước vào mùa cao điểm đẹp nhất năm. Bạn nên đăng ký giữ chỗ Combo trước 2–3 tháng để có giờ bay đẹp và phòng khách sạn trung tâm giá tốt.",
       "Tháng 5 – Tháng 9 (Mùa biển đảo Bali & Hè gia đình): Bali bước vào mùa nắng đẹp nhất năm (ít mưa, hoàng hôn rực rỡ tại Uluwatu). Singapore & Bangkok cũng có nhiều ưu đãi mua sắm Great Sale mùa hè phù hợp cho gia đình có trẻ nhỏ nghỉ hè.",
       "Tháng 10 – Tháng 11 (Mùa lá đỏ): Kyoto, Phú Sĩ, Seoul và Cửu Phần (Đài Loan) rực rỡ sắc thu, nhiệt độ 12–20°C cực kỳ dễ chịu để dạo phố và nghỉ dưỡng tắm khoáng nóng Onsen.",
     ],
@@ -432,35 +432,35 @@ export const SEED_FAQS: FaqItem[] = [
     category: "CHUNG",
     question: "Krung Travel hiện cung cấp những dịch vụ nào?",
     answer:
-      "Krung Travel cung cấp cả hai giải pháp đồng bộ cho hành trình Châu Á: (1) Combo Du Lịch Trọn Gói (vé bay khứ hồi, khách sạn 4–5★, xe đưa đón sân bay, HDV tiếng Việt và bảo hiểm) và (2) Tra cứu, đặt giữ chỗ Chuyến bay quốc tế Châu Á (khứ hồi & một chiều) từ các hãng hàng không hàng đầu.",
+      "Krung Travel chuyên cung cấp 100% Combo Du Lịch Châu Á Trọn Gói (đã gồm sẵn vé máy bay khứ hồi, khách sạn 4–5★, xe riêng đưa đón sân bay, HDV tiếng Việt và bảo hiểm) cho đa dạng nhu cầu: Cá nhân & Cặp đôi, Gia đình, Trăng mật, Nghỉ dưỡng cao cấp và Combo Theo đoàn / Doanh nghiệp MICE. Krung Travel không bán tách lẻ vé máy bay hoặc phòng khách sạn đơn chiếc.",
   },
   {
     id: "faq-2",
     category: "CHUYEN_BAY",
-    question: "Khi gửi form đặt giữ chỗ chuyến bay, tôi có phải thanh toán online ngay không?",
+    question: "Khi gửi form đăng ký giữ chỗ Combo, tôi có phải thanh toán online ngay không?",
     answer:
-      "Bạn nhận mã đơn Krung Travel sau khi gửi yêu cầu. Chỗ chỉ được xác nhận khi nhân viên kiểm tra lịch và số ghế. Nếu hãng cấp mã đặt chỗ (PNR), nhân viên sẽ cập nhật mã này trong chi tiết đơn chuyến bay.",
+      "Hoàn toàn chưa phát sinh thanh toán khi bạn gửi form đăng ký giữ chỗ. Tư vấn viên Krung Travel sẽ kiểm tra quỹ chỗ khởi hành, khóa suất bay khứ hồi + phòng khách sạn trong gói và liên hệ xác nhận qua điện thoại / tài khoản trong vòng 15 phút.",
   },
   {
     id: "faq-3",
     category: "CHUYEN_BAY",
-    question: "Giá chuyến bay hiển thị trên Krung Travel đã bao gồm thuế phí và hành lý chưa?",
+    question: "Giá Combo hiển thị đã bao gồm vé máy bay, thuế phí và hành lý chưa?",
     answer:
-      "Tất cả giá chuyến bay hiển thị đều đã bao gồm thuế phí sân bay và hạn mức hành lý tiêu chuẩn ghi rõ trên từng thẻ chuyến bay (ví dụ 23kg Vietnam Airlines, 2x23kg ANA/JAL/EVA Air, hoặc gói 20kg Deluxe với Vietjet Air) — cam kết không phát sinh phí ẩn.",
+      "Tất cả giá Combo hiển thị đều đã bao gồm vé máy bay khứ hồi, toàn bộ thuế phí sân bay, khách sạn 4–5★ ăn sáng, xe đón tiễn và hạn mức hành lý tiêu chuẩn (20–23kg ký gửi + 7kg xách tay tùy hãng bay trong gói) — cam kết không phát sinh chi phí ẩn.",
   },
   {
     id: "faq-4",
     category: "CHUYEN_BAY",
-    question: "Tôi có thể đặt vé máy bay khứ hồi kết hợp với xe đưa đón sân bay hoặc khách sạn không?",
+    question: "Tôi có thể chọn giờ bay đẹp hoặc nâng hạng ghế trong Combo không?",
     answer:
-      "Có! Trong bước đặt chuyến bay bạn có thể ghi chú nhu cầu xe đón sân bay, hoặc tham khảo mục Combo Trọn Gói cùng điểm đến để được tối ưu chi phí hơn 15–20% so với đặt lẻ từng phần.",
+      "Có! Trong form đăng ký Combo (bước 2), bạn có thể ghi chú khung giờ bay mong muốn (bay sáng / trưa / tối), điểm khởi hành (TP.HCM hoặc Hà Nội) hoặc yêu cầu nâng hạng Thương gia / nối dài đêm phòng khách sạn để tư vấn viên điều chỉnh riêng cho bạn.",
   },
   {
     id: "faq-5",
     category: "HANH_LY",
-    question: "Tôi có thể mua thêm hành lý ký gửi hoặc chọn chỗ ngồi trước khi bay không?",
+    question: "Tôi có thể mua thêm hành lý ký gửi hoặc chọn chỗ ngồi trước khi bay trong Combo không?",
     answer:
-      "Hoàn toàn được. Bạn có thể chọn gói hành lý ký gửi thêm, ưu tiên vị trí ghế (cửa sổ / lối đi / hàng rộng chân) và suất ăn đặc biệt (ăn chay, suất trẻ em) ngay trong bước 2 của biểu mẫu giữ chỗ chuyến bay.",
+      "Hoàn toàn được. Bạn chỉ cần ghi chú yêu cầu mua thêm kiện hành lý ký gửi, chọn chỗ ngồi ưu tiên (cửa sổ / ngồi cạnh nhau cho gia đình) hoặc suất ăn đặc biệt ngay trong form đăng ký Combo để đội ngũ vận hành xử lý đồng bộ trước giờ bay.",
   },
   {
     id: "faq-6",
@@ -479,9 +479,9 @@ export const SEED_FAQS: FaqItem[] = [
   {
     id: "faq-8",
     category: "VISA",
-    question: "Krung Travel có hỗ trợ xuất booking vé máy bay để nộp hồ sơ xin Visa không?",
+    question: "Krung Travel có hỗ trợ xuất booking bay & khách sạn trong Combo để xin Visa không?",
     answer:
-      "Có. Khách hàng đặt giữ chỗ chuyến bay hoặc đăng ký Combo Nhật Bản, Hàn Quốc, Đài Loan tại Krung Travel đều được hỗ trợ cung cấp xác nhận đặt chỗ máy bay & khách sạn đúng chuẩn Lãnh sự quán hoàn toàn miễn phí.",
+      "Có. Khách hàng đăng ký Combo Nhật Bản, Hàn Quốc, Đài Loan tại Krung Travel đều được hỗ trợ hoàn thiện hồ sơ thị thực, xuất xác nhận giữ chỗ vé bay & phòng khách sạn đúng chuẩn Lãnh sự quán hoàn toàn miễn phí.",
   },
   {
     id: "faq-9",
@@ -493,22 +493,22 @@ export const SEED_FAQS: FaqItem[] = [
   {
     id: "faq-10",
     category: "COMBO",
-    question: "Công ty tôi muốn đặt Combo hoặc vé đoàn riêng cho 30–100 nhân sự thì sao?",
+    question: "Công ty tôi muốn đặt Combo đoàn riêng cho 30–150 nhân sự thì sao?",
     answer:
-      "Bạn có thể truy cập trang Theo đoàn (/doan) hoặc gửi yêu cầu tại trang Liên hệ (/lien-he). Đội ngũ MICE sẽ gửi 2 phương án báo giá vé đoàn + khách sạn hội nghị + Gala Dinner kèm xuất hóa đơn VAT trong ngày.",
+      "Bạn có thể truy cập trang Theo đoàn (/doan) hoặc gửi yêu cầu tại trang Liên hệ (/lien-he). Đội ngũ MICE sẽ gửi 2 phương án báo giá combo đoàn (vé bay đồng bộ + khách sạn hội nghị + Gala Dinner) kèm xuất hóa đơn VAT trong 24 giờ.",
   },
   {
     id: "faq-11",
     category: "CHINH_SACH",
-    question: "Nếu hồ sơ Visa không đạt thì vé máy bay hoặc cọc Combo xử lý ra sao?",
+    question: "Nếu hồ sơ Visa không đạt thì tiền cọc Combo xử lý ra sao?",
     answer:
-      "Với các chuyến bay có nhãn 'Hỗ trợ hoàn vé' (ANA, JAL, Vietnam Airlines, Korean Air...) và các gói Combo trọn gói, Krung Travel hỗ trợ hoàn hoặc dời lịch theo chính sách bảo vệ rủi ro visa khi có văn bản thông báo từ Lãnh sự quán.",
+      "Với các gói Combo trọn gói tại Krung Travel (Nhật Bản, Hàn Quốc, Đài Loan), chúng tôi hỗ trợ hoàn hoặc dời ngày khởi hành theo chính sách bảo vệ rủi ro thị thực khi có văn bản thông báo chính thức từ Lãnh sự quán.",
   },
   {
     id: "faq-12",
     category: "CHINH_SACH",
-    question: "Tôi xem lại Combo đã lưu, Chuyến bay đã đặt và trạng thái xử lý ở đâu?",
+    question: "Tôi xem lại Combo đã lưu, form đã đăng ký và trạng thái xử lý ở đâu?",
     answer:
-      "Sau khi đăng nhập bằng Email hoặc Google, bạn vào mục Tài khoản để theo dõi toàn bộ Combo đã lưu, Đơn đăng ký Combo, Đơn chuyến bay (mã PNR) và nhận thông báo ngay khi tư vấn viên cập nhật trạng thái.",
+      "Sau khi đăng nhập bằng Email hoặc Google, bạn vào mục Tài khoản để theo dõi toàn bộ Combo đã lưu, Đơn đăng ký Combo đã gửi và nhận thông báo ngay khi tư vấn viên cập nhật phản hồi hoặc lịch trình chi tiết.",
   },
 ];

@@ -3,7 +3,9 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { Eye, Search, X } from "lucide-react";
+import CustomSelect from "@/components/CustomSelect";
 import { useComboCms } from "@/context/ComboCmsContext";
+import { formatComboTitle } from "@/data/asiaCombos";
 import { CmsUser, REGISTRATION_STATUS_META } from "@/types/combo";
 
 export default function AdminCustomersPage() {
@@ -81,17 +83,20 @@ export default function AdminCustomersPage() {
             onChange={(e) => setQuery(e.target.value)}
           />
         </div>
-        <select
-          className="form-input"
-          style={{ width: "210px" }}
-          value={roleFilter}
-          onChange={(e) => setRoleFilter(e.target.value as "" | CmsUser["role"])}
-        >
-          <option value="">Tất cả vai trò</option>
-          <option value="CUSTOMER">Khách hàng (CUSTOMER)</option>
-          <option value="STAFF">Nhân viên (STAFF)</option>
-          <option value="ADMIN">Quản trị (ADMIN)</option>
-        </select>
+        <div style={{ width: "225px" }}>
+          <CustomSelect
+            variant="form"
+            ariaLabel="Lọc theo vai trò"
+            value={roleFilter}
+            onChange={(val) => setRoleFilter(val as "" | CmsUser["role"])}
+            options={[
+              { value: "", label: "Tất cả vai trò" },
+              { value: "CUSTOMER", label: "Khách hàng (CUSTOMER)" },
+              { value: "STAFF", label: "Nhân viên (STAFF)" },
+              { value: "ADMIN", label: "Quản trị (ADMIN)" },
+            ]}
+          />
+        </div>
       </div>
 
       <div className="admin-table-wrap">
@@ -152,12 +157,20 @@ export default function AdminCustomersPage() {
                   </td>
                   <td>
                     {currentUser?.role === "ADMIN" && !isSelf ? (
-                      <select className="form-input" aria-label={"Vai trò của " + u.name}
-                        disabled={busy} value={u.role} onChange={(e) => updateRole(u, e.target.value)}>
-                        <option value="CUSTOMER">Khách hàng</option>
-                        <option value="STAFF">Nhân viên</option>
-                        <option value="ADMIN">Quản trị viên</option>
-                      </select>
+                      <div style={{ minWidth: "160px" }}>
+                        <CustomSelect
+                          variant="form"
+                          ariaLabel={"Vai trò của " + u.name}
+                          disabled={busy}
+                          value={u.role}
+                          onChange={(val) => updateRole(u, val)}
+                          options={[
+                            { value: "CUSTOMER", label: "Khách hàng" },
+                            { value: "STAFF", label: "Nhân viên" },
+                            { value: "ADMIN", label: "Quản trị viên" },
+                          ]}
+                        />
+                      </div>
                     ) : u.role}
                   </td>
                   <td>
@@ -230,7 +243,7 @@ export default function AdminCustomersPage() {
                     >
                       <div>
                         <div style={{ fontWeight: 700, fontSize: "14px" }}>
-                          #{reg.code} — {reg.comboTitle}
+                          #{reg.code} — {formatComboTitle(reg.comboTitle)}
                         </div>
                         <div style={{ fontSize: "12.5px", color: "var(--muted)", marginTop: "2px" }}>
                           Khởi hành {reg.departureDate} · {reg.adults} NL

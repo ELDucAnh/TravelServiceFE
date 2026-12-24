@@ -57,10 +57,10 @@ export default function FaqPage() {
           </div>
           <h1 className="section-title">Câu Hỏi Thường Gặp (FAQ)</h1>
           <p className="section-sub">
-            Giải đáp nhanh mọi thắc mắc về đặt giữ chỗ chuyến bay Châu Á, hành lý, Visa nhập cảnh, Combo trọn gói và chính sách hoàn/đổi.
+            Giải đáp nhanh mọi thắc mắc về đăng ký Combo du lịch Châu Á trọn gói, bay khứ hồi đồng bộ, hành lý, Visa nhập cảnh và chính sách hoàn/đổi.
           </p>
 
-          <div style={{ maxWidth: "560px", marginTop: "20px", position: "relative" }}>
+          <div style={{ maxWidth: "100%", marginTop: "20px", position: "relative" }}>
             <Search
               size={16}
               style={{ position: "absolute", left: "14px", top: "50%", transform: "translateY(-50%)", color: "var(--light-muted)" }}
@@ -69,14 +69,14 @@ export default function FaqPage() {
               type="text"
               className="form-input clickable"
               style={{ paddingLeft: "40px", background: "#fff", height: "46px" }}
-              placeholder="Tìm câu hỏi về PNR, hành lý, visa Nhật/Hàn, hoàn vé..."
+              placeholder="Tìm câu hỏi về Combo trọn gói, hành lý, visa Nhật/Hàn/Đài Loan, hoàn hủy..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
           </div>
         </div>
 
-        <div className="combo-catalog-wrap" style={{ maxWidth: "960px" }}>
+        <div className="combo-catalog-wrap">
           <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: "18px" }}>
             {CATEGORIES.map((cat) => (
               <button
@@ -154,7 +154,7 @@ export default function FaqPage() {
               </p>
             </div>
             <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
-              <Link href="/thong-tin" className="see-all-btn clickable" style={{ background: "#fff" }}>
+              <Link href="/thong-tin" className="see-all-btn see-all-btn--white clickable">
                 Trung tâm Thông tin
               </Link>
               <Link href="/lien-he" className="btn-primary clickable" style={{ width: "auto", padding: "0 22px", display: "inline-flex", alignItems: "center" }}>

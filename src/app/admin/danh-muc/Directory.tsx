@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useContent, useEditor } from "@/context/ContentContext";
 import MediaInput from "@/components/admin/MediaInput";
+import CustomSelect from "@/components/CustomSelect";
 import { directory, type DirectoryKey } from "@/lib/cms/directory";
 
 type Tab = Exclude<DirectoryKey, "airports"> | "origins" | "destinations";
@@ -136,7 +137,7 @@ export default function Directory() {
         <a
           href={
             isAirport
-              ? "/chuyen-bay"
+              ? "/combo"
               : tab === "testimonials"
                 ? "/"
                 : "/thong-tin"
@@ -234,21 +235,19 @@ export default function Directory() {
                 );
               if (name === "destinationId")
                 return (
-                  <label key={name}>
-                    {label}
-                    <select
-                      className="form-input"
+                  <div key={name}>
+                    <span style={{ display: "block", marginBottom: "6px" }}>{label}</span>
+                    <CustomSelect
+                      variant="form"
                       name={name}
+                      ariaLabel={label}
                       defaultValue={String(value ?? "")}
-                    >
-                      <option value="">Không liên kết</option>
-                      {content.destinations.map((d) => (
-                        <option key={d.id} value={d.id}>
-                          {d.name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                      options={[
+                        { value: "", label: "Không liên kết" },
+                        ...content.destinations.map((d) => ({ value: d.id, label: d.name })),
+                      ]}
+                    />
+                  </div>
                 );
               const multi = listFields.includes(name);
               return (

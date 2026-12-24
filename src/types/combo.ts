@@ -30,6 +30,7 @@ export interface ComboHotel {
   area: string;
   image: string;
   note: string;
+  mapUrl?: string;
 }
 
 export interface ComboItineraryDay {
@@ -37,6 +38,8 @@ export interface ComboItineraryDay {
   title: string;
   detail: string;
   meals: string;
+  image?: string;
+  highlights?: string[];
 }
 
 export interface ComboPackage {

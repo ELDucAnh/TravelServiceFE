@@ -67,7 +67,7 @@ export default function AboutPage() {
           </div>
           <h1 className="section-title">Về Krung Travel</h1>
           <p className="section-sub">
-            Nền tảng chuyên biệt về Combo Du Lịch Châu Á Trọn Gói và Tra cứu – Giữ chỗ Chuyến Bay Quốc Tế, đồng hành từ lúc lên kế hoạch đến khi hạ cánh an toàn.
+            Nền tảng chuyên biệt về Combo Du Lịch Châu Á Trọn Gói — đồng bộ vé khứ hồi, khách sạn 4–5★, xe đón tiễn và hướng dẫn viên tiếng Việt từ lúc lên kế hoạch đến khi trở về.
           </p>
         </div>
 
@@ -94,7 +94,7 @@ export default function AboutPage() {
               Krung Travel khởi nguồn từ văn phòng điều hành tại Khlong San (Bangkok) và Quận 1 (TP. Hồ Chí Minh) với mục tiêu xóa bỏ sự rườm rà khi tự ghép nối chuyến bay, thủ tục visa, khách sạn và xe cộ tại nước ngoài.
             </p>
             <p style={{ marginTop: "12px" }}>
-              Dù bạn cần một <strong>Combo Trọn Gói</strong> hoàn chỉnh (bay + khách sạn 4–5★ + xe đưa đón + HDV tiếng Việt) hay chỉ cần <strong>tra cứu và giữ chỗ chuyến bay Châu Á</strong> với giờ bay đẹp, hành lý minh bạch và hỗ trợ đổi/hoàn linh hoạt — Krung Travel luôn đứng sau đồng hành 1-1 từ khâu tư vấn cho tới lúc bạn trở về nhà.
+              Dù bạn chọn một <strong>Combo Trọn Gói Cá nhân / Gia đình / Trăng mật</strong> hay gói thiết kế riêng cho <strong>Đoàn Doanh nghiệp (MICE)</strong> — mọi khâu vé bay khứ hồi, khách sạn 4–5★, visa, xe đưa đón và bảo hiểm đều được Krung Travel đồng bộ trọn vẹn trong một điểm chạm duy nhất.
             </p>
           </div>
 
@@ -147,16 +147,16 @@ export default function AboutPage() {
             <div>
               <h2 className="section-title">Sẵn Sàng Cho Chuyến Đi Châu Á Tiếp Theo?</h2>
               <p className="section-sub" style={{ maxWidth: "none" }}>
-                Khám phá danh sách chuyến bay giá tốt hoặc chọn ngay một Combo trọn gói đã được Krung Travel tối ưu lịch trình.
+                Khám phá danh sách Combo Châu Á trọn gói cho cá nhân, gia đình, trăng mật hoặc gửi yêu cầu thiết kế riêng cho đoàn công ty.
               </p>
               <div style={{ display: "flex", gap: "12px", flexWrap: "wrap", marginTop: "20px" }}>
-                <Link href="/chuyen-bay" className="btn-primary clickable" style={{ width: "auto", padding: "0 24px", display: "inline-flex", alignItems: "center" }}>
-                  Tìm Chuyến Bay Châu Á
-                </Link>
-                <Link href="/combo" className="see-all-btn clickable" style={{ background: "#fff" }}>
+                <Link href="/combo" className="btn-primary clickable" style={{ width: "auto", padding: "0 24px", display: "inline-flex", alignItems: "center" }}>
                   Khám phá Combo Trọn Gói
                 </Link>
-                <Link href="/lien-he" className="see-all-btn clickable" style={{ background: "#fff" }}>
+                <Link href="/doan" className="see-all-btn see-all-btn--white clickable">
+                  Combo Theo Đoàn (MICE)
+                </Link>
+                <Link href="/lien-he" className="see-all-btn see-all-btn--white clickable">
                   Liên hệ văn phòng
                 </Link>
               </div>

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Plus, ArrowUp, ArrowDown } from "lucide-react";
 import { useContent, useEditor } from "@/context/ContentContext";
+import CustomSelect from "@/components/CustomSelect";
 import { FAQ_CATEGORY_META, type FaqItem } from "@/types/info";
 
 export default function SiteSettings() {
@@ -71,9 +72,19 @@ export default function SiteSettings() {
           if (await editor.settings("faqs", editing.version, next)) setEditing(undefined);
         }}>
         <h2>{editing.item ? "Sửa câu hỏi" : "Thêm câu hỏi"}</h2>
-        <label>Chủ đề<select className="form-input" name="category" defaultValue={editing.item?.category}>
-          {Object.entries(FAQ_CATEGORY_META).map(([key, value]) => <option value={key} key={key}>{value.label}</option>)}
-        </select></label>
+        <div>
+          <span className="form-label" style={{ display: "block", marginBottom: "6px" }}>Chủ đề</span>
+          <CustomSelect
+            variant="form"
+            name="category"
+            ariaLabel="Chủ đề câu hỏi"
+            defaultValue={editing.item?.category}
+            options={Object.entries(FAQ_CATEGORY_META).map(([key, value]) => ({
+              value: key,
+              label: value.label,
+            }))}
+          />
+        </div>
         <label>Câu hỏi<input className="form-input" name="question" required maxLength={300} defaultValue={editing.item?.question} /></label>
         <label>Trả lời<textarea rows={6} className="form-input" name="answer" required maxLength={5000} defaultValue={editing.item?.answer} /></label>
         <div className="cms-actions">

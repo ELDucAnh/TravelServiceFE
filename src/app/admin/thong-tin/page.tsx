@@ -4,6 +4,7 @@ import React, { useMemo, useState } from "react";
 import { Edit, Eye, EyeOff, Plus, Search, Trash2, X } from "lucide-react";
 import { useContent, useEditor } from "@/context/ContentContext";
 import MediaInput from "@/components/admin/MediaInput";
+import CustomSelect from "@/components/CustomSelect";
 import { HERO_FALLBACK_PHOTO } from "@/data/asiaCombos";
 import { INFO_CATEGORY_META, InfoArticle, InfoCategory } from "@/types/info";
 
@@ -143,19 +144,21 @@ export default function AdminInfoArticlesPage() {
             onChange={(e) => setQuery(e.target.value)}
           />
         </div>
-        <select
-          className="form-input"
-          style={{ width: "auto", minWidth: "180px" }}
-          value={catFilter}
-          onChange={(e) => setCatFilter(e.target.value as "" | InfoCategory)}
-        >
-          <option value="">Tất cả danh mục</option>
-          {(Object.keys(INFO_CATEGORY_META) as InfoCategory[]).map((cat) => (
-            <option key={cat} value={cat}>
-              {INFO_CATEGORY_META[cat].label}
-            </option>
-          ))}
-        </select>
+        <div style={{ minWidth: "200px" }}>
+          <CustomSelect
+            variant="form"
+            ariaLabel="Lọc theo danh mục bài viết"
+            value={catFilter}
+            onChange={(val) => setCatFilter(val as "" | InfoCategory)}
+            options={[
+              { value: "", label: "Tất cả danh mục" },
+              ...(Object.keys(INFO_CATEGORY_META) as InfoCategory[]).map((cat) => ({
+                value: cat,
+                label: INFO_CATEGORY_META[cat].label,
+              })),
+            ]}
+          />
+        </div>
       </div>
 
       {/* Table */}
@@ -265,11 +268,16 @@ export default function AdminInfoArticlesPage() {
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 0.6fr", gap: "10px" }}>
                 <div className="form-group">
                   <label className="form-label">Danh mục</label>
-                  <select className="form-input" value={category} onChange={(e) => setCategory(e.target.value as InfoCategory)}>
-                    {(Object.keys(INFO_CATEGORY_META) as InfoCategory[]).map((cat) => (
-                      <option key={cat} value={cat}>{INFO_CATEGORY_META[cat].label}</option>
-                    ))}
-                  </select>
+                  <CustomSelect
+                    variant="form"
+                    ariaLabel="Danh mục bài viết"
+                    value={category}
+                    onChange={(val) => setCategory(val as InfoCategory)}
+                    options={(Object.keys(INFO_CATEGORY_META) as InfoCategory[]).map((cat) => ({
+                      value: cat,
+                      label: INFO_CATEGORY_META[cat].label,
+                    }))}
+                  />
                 </div>
                 <div className="form-group">
                   <label className="form-label">Tác giả</label>

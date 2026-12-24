@@ -18,11 +18,13 @@ import {
 } from "lucide-react";
 import { useContent } from "@/context/ContentContext";
 import { useComboCms } from "@/context/ComboCmsContext";
+import { formatComboTitle } from "@/data/asiaCombos";
 import { COMBO_TYPE_META, ComboType } from "@/types/combo";
 
 type OpenMenu = "combo" | "dest" | "info" | "notif" | "account" | null;
 
-const COMBO_TYPES_LIST: ComboType[] = ["CA_NHAN", "GIA_DINH", "DOAN", "HONEYMOON", "CAO_CAP"];
+// Exclude DOAN here because "Theo đoàn" has its own dedicated top-level navigation tab
+const DROPDOWN_COMBO_TYPES: ComboType[] = ["CA_NHAN", "GIA_DINH", "HONEYMOON", "CAO_CAP"];
 
 export default function Navbar() {
   const { brand } = useContent();
@@ -31,11 +33,8 @@ export default function Navbar() {
   const {
     destinations,
     publishedCombos,
-    publishedFlights,
     currentUser,
     savedComboIds,
-    savedFlightIds,
-    myFlightBookings,
     myNotifications,
     unreadCount,
     markNotificationRead,
@@ -50,6 +49,30 @@ export default function Navbar() {
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
   const [mobilePopupOpen, setMobilePopupOpen] = useState(false);
   const navRootRef = useRef<HTMLDivElement | null>(null);
+  const hoverCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearHoverTimer = () => {
+    if (hoverCloseTimerRef.current) {
+      clearTimeout(hoverCloseTimerRef.current);
+      hoverCloseTimerRef.current = null;
+    }
+  };
+
+  const openMegaOnHover = (menu: "combo" | "dest" | "info") => {
+    clearHoverTimer();
+    setOpenMenu(menu);
+  };
+
+  const scheduleMegaClose = () => {
+    clearHoverTimer();
+    hoverCloseTimerRef.current = setTimeout(() => {
+      setOpenMenu((prev) => (prev === "combo" || prev === "dest" || prev === "info" ? null : prev));
+    }, 160);
+  };
+
+  useEffect(() => {
+    return () => clearHoverTimer();
+  }, []);
 
   useEffect(() => {
     const onScroll = () => setIsScrolled(window.scrollY > window.innerHeight * 0.25);
@@ -78,7 +101,6 @@ export default function Navbar() {
     };
   }, []);
 
-  // Close menus on route change
   useEffect(() => {
     setOpenMenu(null);
     setMobilePopupOpen(false);
@@ -101,7 +123,7 @@ export default function Navbar() {
             </span>
             <span>Tư vấn miễn phí 8:00 – 22:00 mỗi ngày</span>
           </div>
-          <div>Ưu đãi Combo Đoàn &amp; Doanh nghiệp từ 10 khách · Không thu phí giữ chỗ</div>
+          <div>Combo trọn gói Châu Á · Vé khứ hồi, khách sạn 4–5★ &amp; HDV đồng bộ</div>
         </div>
       )}
 
@@ -109,56 +131,70 @@ export default function Navbar() {
         id="navbar"
         className={`nav${isHome ? " has-topbar" : ""}${isSolid ? " is-solid" : ""}`}
       >
-        {/* Left: Brand + Hotline */}
+        {/* Left: Brand only (no redundant "Combo Châu Á" label next to logo) */}
         <div className="nav-left">
           <Link href="/" className="nav-logo clickable" aria-label="Krung Travel Trang chủ">
             Krung Travel
           </Link>
-          <span className="nav-divider" aria-hidden="true" />
-          <Link href="/combo" className="nav-visitors clickable">
-            <span>Combo Châu Á</span>
-          </Link>
         </div>
 
-        {/* Center: Mega-menu links */}
+        {/* Center: Hover-triggered mega-menu links (Combo-only platform, no standalone flights tab) */}
         <nav className="nav-center" aria-label="Điều hướng chính">
-          <button
-            type="button"
-            className="nav-link nav-trigger-chev clickable"
-            aria-expanded={openMenu === "combo"}
-            onClick={() => setOpenMenu((m) => (m === "combo" ? null : "combo"))}
+          <div
+            onMouseEnter={() => openMegaOnHover("combo")}
+            onMouseLeave={scheduleMegaClose}
           >
-            <span>Combo</span>
-            <ChevronDown size={13} />
-          </button>
+            <button
+              type="button"
+              className="nav-link nav-trigger-chev clickable"
+              aria-expanded={openMenu === "combo"}
+              onClick={() => setOpenMenu((m) => (m === "combo" ? null : "combo"))}
+            >
+              <span>Combo</span>
+              <ChevronDown size={13} />
+            </button>
+          </div>
 
-          <button
-            type="button"
-            className="nav-link nav-trigger-chev clickable"
-            aria-expanded={openMenu === "dest"}
-            onClick={() => setOpenMenu((m) => (m === "dest" ? null : "dest"))}
+          <div
+            onMouseEnter={() => openMegaOnHover("dest")}
+            onMouseLeave={scheduleMegaClose}
           >
-            <span>Điểm đến</span>
-            <ChevronDown size={13} />
-          </button>
+            <button
+              type="button"
+              className="nav-link nav-trigger-chev clickable"
+              aria-expanded={openMenu === "dest"}
+              onClick={() => setOpenMenu((m) => (m === "dest" ? null : "dest"))}
+            >
+              <span>Điểm đến</span>
+              <ChevronDown size={13} />
+            </button>
+          </div>
 
-          <Link href="/chuyen-bay" className="nav-link clickable">
-            Chuyến bay
-          </Link>
-
-          <Link href="/doan" className="nav-link clickable">
+          <Link
+            href="/doan"
+            className="nav-link clickable"
+            onMouseEnter={() => {
+              clearHoverTimer();
+              setOpenMenu(null);
+            }}
+          >
             Theo đoàn
           </Link>
 
-          <button
-            type="button"
-            className="nav-link nav-trigger-chev clickable"
-            aria-expanded={openMenu === "info"}
-            onClick={() => setOpenMenu((m) => (m === "info" ? null : "info"))}
+          <div
+            onMouseEnter={() => openMegaOnHover("info")}
+            onMouseLeave={scheduleMegaClose}
           >
-            <span>Thông tin</span>
-            <ChevronDown size={13} />
-          </button>
+            <button
+              type="button"
+              className="nav-link nav-trigger-chev clickable"
+              aria-expanded={openMenu === "info"}
+              onClick={() => setOpenMenu((m) => (m === "info" ? null : "info"))}
+            >
+              <span>Thông tin</span>
+              <ChevronDown size={13} />
+            </button>
+          </div>
         </nav>
 
         {/* Right: Currency, Notification Bell, Saved, Account Pill */}
@@ -243,7 +279,8 @@ export default function Navbar() {
 
           {/* Saved Combos Shortcut */}
           <Link
-            prefetch={false} href="/tai-khoan/da-luu"
+            prefetch={false}
+            href="/tai-khoan/da-luu"
             className="notif-btn clickable"
             aria-label={`Combo đã lưu (${savedComboIds.length})`}
           >
@@ -283,7 +320,12 @@ export default function Navbar() {
                   <div className="nav-drop-header">
                     <div className="nav-drop-name">{currentUser.name}</div>
                     <div className="nav-drop-sub">
-                      {currentUser.email} · {currentUser.role === "ADMIN" ? "Quản trị viên" : currentUser.role === "STAFF" ? "Nhân viên" : "Khách hàng"}
+                      {currentUser.email} ·{" "}
+                      {currentUser.role === "ADMIN"
+                        ? "Quản trị viên"
+                        : currentUser.role === "STAFF"
+                          ? "Nhân viên"
+                          : "Khách hàng"}
                     </div>
                   </div>
                   <Link href="/tai-khoan" className="nav-drop-item clickable" onClick={() => setOpenMenu(null)}>
@@ -296,18 +338,14 @@ export default function Navbar() {
                   <Link href="/tai-khoan/dang-ky" className="nav-drop-item clickable" onClick={() => setOpenMenu(null)}>
                     <span>Đơn Combo của tôi</span>
                   </Link>
-                  <Link href="/tai-khoan/chuyen-bay" className="nav-drop-item clickable" onClick={() => setOpenMenu(null)}>
-                    <span>Chuyến bay của tôi</span>
-                    {myFlightBookings.length + savedFlightIds.length > 0 && (
-                      <span className="nav-drop-badge">{myFlightBookings.length + savedFlightIds.length}</span>
-                    )}
-                  </Link>
-                  {currentUser && currentUser.role !== "CUSTOMER" && (<Link href="/admin" className="nav-drop-item clickable" onClick={() => setOpenMenu(null)}>
-                    <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
-                      <ShieldCheck size={14} style={{ color: "var(--orange)" }} />
-                      Quản trị CMS
-                    </span>
-                  </Link>)}
+                  {currentUser && currentUser.role !== "CUSTOMER" && (
+                    <Link href="/admin" className="nav-drop-item clickable" onClick={() => setOpenMenu(null)}>
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                        <ShieldCheck size={14} style={{ color: "var(--orange)" }} />
+                        Quản trị CMS
+                      </span>
+                    </Link>
+                  )}
                   <button
                     type="button"
                     className="nav-drop-item nav-drop-item--accent clickable"
@@ -327,8 +365,9 @@ export default function Navbar() {
                     <div className="nav-drop-name">Tài khoản Krung Travel</div>
                     <div className="nav-drop-sub">Lưu combo &amp; theo dõi đơn đăng ký</div>
                   </div>
-                  <Link href="/tai-khoan/dang-ky" className="nav-drop-item clickable" onClick={()=>setOpenMenu(null)}>Đơn đăng ký combo</Link>
-                  <Link href="/tai-khoan/chuyen-bay" className="nav-drop-item clickable" onClick={()=>setOpenMenu(null)}>Chuyến bay của tôi</Link>
+                  <Link href="/tai-khoan/dang-ky" className="nav-drop-item clickable" onClick={() => setOpenMenu(null)}>
+                    Đơn đăng ký combo
+                  </Link>
                   <Link href="/dang-nhap" className="nav-drop-item nav-drop-item--accent clickable" onClick={() => setOpenMenu(null)}>
                     <span>Đăng nhập</span>
                   </Link>
@@ -346,18 +385,20 @@ export default function Navbar() {
         </div>
       </header>
 
-      {/* Mega-menu 1: Combo theo hình thức */}
+      {/* Mega-menu 1: Combo theo hình thức (no Theo đoàn & no Theo thời lượng) */}
       {openMenu === "combo" && (
         <div
           className={`mega-menu${isHome && !isScrolled ? " mega-menu--with-topbar" : ""}`}
           role="dialog"
           aria-label="Combo theo hình thức"
+          onMouseEnter={() => openMegaOnHover("combo")}
+          onMouseLeave={scheduleMegaClose}
         >
-          <div className="mega-grid-3">
+          <div className="mega-grid-2">
             <div>
               <div className="mega-col-title">Theo hình thức</div>
               <div className="mega-list">
-                {COMBO_TYPES_LIST.map((t) => (
+                {DROPDOWN_COMBO_TYPES.map((t) => (
                   <button
                     key={t}
                     type="button"
@@ -371,27 +412,13 @@ export default function Navbar() {
                     <span className="mega-item-sub">{COMBO_TYPE_META[t].desc}</span>
                   </button>
                 ))}
-              </div>
-            </div>
-
-            <div>
-              <div className="mega-col-title">Theo thời lượng</div>
-              <div className="mega-list">
-                <Link href="/combo?days=3" className="mega-item clickable" onClick={() => setOpenMenu(null)}>
-                  <span className="mega-item-title">Combo 3 Ngày 2 Đêm</span>
-                  <span className="mega-item-sub">Cuối tuần nhanh gọn Singapore, Bangkok</span>
-                </Link>
-                <Link href="/combo?days=4" className="mega-item clickable" onClick={() => setOpenMenu(null)}>
-                  <span className="mega-item-title">Combo 4 Ngày 3 Đêm</span>
-                  <span className="mega-item-sub">Lựa chọn phổ biến nhất Châu Á</span>
-                </Link>
-                <Link href="/combo?days=5" className="mega-item clickable" onClick={() => setOpenMenu(null)}>
-                  <span className="mega-item-title">Combo 5 Ngày 4 Đêm+</span>
-                  <span className="mega-item-sub">Hành trình sâu Nhật Bản, Hàn Quốc</span>
-                </Link>
-                <Link href="/combo" className="mega-item clickable" onClick={() => setOpenMenu(null)}>
+                <Link
+                  href="/combo"
+                  className="mega-item clickable"
+                  onClick={() => setOpenMenu(null)}
+                >
                   <span className="mega-item-title" style={{ color: "var(--orange)" }}>
-                    Xem tất cả {publishedCombos.length} Combo →
+                    Xem tất cả {publishedCombos.length} Combo Châu Á →
                   </span>
                 </Link>
               </div>
@@ -406,15 +433,16 @@ export default function Navbar() {
                   onClick={() => setOpenMenu(null)}
                 >
                   <div style={{ aspectRatio: "16/9", overflow: "hidden" }}>
-                    <TravelPhoto sizes="320px"
+                    <TravelPhoto
+                      sizes="320px"
                       src={featuredCombo.coverImage}
-                      alt={featuredCombo.title}
+                      alt={formatComboTitle(featuredCombo.title)}
                       style={{ width: "100%", height: "100%", objectFit: "cover" }}
                     />
                   </div>
                   <div style={{ padding: "14px" }}>
                     <div style={{ fontSize: "14.5px", fontWeight: 700, color: "var(--ink)" }}>
-                      {featuredCombo.title}
+                      {formatComboTitle(featuredCombo.title)}
                     </div>
                     <div style={{ fontSize: "13px", fontWeight: 700, color: "var(--orange)", marginTop: "6px" }}>
                       Từ {formatMoney(featuredCombo.priceFrom)} / khách
@@ -433,9 +461,11 @@ export default function Navbar() {
           className={`mega-menu${isHome && !isScrolled ? " mega-menu--with-topbar" : ""}`}
           role="dialog"
           aria-label="Điểm đến Châu Á"
+          onMouseEnter={() => openMegaOnHover("dest")}
+          onMouseLeave={scheduleMegaClose}
         >
           <div className="mega-col-title" style={{ marginBottom: "14px" }}>
-            8 Điểm Đến Châu Á Nổi Tiếng Nhất
+            {destinations.length} Điểm Đến Châu Á Nổi Tiếng Nhất
           </div>
           <div className="mega-dest-grid">
             {destinations.map((dest) => {
@@ -467,14 +497,16 @@ export default function Navbar() {
           className={`mega-menu${isHome && !isScrolled ? " mega-menu--with-topbar" : ""}`}
           role="dialog"
           aria-label="Thông tin & Hỗ trợ hành khách"
+          onMouseEnter={() => openMegaOnHover("info")}
+          onMouseLeave={scheduleMegaClose}
         >
           <div className="mega-grid-3">
             <div>
-              <div className="mega-col-title">Thông tin bay &amp; Nhập cảnh</div>
+              <div className="mega-col-title">Kinh nghiệm &amp; Nhập cảnh</div>
               <div className="mega-list">
                 <Link href="/thong-tin?tab=hanh-ly" className="mega-item clickable" onClick={() => setOpenMenu(null)}>
-                  <span className="mega-item-title">Hành lý &amp; Thủ tục bay</span>
-                  <span className="mega-item-sub">Quy định 8 hãng bay, check-in online &amp; an ninh</span>
+                  <span className="mega-item-title">Hành lý &amp; Thủ tục bay Combo</span>
+                  <span className="mega-item-sub">Quy định hãng bay đối tác, check-in &amp; ký gửi</span>
                 </Link>
                 <Link href="/thong-tin?tab=visa" className="mega-item clickable" onClick={() => setOpenMenu(null)}>
                   <span className="mega-item-title">Visa &amp; Nhập cảnh Châu Á</span>
@@ -482,11 +514,11 @@ export default function Navbar() {
                 </Link>
                 <Link href="/thong-tin?tab=chinh-sach" className="mega-item clickable" onClick={() => setOpenMenu(null)}>
                   <span className="mega-item-title">Chính sách Đổi/Hoàn &amp; Bảo hiểm</span>
-                  <span className="mega-item-sub">Quy định PNR, hoàn hủy &amp; bảo hiểm 1 tỷ VNĐ</span>
+                  <span className="mega-item-sub">Quy định giữ chỗ combo, hoàn hủy &amp; bảo hiểm 1 tỷ VNĐ</span>
                 </Link>
                 <Link href="/thong-tin?tab=cam-nang" className="mega-item clickable" onClick={() => setOpenMenu(null)}>
                   <span className="mega-item-title">Cẩm nang Du lịch Châu Á</span>
-                  <span className="mega-item-sub">Kinh nghiệm sân bay, mùa đẹp &amp; bí quyết săn vé</span>
+                  <span className="mega-item-sub">Kinh nghiệm mùa đẹp, ẩm thực &amp; lịch trình bản địa</span>
                 </Link>
               </div>
             </div>
@@ -496,11 +528,11 @@ export default function Navbar() {
               <div className="mega-list">
                 <Link href="/hoi-dap" className="mega-item clickable" onClick={() => setOpenMenu(null)}>
                   <span className="mega-item-title">Câu hỏi thường gặp (FAQ)</span>
-                  <span className="mega-item-sub">Giải đáp nhanh theo chủ đề bay, visa &amp; combo</span>
+                  <span className="mega-item-sub">Giải đáp nhanh về combo trọn gói, visa &amp; đoàn MICE</span>
                 </Link>
                 <Link href="/ve-chung-toi" className="mega-item clickable" onClick={() => setOpenMenu(null)}>
                   <span className="mega-item-title">Về Krung Travel</span>
-                  <span className="mega-item-sub">Đối tác hãng bay 5★ &amp; cam kết dịch vụ</span>
+                  <span className="mega-item-sub">Đối tác lữ hành Châu Á &amp; cam kết trọn gói 100%</span>
                 </Link>
                 <Link href="/lien-he" className="mega-item clickable" onClick={() => setOpenMenu(null)}>
                   <span className="mega-item-title">Liên hệ tư vấn 1-1</span>
@@ -510,24 +542,24 @@ export default function Navbar() {
             </div>
 
             <div>
-              <div className="mega-col-title">Tra cứu chuyến bay nhanh</div>
+              <div className="mega-col-title">Combo Châu Á Trọn Gói</div>
               <div
                 className="mega-featured-card"
                 style={{ padding: "18px", display: "flex", flexDirection: "column", gap: "10px" }}
               >
                 <div style={{ fontSize: "15.5px", fontWeight: 700, color: "var(--ink)" }}>
-                  {publishedFlights.length} Chặng Bay Châu Á Giá Tốt
+                  {publishedCombos.length} Gói Combo Đồng Bộ A–Z
                 </div>
                 <p style={{ fontSize: "12.5px", color: "var(--muted)", lineHeight: 1.55 }}>
-                  Bay thẳng từ TP.HCM, Hà Nội, Đà Nẵng đi Bangkok, Tokyo, Osaka, Seoul, Singapore, Đài Bắc &amp; Bali — gửi yêu cầu đặt chỗ miễn phí.
+                  Bao gồm sẵn vé khứ hồi, khách sạn 4–5★, xe đưa đón tận nơi &amp; HDV tiếng Việt. Lưu combo yêu thích và gửi form giữ chỗ miễn phí.
                 </p>
                 <Link
-                  href="/chuyen-bay"
+                  href="/combo"
                   className="btn-primary clickable"
                   onClick={() => setOpenMenu(null)}
                   style={{ height: "38px", fontSize: "13px", display: "inline-flex", alignItems: "center", justifyContent: "center" }}
                 >
-                  Tìm Chuyến Bay Ngay →
+                  Khám Phá Combo Ngay →
                 </Link>
               </div>
             </div>
@@ -562,10 +594,6 @@ export default function Navbar() {
                 <span>Tất cả Combo Châu Á</span>
                 <span className="nav-drop-badge">{publishedCombos.length}</span>
               </Link>
-              <Link href="/chuyen-bay" className="nav-drop-item clickable" onClick={() => setMobilePopupOpen(false)}>
-                <span>Chuyến bay Châu Á</span>
-                <span className="nav-drop-badge">{publishedFlights.length}</span>
-              </Link>
               <Link href="/doan" className="nav-drop-item clickable" onClick={() => setMobilePopupOpen(false)}>
                 <span>Combo Theo đoàn &amp; MICE</span>
               </Link>
@@ -576,12 +604,6 @@ export default function Navbar() {
                 <span>Combo đã lưu</span>
                 <span className="nav-drop-badge">{savedComboIds.length}</span>
               </Link>
-              <Link href="/tai-khoan/chuyen-bay" className="nav-drop-item clickable" onClick={() => setMobilePopupOpen(false)}>
-                <span>Chuyến bay của tôi</span>
-                {myFlightBookings.length + savedFlightIds.length > 0 && (
-                  <span className="nav-drop-badge">{myFlightBookings.length + savedFlightIds.length}</span>
-                )}
-              </Link>
               <Link href="/tai-khoan/dang-ky" className="nav-drop-item clickable" onClick={() => setMobilePopupOpen(false)}>
                 <span>Đơn đăng ký Combo</span>
               </Link>
@@ -591,9 +613,11 @@ export default function Navbar() {
               <Link href="/lien-he" className="nav-drop-item clickable" onClick={() => setMobilePopupOpen(false)}>
                 <span>Liên hệ tư vấn</span>
               </Link>
-              {currentUser && currentUser.role !== "CUSTOMER" && (<Link href="/admin" className="nav-drop-item clickable" onClick={() => setMobilePopupOpen(false)}>
-                <span>Quản trị CMS</span>
-              </Link>)}
+              {currentUser && currentUser.role !== "CUSTOMER" && (
+                <Link href="/admin" className="nav-drop-item clickable" onClick={() => setMobilePopupOpen(false)}>
+                  <span>Quản trị CMS</span>
+                </Link>
+              )}
               {currentUser ? (
                 <button
                   type="button"
@@ -606,7 +630,12 @@ export default function Navbar() {
                   <span>Đăng xuất ({currentUser.name})</span>
                 </button>
               ) : (
-                <Link href="/dang-nhap" className="btn-primary clickable" style={{ display: "flex", alignItems: "center", justifyContent: "center", marginTop: "8px" }} onClick={() => setMobilePopupOpen(false)}>
+                <Link
+                  href="/dang-nhap"
+                  className="btn-primary clickable"
+                  style={{ display: "flex", alignItems: "center", justifyContent: "center", marginTop: "8px" }}
+                  onClick={() => setMobilePopupOpen(false)}
+                >
                   Đăng nhập
                 </Link>
               )}

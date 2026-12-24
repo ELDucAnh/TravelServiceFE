@@ -6,15 +6,32 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Filter, Heart, LayoutGrid, List, MapPin, RotateCcw, Star, X } from "lucide-react";
 import CustomCursor from "@/components/CustomCursor";
+import CustomSelect, { CustomSelectOption } from "@/components/CustomSelect";
+import NumericStepper from "@/components/NumericStepper";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
 import ComboCard from "@/components/ComboCard";
 import BookingDialogs from "@/components/BookingDialogs";
 import { useComboCms } from "@/context/ComboCmsContext";
-import { HERO_FALLBACK_PHOTO } from "@/data/asiaCombos";
+import { HERO_FALLBACK_PHOTO, formatComboTitle } from "@/data/asiaCombos";
 import { COMBO_TYPE_META, ComboType } from "@/types/combo";
 
 const COMBO_TYPES: ComboType[] = ["CA_NHAN", "GIA_DINH", "DOAN", "HONEYMOON", "CAO_CAP"];
+
+const MONTH_OPTIONS: CustomSelectOption[] = [
+  { value: "", label: "Mọi tháng" },
+  { value: "2026-12", label: "Tháng 12 / 2026" },
+  { value: "2027-01", label: "Tháng 01 / 2027" },
+  { value: "2027-02", label: "Tháng 02 / 2027" },
+  { value: "2027-03", label: "Tháng 03 / 2027" },
+];
+
+const SORT_OPTIONS: CustomSelectOption[] = [
+  { value: "featured", label: "Nổi bật nhất" },
+  { value: "price-asc", label: "Giá từ thấp đến cao" },
+  { value: "price-desc", label: "Giá từ cao đến thấp" },
+  { value: "date", label: "Khởi hành sớm nhất" },
+];
 
 function ComboCatalogContent() {
   const searchParams = useSearchParams();
@@ -27,9 +44,15 @@ function ComboCatalogContent() {
     openRegModal,
   } = useComboCms();
 
+  const initialDaysParam = searchParams.get("days");
+  const parsedDays = initialDaysParam ? Number.parseInt(initialDaysParam, 10) : 0;
+
   const [selectedDest, setSelectedDest] = useState<string>(searchParams.get("dest") || "");
   const [selectedType, setSelectedType] = useState<string>(searchParams.get("type") || "");
-  const [selectedDays, setSelectedDays] = useState<string>(searchParams.get("days") || "");
+  const [daysFilter, setDaysFilter] = useState<number>(Number.isFinite(parsedDays) && parsedDays > 0 ? parsedDays : 0);
+  const [nightsFilter, setNightsFilter] = useState<number>(
+    Number.isFinite(parsedDays) && parsedDays > 0 ? Math.max(0, parsedDays - 1) : 0
+  );
   const [selectedMonth, setSelectedMonth] = useState<string>(searchParams.get("month") || "");
   const [maxPriceM, setMaxPriceM] = useState<number>(40); // Million VND
   const [minStars, setMinStars] = useState<number>(0);
@@ -37,14 +60,40 @@ function ComboCatalogContent() {
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
+  const destOptions: CustomSelectOption[] = useMemo(
+    () => [
+      { value: "", label: "Tất cả điểm đến Châu Á" },
+      ...destinations.map((d) => ({
+        value: d.slug,
+        label: `${d.name} (${d.country})`,
+      })),
+    ],
+    [destinations]
+  );
+
   const resetAll = () => {
     setSelectedDest("");
     setSelectedType("");
-    setSelectedDays("");
+    setDaysFilter(0);
+    setNightsFilter(0);
     setSelectedMonth("");
     setMaxPriceM(40);
     setMinStars(0);
     setSortBy("featured");
+  };
+
+  const updateDays = (nextDays: number) => {
+    const clamped = Math.max(0, Math.min(15, nextDays));
+    setDaysFilter(clamped);
+    setNightsFilter(clamped > 0 ? Math.max(0, clamped - 1) : 0);
+  };
+
+  const updateNights = (nextNights: number) => {
+    const clamped = Math.max(0, Math.min(14, nextNights));
+    setNightsFilter(clamped);
+    if (clamped > 0 && daysFilter === 0) {
+      setDaysFilter(clamped + 1);
+    }
   };
 
   const filtered = useMemo(() => {
@@ -54,10 +103,8 @@ function ComboCatalogContent() {
         if (!dest || (dest.slug !== selectedDest && dest.id !== selectedDest)) return false;
       }
       if (selectedType && c.type !== selectedType) return false;
-      if (selectedDays) {
-        if (selectedDays === "5" && c.days < 5) return false;
-        if (selectedDays !== "5" && String(c.days) !== selectedDays) return false;
-      }
+      if (daysFilter > 0 && c.days !== daysFilter) return false;
+      if (nightsFilter > 0 && c.nights !== nightsFilter) return false;
       if (selectedMonth) {
         const hasMonth = c.departures.some((d) => d.startDate.startsWith(selectedMonth));
         if (!hasMonth) return false;
@@ -86,7 +133,8 @@ function ComboCatalogContent() {
     destinations,
     selectedDest,
     selectedType,
-    selectedDays,
+    daysFilter,
+    nightsFilter,
     selectedMonth,
     maxPriceM,
     minStars,
@@ -95,8 +143,8 @@ function ComboCatalogContent() {
 
   const filterPanelBody = (
     <>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <strong style={{ fontSize: "15px" }}>Bộ lọc tìm kiếm</strong>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", paddingBottom: "14px", borderBottom: "1px solid rgba(29,26,28,0.08)" }}>
+        <strong style={{ fontSize: "16px" }}>Bộ lọc tìm kiếm</strong>
         <button
           type="button"
           className="clickable"
@@ -107,26 +155,20 @@ function ComboCatalogContent() {
         </button>
       </div>
 
-      <div>
+      <div className="filter-group">
         <div className="filter-group-title">Điểm đến Châu Á</div>
-        <select
-          className="form-input clickable"
+        <CustomSelect
+          ariaLabel="Chọn điểm đến Châu Á"
           value={selectedDest}
-          onChange={(e) => setSelectedDest(e.target.value)}
-        >
-          <option value="">Tất cả điểm đến</option>
-          {destinations.map((d) => (
-            <option key={d.id} value={d.slug}>
-              {d.name} ({d.country})
-            </option>
-          ))}
-        </select>
+          options={destOptions}
+          onChange={setSelectedDest}
+        />
       </div>
 
-      <div>
+      <div className="filter-group">
         <div className="filter-group-title">Hình thức combo</div>
-        <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-          <label style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "13.5px" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+          <label className="filter-radio-row clickable">
             <input
               type="radio"
               name="comboTypeFilter"
@@ -137,7 +179,7 @@ function ComboCatalogContent() {
             <span>Tất cả hình thức</span>
           </label>
           {COMBO_TYPES.map((t) => (
-            <label key={t} style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "13.5px" }}>
+            <label key={t} className="filter-radio-row clickable">
               <input
                 type="radio"
                 name="comboTypeFilter"
@@ -151,28 +193,56 @@ function ComboCatalogContent() {
         </div>
       </div>
 
-      <div>
-        <div className="filter-group-title">Thời lượng</div>
-        <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-          {[
-            { k: "", l: "Tất cả" },
-            { k: "3", l: "3N2Đ" },
-            { k: "4", l: "4N3Đ" },
-            { k: "5", l: "5N4Đ+" },
-          ].map((opt) => (
+      <div className="filter-group">
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "12px" }}>
+          <div className="filter-group-title" style={{ marginBottom: 0 }}>Thời lượng</div>
+          {(daysFilter > 0 || nightsFilter > 0) && (
             <button
-              key={opt.k || "all"}
               type="button"
-              className={`filter-pill clickable${selectedDays === opt.k ? " is-active" : ""}`}
-              onClick={() => setSelectedDays(opt.k)}
+              className="clickable"
+              onClick={() => {
+                setDaysFilter(0);
+                setNightsFilter(0);
+              }}
+              style={{ fontSize: "12px", color: "var(--orange)", fontWeight: 600 }}
             >
-              {opt.l}
+              Mọi thời lượng
             </button>
-          ))}
+          )}
+        </div>
+
+        <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px" }}>
+            <span style={{ fontSize: "13.5px", color: "var(--muted)" }}>Số ngày</span>
+            <NumericStepper
+              ariaLabel="Số ngày combo"
+              value={daysFilter}
+              min={0}
+              max={15}
+              emptyAtZero
+              emptyText="Tất cả"
+              firstStepFromZero={3}
+              onChange={updateDays}
+            />
+          </div>
+
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px" }}>
+            <span style={{ fontSize: "13.5px", color: "var(--muted)" }}>Số đêm</span>
+            <NumericStepper
+              ariaLabel="Số đêm combo"
+              value={nightsFilter}
+              min={0}
+              max={14}
+              emptyAtZero
+              emptyText="Tất cả"
+              firstStepFromZero={2}
+              onChange={updateNights}
+            />
+          </div>
         </div>
       </div>
 
-      <div>
+      <div className="filter-group">
         <div className="filter-group-title">Ngân sách tối đa: {maxPriceM} triệu</div>
         <input
           type="range"
@@ -186,36 +256,34 @@ function ComboCatalogContent() {
         />
       </div>
 
-      <div>
+      <div className="filter-group">
         <div className="filter-group-title">Tháng khởi hành</div>
-        <select
-          className="form-input clickable"
+        <CustomSelect
+          ariaLabel="Chọn tháng khởi hành"
           value={selectedMonth}
-          onChange={(e) => setSelectedMonth(e.target.value)}
-        >
-          <option value="">Mọi tháng</option>
-          <option value="2026-12">Tháng 12 / 2026</option>
-          <option value="2027-01">Tháng 01 / 2027</option>
-          <option value="2027-02">Tháng 02 / 2027</option>
-        </select>
+          options={MONTH_OPTIONS}
+          onChange={setSelectedMonth}
+        />
       </div>
 
-      <div>
+      <div className="filter-group">
         <div className="filter-group-title">Hạng khách sạn</div>
-        <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
           {[
-            { v: 0, l: "Tất cả" },
-            { v: 4, l: "Từ 4★" },
-            { v: 5, l: "Chuẩn 5★" },
+            { v: 0, l: "Tất cả hạng sao" },
+            { v: 4, l: "Từ 4★ trở lên" },
+            { v: 5, l: "Chuẩn 5★ sang trọng" },
           ].map((s) => (
-            <button
-              key={s.v}
-              type="button"
-              className={`filter-pill clickable${minStars === s.v ? " is-active" : ""}`}
-              onClick={() => setMinStars(s.v)}
-            >
-              {s.l}
-            </button>
+            <label key={s.v} className="filter-radio-row clickable">
+              <input
+                type="radio"
+                name="hotelStarFilter"
+                className="clickable"
+                checked={minStars === s.v}
+                onChange={() => setMinStars(s.v)}
+              />
+              <span>{s.l}</span>
+            </label>
           ))}
         </div>
       </div>
@@ -261,17 +329,13 @@ function ComboCatalogContent() {
               </div>
 
               <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                <select
-                  className="sort-select clickable"
+                <CustomSelect
+                  variant="pill"
+                  ariaLabel="Sắp xếp combo"
                   value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-                  aria-label="Sắp xếp combo"
-                >
-                  <option value="featured">Nổi bật nhất</option>
-                  <option value="price-asc">Giá từ thấp đến cao</option>
-                  <option value="price-desc">Giá từ cao đến thấp</option>
-                  <option value="date">Khởi hành sớm nhất</option>
-                </select>
+                  options={SORT_OPTIONS}
+                  onChange={(v) => setSortBy(v as typeof sortBy)}
+                />
 
                 <button
                   type="button"
@@ -320,12 +384,15 @@ function ComboCatalogContent() {
                 {filtered.map((combo, index) => {
                   const dest = destinations.find((d) => d.id === combo.destinationId);
                   const saved = isComboSaved(combo.id);
+                  const displayTitle = formatComboTitle(combo.title);
                   return (
                     <article key={combo.id} className="combo-list-card">
                       <Link href={`/combo/${combo.slug}`} className="clickable" style={{ display: "block", minHeight: "200px" }}>
-                        <TravelPhoto sizes="(max-width: 680px) 100vw, 340px" fetchPriority={index === 0 ? "high" : "auto"}
+                        <TravelPhoto
+                          sizes="(max-width: 680px) 100vw, 340px"
+                          fetchPriority={index === 0 ? "high" : "auto"}
                           src={combo.coverImage || HERO_FALLBACK_PHOTO}
-                          alt={combo.title}
+                          alt={displayTitle}
                           style={{ width: "100%", height: "100%", objectFit: "cover" }}
                         />
                       </Link>
@@ -344,7 +411,7 @@ function ComboCatalogContent() {
                             >
                               {COMBO_TYPE_META[combo.type].label}
                             </span>
-                            <span style={{ fontSize: "12px", color: "var(--muted)" }}>
+                            <span style={{ fontSize: "12px", color: "var(--muted)", fontWeight: 600 }}>
                               {combo.days}N{combo.nights}Đ
                             </span>
                             <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "12px", color: "var(--muted)" }}>
@@ -353,7 +420,7 @@ function ComboCatalogContent() {
                           </div>
                           <Link href={`/combo/${combo.slug}`} className="clickable">
                             <h2 style={{ fontFamily: "var(--font-serif), serif", fontSize: "24px", fontWeight: 600 }}>
-                              {combo.title}
+                              {displayTitle}
                             </h2>
                           </Link>
                           <p style={{ fontSize: "13.5px", color: "var(--muted)", marginTop: "6px", lineHeight: 1.55 }}>
@@ -376,7 +443,7 @@ function ComboCatalogContent() {
                           <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
                             <button
                               type="button"
-                              className="see-all-btn clickable"
+                              className="see-all-btn see-all-btn--white clickable"
                               onClick={() => toggleSaveCombo(combo.id)}
                               style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}
                             >
@@ -389,7 +456,7 @@ function ComboCatalogContent() {
                               disabled={!combo.departures.length}
                               onClick={() => openRegModal(combo)}
                             >
-                              {combo.departures.length?"Đăng ký giữ chỗ":"Chưa có lịch còn chỗ"}
+                              {combo.departures.length ? "Đăng ký giữ chỗ" : "Chưa có lịch còn chỗ"}
                             </button>
                           </div>
                         </div>

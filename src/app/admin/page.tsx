@@ -20,6 +20,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useComboCms } from "@/context/ComboCmsContext";
+import { formatComboTitle } from "@/data/asiaCombos";
 import { useKrung } from "@/context/KrungContext";
 import { useWorkspace } from "@/context/Workspace";
 import { vietnamDay } from "@/lib/booking";
@@ -446,7 +447,7 @@ function RecentOrders({ report }: { report: Report }) {
                     </td>
                     <td>
                       {combo ? (
-                        order.comboTitle
+                        formatComboTitle(order.comboTitle)
                       ) : (
                         <>
                           {order.routeLabel}

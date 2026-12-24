@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Plus, Pencil, Trash2 } from "lucide-react";
 import { useContent, useEditor } from "@/context/ContentContext";
 import MediaInput from "@/components/admin/MediaInput";
+import CustomSelect from "@/components/CustomSelect";
 import type { SiteContent } from "@/lib/cms/content";
 
 type Banner = SiteContent["banners"][number];
@@ -75,9 +76,16 @@ export default function Banners() {
         <label>Tiêu đề (tối đa 4 dòng)<textarea className="form-input" name="title" defaultValue={editing?.titleLines.join("\n")} required /></label>
         <div className="cms-grid">
           <label>Thứ tự<input className="form-input" name="order" type="number" min={0} max={9999} required defaultValue={editing?.sortOrder ?? (banners.at(-1)?.sortOrder ?? -1) + 1} /></label>
-          <label>Kiểu chữ<select className="form-input" name="variant" defaultValue={editing?.titleVariant ?? "1"}>
-            {[1,2,3].map((n) => <option value={n} key={n}>Kiểu {n}</option>)}
-          </select></label>
+          <div>
+            <span className="form-label" style={{ display: "block", marginBottom: "6px" }}>Kiểu chữ</span>
+            <CustomSelect
+              variant="form"
+              name="variant"
+              ariaLabel="Kiểu chữ banner"
+              defaultValue={editing?.titleVariant ?? "1"}
+              options={[1, 2, 3].map((n) => ({ value: String(n), label: `Kiểu ${n}` }))}
+            />
+          </div>
         </div>
         <div><span className="form-label">Ảnh nền</span><MediaInput value={photo} onChange={setPhoto} onBusy={setUploading} /></div>
         <div className="cms-grid">

@@ -20,6 +20,7 @@ import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
 import ConsultationModal from "@/components/ConsultationModal";
 import TravelMap from "@/components/TravelMap";
+import CustomSelect from "@/components/CustomSelect";
 import { useKrung } from "@/context/KrungContext";
 import type { Destination } from "@/types/krung";
 
@@ -395,22 +396,22 @@ export default function Itinerary() {
                 </div>
               )}
               <div className="row trip-fields">
-                <label>
-                  Chuyến của tôi ({trips.length})
-                  <select
-                    value={index}
-                    onChange={(e) => {
-                      select(+e.target.value);
+                <div style={{ display: "flex", flexDirection: "column", gap: "6px", minWidth: "220px" }}>
+                  <span className="fine" style={{ fontWeight: 600 }}>Chuyến của tôi ({trips.length})</span>
+                  <CustomSelect
+                    variant="form"
+                    ariaLabel="Chọn chuyến đi"
+                    value={String(index)}
+                    onChange={(val) => {
+                      select(Number(val));
                       setActive(0);
                     }}
-                  >
-                    {trips.map((p, i) => (
-                      <option key={i} value={i}>
-                        {i + 1}. {p.name || "Bangkok"} · {p.days.length} ngày
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                    options={trips.map((p, i) => ({
+                      value: String(i),
+                      label: `${i + 1}. ${p.name || "Bangkok"} · ${p.days.length} ngày`,
+                    }))}
+                  />
+                </div>
                 <label>
                   Tên chuyến đi
                   <input
@@ -466,19 +467,19 @@ export default function Itinerary() {
                         onChange={(e) => setPlan({ ...plan, start: e.target.value })}
                       />
                     </label>
-                    <label>
-                      Nhóm
-                      <select
-                        value={plan.people}
-                        onChange={(e) => setPlan({ ...plan, people: Number(e.target.value) })}
-                      >
-                        {Array.from({ length: 20 }, (_, i) => (
-                          <option value={i + 1} key={i}>
-                            {i + 1} người
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                    <div style={{ display: "flex", flexDirection: "column", gap: "6px", minWidth: "140px" }}>
+                      <span className="fine" style={{ fontWeight: 600 }}>Nhóm</span>
+                      <CustomSelect
+                        variant="form"
+                        ariaLabel="Số người trong nhóm"
+                        value={String(plan.people)}
+                        onChange={(val) => setPlan({ ...plan, people: Number(val) })}
+                        options={Array.from({ length: 20 }, (_, i) => ({
+                          value: String(i + 1),
+                          label: `${i + 1} người`,
+                        }))}
+                      />
+                    </div>
                   </div>
                   <div className="row days">
                     {plan.days.map((_, i) => (
@@ -665,19 +666,19 @@ export default function Itinerary() {
                             />
                           </label>
                           {plan.days.length > 1 && (
-                            <label>
-                              Xếp vào
-                              <select
-                                value={active}
-                                onChange={(e) => move(i, Number(e.target.value))}
-                              >
-                                {plan.days.map((_, k) => (
-                                  <option key={k} value={k}>
-                                    Ngày {k + 1}
-                                  </option>
-                                ))}
-                              </select>
-                            </label>
+                            <div style={{ display: "flex", flexDirection: "column", gap: "6px", minWidth: "120px" }}>
+                              <span className="fine" style={{ fontWeight: 600 }}>Xếp vào</span>
+                              <CustomSelect
+                                variant="form"
+                                ariaLabel="Chuyển sang ngày"
+                                value={String(active)}
+                                onChange={(val) => move(i, Number(val))}
+                                options={plan.days.map((_, k) => ({
+                                  value: String(k),
+                                  label: `Ngày ${k + 1}`,
+                                }))}
+                              />
+                            </div>
                           )}
                         </div>
                         {issues[active][i].map((issue) => (

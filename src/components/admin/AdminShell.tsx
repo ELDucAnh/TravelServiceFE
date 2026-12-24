@@ -17,8 +17,6 @@ import {
   Mail,
   MapPin,
   Package,
-  Plane,
-  Ticket,
   Users,
 } from "lucide-react";
 import { useContent } from "@/context/ContentContext";
@@ -36,7 +34,6 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
     markNotificationRead,
     markAllNotificationsRead,
     registrations,
-    flightBookings,
     contactInquiries,
     toastMsg,
   } = useComboCms();
@@ -63,7 +60,6 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
 
   const adminNotifs = notifications.filter((n) => n.userId === "admin");
   const pendingRegsCount = registrations.filter((r) => r.status === "MOI").length;
-  const pendingFlightsCount = flightBookings.filter((b) => b.status === "MOI").length;
   const pendingInquiriesCount = contactInquiries.filter((c) => c.status === "MOI").length;
 
   const navItems = [
@@ -76,8 +72,6 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
     { href: "/admin/combo", label: "Quản lý Combo", icon: Package },
     { href: "/admin/diem-den", label: "Điểm đến Châu Á", icon: MapPin },
     { href: "/admin/dang-ky", label: "Đơn đăng ký Combo", icon: FileText, badge: pendingRegsCount },
-    { href: "/admin/chuyen-bay", label: "Quản lý Chuyến bay", icon: Plane },
-    { href: "/admin/don-chuyen-bay", label: "Đơn chuyến bay", icon: Ticket, badge: pendingFlightsCount },
     { href: "/admin/thong-tin", label: "Cẩm nang & Thông tin", icon: BookOpen },
     { href: "/admin/lien-he", label: "Liên hệ khách", icon: Mail, badge: pendingInquiriesCount },
     { href: "/admin/khach-hang", label: "Khách hàng", icon: Users },
