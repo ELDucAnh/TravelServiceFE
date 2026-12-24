@@ -5,7 +5,7 @@ import React from "react";
 import Link from "next/link";
 import { Calendar, Heart, MapPin, Star } from "lucide-react";
 import { useComboCms } from "@/context/ComboCmsContext";
-import { HERO_FALLBACK_PHOTO } from "@/data/asiaCombos";
+import { HERO_FALLBACK_PHOTO, formatComboTitle } from "@/data/asiaCombos";
 import { COMBO_TYPE_META, ComboPackage } from "@/types/combo";
 
 interface ComboCardProps {
@@ -26,16 +26,18 @@ export default function ComboCard({ combo }: ComboCardProps) {
   const typeMeta = COMBO_TYPE_META[combo.type];
   const nextDep = combo.departures[0];
 
+  const displayTitle = formatComboTitle(combo.title);
+
   return (
     <article className="stay-card clickable" style={{ position: "relative" }}>
       <Link
         href={`/combo/${combo.slug}`}
         className="place-preview clickable"
-        aria-label={`Xem chi tiết ${combo.title}`}
+        aria-label={`Xem chi tiết ${displayTitle}`}
       >
         <TravelPhoto sizes="(max-width: 640px) 88vw, 360px"
           src={combo.coverImage || HERO_FALLBACK_PHOTO}
-          alt={combo.title}
+          alt={displayTitle}
           className="stay-card-img"
           loading="lazy"
         />
@@ -52,7 +54,7 @@ export default function ComboCard({ combo }: ComboCardProps) {
       <button
         type="button"
         className={`heart-btn clickable ${saved ? "is-liked" : ""}`}
-        aria-label={saved ? `Bỏ lưu ${combo.title}` : `Lưu ${combo.title}`}
+        aria-label={saved ? `Bỏ lưu ${displayTitle}` : `Lưu ${displayTitle}`}
         aria-pressed={saved}
         onClick={(e) => {
           e.preventDefault();
@@ -92,7 +94,7 @@ export default function ComboCard({ combo }: ComboCardProps) {
           </span>
         </div>
 
-        <span className="stay-card-name">{combo.title}</span>
+        <span className="stay-card-name">{displayTitle}</span>
 
         <div className="stay-card-loc">
           <MapPin size={12} strokeWidth={2} aria-hidden="true" />

@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, Clock, Mail, MapPin, Phone, Plane } from "lucide-react";
 import CustomCursor from "@/components/CustomCursor";
+import CustomSelect from "@/components/CustomSelect";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
 import BookingDialogs from "@/components/BookingDialogs";
@@ -12,12 +13,12 @@ import { useComboCms } from "@/context/ComboCmsContext";
 import { ContactInquiry } from "@/types/info";
 
 const CONTACT_TOPICS = [
-  "Tư vấn đặt vé / giữ chỗ Chuyến bay Châu Á",
-  "Đặt vé máy bay đoàn / Doanh nghiệp (MICE)",
-  "Hỗ trợ Visa & Nhập cảnh (Nhật, Hàn, Đài Loan...)",
-  "Hỏi về Hành lý, Đổi ngày bay, Hoàn vé",
-  "Tư vấn Combo du lịch trọn gói",
-  "Góp ý & Hỗ trợ đơn đã đặt",
+  "Tư vấn Combo Du lịch Châu Á trọn gói",
+  "Thiết kế Combo Theo đoàn & Doanh nghiệp (MICE)",
+  "Hỗ trợ Visa & Nhập cảnh đi kèm Combo (Nhật, Hàn, Đài Loan...)",
+  "Hỏi về Hành lý, Đổi ngày khởi hành, Chính sách bảo hiểm",
+  "Tư vấn Combo Trăng mật & Nghỉ dưỡng Cao cấp",
+  "Góp ý & Hỗ trợ đơn đăng ký đã gửi",
 ];
 
 export default function ContactPage() {
@@ -79,13 +80,13 @@ export default function ContactPage() {
             <span className="crumb-sep">›</span>
             <span className="crumb-current">Liên hệ</span>
           </div>
-          <h1 className="section-title">Liên Hệ Tư Vấn Chuyến Bay &amp; Combo</h1>
+          <h1 className="section-title">Liên Hệ Tư Vấn Combo Châu Á</h1>
           <p className="section-sub">
             Đội ngũ chuyên viên Krung Travel làm việc từ 8:00 – 22:00 mỗi ngày. Mọi tin nhắn gửi tại đây được chuyển thẳng tới bộ phận điều hành &amp; quản trị CMS.
           </p>
         </div>
 
-        <div className="combo-catalog-wrap" style={{ maxWidth: "1040px" }}>
+        <div className="combo-catalog-wrap">
           <div style={{ display: "grid", gridTemplateColumns: "0.95fr 1.15fr", gap: "26px" }} className="detail-layout">
             {/* Left Info Column */}
             <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
@@ -103,7 +104,7 @@ export default function ContactPage() {
                     <div className="included-icon"><Phone size={18} /></div>
                     <div>
                       <strong style={{ color: "var(--ink)" }}>Hotline đặt vé &amp; hỗ trợ khẩn cấp</strong>
-                      <div><a href={brand && "tel:" + brand.contactPhone.replace(/\s/g, "") || undefined} className="clickable" style={{ color: "var(--orange)", fontWeight: 700 }}>{brand?.contactPhone}</a> (Nhánh 1: Vé máy bay · Nhánh 2: Combo)</div>
+                      <div><a href={brand && "tel:" + brand.contactPhone.replace(/\s/g, "") || undefined} className="clickable" style={{ color: "var(--orange)", fontWeight: 700 }}>{brand?.contactPhone}</a> (Nhánh 1: Combo Cá nhân &amp; Gia đình · Nhánh 2: Đoàn MICE)</div>
                     </div>
                   </div>
                   <div style={{ display: "flex", gap: "12px", alignItems: "flex-start" }}>
@@ -129,11 +130,11 @@ export default function ContactPage() {
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginTop: "12px" }}>
                   <Link
-                    href="/chuyen-bay"
+                    href="/combo"
                     className="btn-primary clickable"
                     style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "7px" }}
                   >
-                    <Plane size={15} /> Tra cứu &amp; Giữ chỗ Chuyến bay
+                    <Plane size={15} /> Xem Tất Cả Combo Châu Á
                   </Link>
                   {publishedCombos[0] && (
                     <button
@@ -176,8 +177,7 @@ export default function ContactPage() {
                     {currentUser && (
                       <Link
                         href="/tai-khoan/thong-bao"
-                        className="see-all-btn clickable"
-                        style={{ background: "#fff" }}
+                        className="see-all-btn see-all-btn--white clickable"
                       >
                         Xem thông báo tài khoản
                       </Link>
@@ -188,18 +188,13 @@ export default function ContactPage() {
                 <form onSubmit={handleSubmit}>
                   <div className="form-group">
                     <label className="form-label" htmlFor="c-topic">Chủ đề cần hỗ trợ</label>
-                    <select
+                    <CustomSelect
                       id="c-topic"
-                      className="form-input clickable"
+                      ariaLabel="Chủ đề cần hỗ trợ"
                       value={topic}
-                      onChange={(e) => setTopic(e.target.value)}
-                    >
-                      {CONTACT_TOPICS.map((t) => (
-                        <option key={t} value={t}>
-                          {t}
-                        </option>
-                      ))}
-                    </select>
+                      options={CONTACT_TOPICS.map((t) => ({ value: t, label: t }))}
+                      onChange={setTopic}
+                    />
                   </div>
 
                   <div className="form-group">

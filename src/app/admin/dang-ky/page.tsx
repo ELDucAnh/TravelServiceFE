@@ -3,7 +3,9 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { Download, Eye, Search } from "lucide-react";
+import CustomSelect from "@/components/CustomSelect";
 import { useComboCms } from "@/context/ComboCmsContext";
+import { formatComboTitle } from "@/data/asiaCombos";
 import {
   COMBO_TYPE_META,
   REGISTRATION_STATUS_META,
@@ -130,7 +132,7 @@ export default function AdminRegistrationsPage() {
             <button
               key={tab.key || "all"}
               type="button"
-              className={`filter-pill ${active ? "active" : ""}`}
+              className={`filter-pill ${active ? "is-active" : ""}`}
               onClick={() => setStatusFilter(tab.key)}
             >
               {tab.label} ({countByStatus[tab.key] || 0})
@@ -160,19 +162,21 @@ export default function AdminRegistrationsPage() {
             onChange={(e) => setQuery(e.target.value)}
           />
         </div>
-        <select
-          className="form-input"
-          style={{ width: "260px" }}
-          value={comboFilter}
-          onChange={(e) => setComboFilter(e.target.value)}
-        >
-          <option value="">Tất cả gói combo</option>
-          {combos.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.title}
-            </option>
-          ))}
-        </select>
+        <div style={{ width: "280px" }}>
+          <CustomSelect
+            variant="form"
+            ariaLabel="Lọc theo gói combo"
+            value={comboFilter}
+            onChange={(val) => setComboFilter(val)}
+            options={[
+              { value: "", label: "Tất cả gói combo" },
+              ...combos.map((c) => ({
+                value: c.id,
+                label: formatComboTitle(c.title),
+              })),
+            ]}
+          />
+        </div>
       </div>
 
       {/* Table */}
@@ -220,7 +224,7 @@ export default function AdminRegistrationsPage() {
                       )}
                     </td>
                     <td>
-                      <div style={{ fontWeight: 600 }}>{reg.comboTitle}</div>
+                      <div style={{ fontWeight: 600 }}>{formatComboTitle(reg.comboTitle)}</div>
                       <div style={{ display: "flex", gap: "6px", alignItems: "center", marginTop: "3px", flexWrap: "wrap" }}>
                         <span
                           style={{

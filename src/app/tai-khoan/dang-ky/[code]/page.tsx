@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { useComboCms } from "@/context/ComboCmsContext";
+import { formatComboTitle } from "@/data/asiaCombos";
 import { COMBO_TYPE_META, REGISTRATION_STATUS_META } from "@/types/combo";
 
 export default function RegistrationDetailPage() {
@@ -64,7 +65,7 @@ export default function RegistrationDetailPage() {
         <div>
           <div style={{ fontSize: "12px", color: "var(--light-muted)" }}>Combo đăng ký</div>
           <Link href={`/combo/${reg.comboSlug}`} className="clickable" style={{ fontSize: "15.5px", fontWeight: 700, color: "var(--orange)" }}>
-            {reg.comboTitle}
+            {formatComboTitle(reg.comboTitle)}
           </Link>
           <div style={{ fontSize: "12.5px", color: "var(--muted)", marginTop: "2px" }}>
             Hình thức: {COMBO_TYPE_META[reg.comboType].label}

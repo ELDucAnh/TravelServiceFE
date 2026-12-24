@@ -117,7 +117,7 @@ export const INFO_CATEGORY_META: Record<
 
 export const FAQ_CATEGORY_META: Record<FaqCategory, { label: string }> = {
   CHUNG: { label: "Thông tin chung" },
-  CHUYEN_BAY: { label: "Chuyến bay & Vé" },
+  CHUYEN_BAY: { label: "Bay & Hành lý Combo" },
   HANH_LY: { label: "Hành lý & Check-in" },
   VISA: { label: "Visa & Nhập cảnh" },
   COMBO: { label: "Combo trọn gói" },

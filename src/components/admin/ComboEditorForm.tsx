@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import MediaInput, { GalleryInput } from "./MediaInput";
+import CustomSelect from "@/components/CustomSelect";
 import { Plus, Trash2 } from "lucide-react";
 import { useComboCms } from "@/context/ComboCmsContext";
 import { HERO_FALLBACK_PHOTO } from "@/data/asiaCombos";
@@ -63,13 +64,13 @@ export default function ComboEditorForm({ initialCombo }: ComboEditorFormProps) 
 
   const [itinerary, setItinerary] = useState<ComboItineraryDay[]>(
     initialCombo?.itinerary || [
-      { day: "Ngày 1", title: "Bay thẳng · Đón sân bay & Check-in", detail: "Nhận phòng khách sạn trung tâm.", meals: "Tối" },
+      { day: "Ngày 1", title: "Bay thẳng · Đón sân bay & Check-in", detail: "Nhận phòng khách sạn trung tâm.", meals: "Tối", image: HERO_FALLBACK_PHOTO },
     ]
   );
 
   const [hotels, setHotels] = useState<ComboHotel[]>(
     initialCombo?.hotels || [
-      { name: "Khách sạn 5★ Trung tâm", stars: 5, area: "Trung tâm thành phố", image: HERO_FALLBACK_PHOTO, note: "Bao gồm buffet sáng" },
+      { name: "Khách sạn 5★ Trung tâm", stars: 5, area: "Trung tâm thành phố", image: HERO_FALLBACK_PHOTO, note: "Bao gồm buffet sáng", mapUrl: "" },
     ]
   );
 
@@ -160,19 +161,29 @@ export default function ComboEditorForm({ initialCombo }: ComboEditorFormProps) 
           </div>
           <div className="form-group">
             <label className="form-label">Điểm đến Châu Á</label>
-            <select className="form-input" value={destinationId} onChange={(e) => setDestinationId(e.target.value)}>
-              {destinations.map((d) => (
-                <option key={d.id} value={d.id}>{d.name} ({d.country})</option>
-              ))}
-            </select>
+            <CustomSelect
+              variant="form"
+              ariaLabel="Chọn điểm đến Châu Á"
+              value={destinationId}
+              onChange={(val) => setDestinationId(val)}
+              options={destinations.map((d) => ({
+                value: d.id,
+                label: `${d.name} (${d.country})`,
+              }))}
+            />
           </div>
           <div className="form-group">
             <label className="form-label">Hình thức Combo</label>
-            <select className="form-input" value={type} onChange={(e) => setType(e.target.value as ComboType)}>
-              {(Object.keys(COMBO_TYPE_META) as ComboType[]).map((k) => (
-                <option key={k} value={k}>{COMBO_TYPE_META[k].label}</option>
-              ))}
-            </select>
+            <CustomSelect
+              variant="form"
+              ariaLabel="Chọn hình thức Combo"
+              value={type}
+              onChange={(val) => setType(val as ComboType)}
+              options={(Object.keys(COMBO_TYPE_META) as ComboType[]).map((k) => ({
+                value: k,
+                label: COMBO_TYPE_META[k].label,
+              }))}
+            />
           </div>
         </div>
 
@@ -288,6 +299,16 @@ export default function ComboEditorForm({ initialCombo }: ComboEditorFormProps) 
                   setItinerary((prev) => prev.map((it, i) => (i === idx ? { ...it, detail: e.target.value } : it)))
                 }
               />
+              <div style={{ marginTop: "8px" }}>
+                <span className="form-label">Ảnh minh họa {step.day}</span>
+                <MediaInput
+                  value={step.image || ""}
+                  onBusy={onBusy}
+                  onChange={(image) =>
+                    setItinerary((prev) => prev.map((it, i) => (i === idx ? { ...it, image } : it)))
+                  }
+                />
+              </div>
             </div>
           ))}
         </div>
@@ -355,10 +376,21 @@ export default function ComboEditorForm({ initialCombo }: ComboEditorFormProps) 
                 value={h.note}
                 onChange={(e) => setHotels((prev) => prev.map((x, idx) => (idx === i ? { ...x, note: e.target.value } : x)))}
               />
-              <div style={{gridColumn:"1 / -1"}}>
-                <span className="form-label">Ảnh khách sạn {i+1}</span>
-                <MediaInput value={h.image} onBusy={onBusy}
-                  onChange={image=>setHotels(prev=>prev.map((x,idx)=>idx===i?{...x,image}:x))}/>
+              <div style={{ gridColumn: "1 / -1", display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+                <div>
+                  <span className="form-label">Ảnh khách sạn {i + 1}</span>
+                  <MediaInput value={h.image} onBusy={onBusy}
+                    onChange={image=>setHotels(prev=>prev.map((x,idx)=>idx===i?{...x,image}:x))}/>
+                </div>
+                <div>
+                  <span className="form-label">Link Google Maps (tuỳ chọn)</span>
+                  <input
+                    className="form-input"
+                    placeholder="https://www.google.com/maps/search/?api=1&query=..."
+                    value={h.mapUrl || ""}
+                    onChange={(e) => setHotels((prev) => prev.map((x, idx) => (idx === i ? { ...x, mapUrl: e.target.value } : x)))}
+                  />
+                </div>
               </div>
             </div>
           ))}

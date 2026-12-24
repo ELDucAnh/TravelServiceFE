@@ -1,10 +1,12 @@
 "use client";
 
 import { TravelPhoto } from "@/components/TravelPhoto";
+import CustomSelect from "@/components/CustomSelect";
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { Edit, Plus, Search, Star, Trash2, X } from "lucide-react";
 import { useComboCms } from "@/context/ComboCmsContext";
+import { formatComboTitle } from "@/data/asiaCombos";
 import { COMBO_TYPE_META, ComboPackage, ComboType } from "@/types/combo";
 
 export default function AdminComboListPage() {
@@ -47,12 +49,21 @@ export default function AdminComboListPage() {
             onChange={(e) => setQuery(e.target.value)}
           />
         </div>
-        <select className="form-input" style={{ width: "240px" }} value={typeFilter} onChange={(e) => setTypeFilter(e.target.value as "" | ComboType)}>
-          <option value="">Tất cả hình thức</option>
-          {(Object.keys(COMBO_TYPE_META) as ComboType[]).map((k) => (
-            <option key={k} value={k}>{COMBO_TYPE_META[k].label}</option>
-          ))}
-        </select>
+        <div style={{ width: "240px" }}>
+          <CustomSelect
+            variant="form"
+            ariaLabel="Lọc theo hình thức combo"
+            value={typeFilter}
+            onChange={(val) => setTypeFilter(val as "" | ComboType)}
+            options={[
+              { value: "", label: "Tất cả hình thức" },
+              ...(Object.keys(COMBO_TYPE_META) as ComboType[]).map((k) => ({
+                value: k,
+                label: COMBO_TYPE_META[k].label,
+              })),
+            ]}
+          />
+        </div>
       </div>
 
       <div className="admin-table-wrap">
@@ -75,9 +86,9 @@ export default function AdminComboListPage() {
                 <tr key={c.id}>
                   <td>
                     <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                      <TravelPhoto sizes="64px" src={c.coverImage} alt={c.title} style={{ width: "60px", height: "44px", borderRadius: "8px", objectFit: "cover", flexShrink: 0 }} />
+                      <TravelPhoto sizes="64px" src={c.coverImage} alt={formatComboTitle(c.title)} style={{ width: "60px", height: "44px", borderRadius: "8px", objectFit: "cover", flexShrink: 0 }} />
                       <div>
-                        <div style={{ fontWeight: 700 }}>{c.title}</div>
+                        <div style={{ fontWeight: 700 }}>{formatComboTitle(c.title)}</div>
                         <div style={{ fontSize: "12px", color: "var(--light-muted)" }}>{c.days}N{c.nights}Đ · {c.departures.length} lịch khởi hành</div>
                       </div>
                     </div>

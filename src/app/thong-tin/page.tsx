@@ -654,19 +654,19 @@ function InfoCenterContent() {
 
                 <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", marginTop: "24px", paddingTop: "18px", borderTop: "1px solid rgba(29,26,28,0.08)" }}>
                   <Link
-                    href="/chuyen-bay"
+                    href="/combo"
                     className="btn-primary clickable"
                     style={{ width: "auto", padding: "0 22px", display: "inline-flex", alignItems: "center", gap: "7px" }}
                     onClick={() => setReadingArticle(null)}
                   >
-                    <Plane size={15} /> Tra cứu chuyến bay Châu Á
+                    <Plane size={15} /> Xem Combo Trọn Gói
                   </Link>
                   <Link
-                    href="/combo"
-                    className="see-all-btn clickable"
+                    href="/doan"
+                    className="see-all-btn see-all-btn--white clickable"
                     onClick={() => setReadingArticle(null)}
                   >
-                    Xem Combo trọn gói
+                    Combo Theo Đoàn &amp; MICE
                   </Link>
                 </div>
               </div>

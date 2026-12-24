@@ -11,6 +11,7 @@ import { Heart, Navigation, Maximize, Minimize, Scan, Car, CalendarPlus } from "
 import Link from "next/link";
 import { TravelPhoto } from "./TravelPhoto";
 import { ViewState } from "./ViewState";
+import CustomSelect from "./CustomSelect";
 
 export default function TravelMap({
   places,
@@ -305,20 +306,19 @@ export default function TravelMap({
             Bản đồ chưa tải đầy đủ. <button onClick={retry}>Thử lại</button>
           </p>
         )}
-        <label className="fine">
-          Điểm đang chọn
-          <select
-            aria-label="Chọn mốc bản đồ"
-            value={current.id}
-            onChange={(e) => select(Number(e.target.value))}
-          >
-            {points.map((p, i) => (
-              <option key={p.id} value={p.id}>
-                {i + 1}. {p.point!.label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="fine" style={{ display: "flex", flexDirection: "column", gap: "6px", marginBottom: "8px" }}>
+          <span>Điểm đang chọn</span>
+          <CustomSelect
+            variant="form"
+            ariaLabel="Chọn mốc bản đồ"
+            value={String(current.id)}
+            onChange={(val) => select(Number(val))}
+            options={points.map((p, i) => ({
+              value: String(p.id),
+              label: `${i + 1}. ${p.point!.label}`,
+            }))}
+          />
+        </div>
         {!route && <TravelPhoto src={current.photo700} alt="" />}
         <h3>
           <Link href={"/diem-den/" + current.slug}>{current.name} ↗</Link>
@@ -348,29 +348,28 @@ export default function TravelMap({
         <div className="road-info">
           {!route && (
             <>
-              <label className="fine">
-                Đi ô tô từ
-                <select
-                  value={
+              <div className="fine" style={{ display: "flex", flexDirection: "column", gap: "6px", marginBottom: "8px" }}>
+                <span>Đi ô tô từ</span>
+                <CustomSelect
+                  variant="form"
+                  ariaLabel="Chọn điểm xuất phát"
+                  value={String(
                     start === location && location
                       ? 0
-                      : destinations.find((p) => p.point === start)?.id
-                  }
-                  onChange={(e) => {
-                    setFrom(+e.target.value);
+                      : (destinations.find((p) => p.point === start)?.id ?? ""),
+                  )}
+                  onChange={(val) => {
+                    setFrom(Number(val));
                     request("");
                   }}
-                >
-                  {location && <option value={0}>Vị trí của bạn</option>}
-                  {destinations
-                    .filter((d) => d.point)
-                    .map((d) => (
-                      <option key={d.id} value={d.id}>
-                        {d.point!.label}
-                      </option>
-                    ))}
-                </select>
-              </label>
+                  options={[
+                    ...(location ? [{ value: "0", label: "Vị trí của bạn" }] : []),
+                    ...destinations
+                      .filter((d) => d.point)
+                      .map((d) => ({ value: String(d.id), label: d.point!.label })),
+                  ]}
+                />
+              </div>
               {!routeId ? (
                 <p className="fine">Chọn mốc khác để tính đường đến đây.</p>
               ) : (

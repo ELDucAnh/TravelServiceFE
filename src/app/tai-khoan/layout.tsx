@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, FileText, Heart, LayoutDashboard, LogOut, Plane, User } from "lucide-react";
+import { Bell, FileText, Heart, LayoutDashboard, LogOut, User } from "lucide-react";
 import CustomCursor from "@/components/CustomCursor";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
@@ -16,9 +16,7 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
     hydrated,
     currentUser,
     savedComboIds,
-    savedFlightIds,
     myRegistrations,
-    myFlightBookings,
     unreadCount,
     logout,
   } = useComboCms();
@@ -27,12 +25,6 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
     { href: "/tai-khoan", label: "Tổng quan", icon: LayoutDashboard },
     { href: "/tai-khoan/da-luu", label: "Combo đã lưu", icon: Heart, badge: savedComboIds.length },
     { href: "/tai-khoan/dang-ky", label: "Đơn đăng ký Combo", icon: FileText, badge: myRegistrations.length },
-    {
-      href: "/tai-khoan/chuyen-bay",
-      label: "Chuyến bay của tôi",
-      icon: Plane,
-      badge: myFlightBookings.length + savedFlightIds.length,
-    },
     { href: "/tai-khoan/thong-bao", label: "Thông báo", icon: Bell, badge: unreadCount },
     { href: "/tai-khoan/ho-so", label: "Hồ sơ cá nhân", icon: User },
   ];

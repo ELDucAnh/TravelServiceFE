@@ -3,6 +3,7 @@ import { useState } from "react";
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
 import { useKrung } from "@/context/KrungContext";
 import { defaults, interests } from "@/lib/places";
+import CustomSelect from "./CustomSelect";
 
 export default function SearchFilters() {
   const {
@@ -28,88 +29,98 @@ export default function SearchFilters() {
           Bộ lọc{count ? " (" + count + ")" : ""}
           <ChevronDown size={14} />
         </button>
-        <select
-          className="sort-select"
-          aria-label="Sắp xếp điểm đến"
+        <CustomSelect
+          variant="pill"
+          ariaLabel="Sắp xếp điểm đến"
           value={sortMode}
-          onChange={(e) => setSortMode(e.target.value as typeof sortMode)}
-        >
-          <option value="featured">Nổi bật</option>
-          <option value="nearest">Gần nhất</option>
-          <option value="popular">Yêu thích nhất</option>
-          <option value="rating">Điểm cao nhất</option>
-          <option value="top-rated">Nhiều bình chọn</option>
-        </select>
+          onChange={(val) => setSortMode(val as typeof sortMode)}
+          options={[
+            { value: "featured", label: "Nổi bật" },
+            { value: "nearest", label: "Gần nhất" },
+            { value: "popular", label: "Yêu thích nhất" },
+            { value: "rating", label: "Điểm cao nhất" },
+            { value: "top-rated", label: "Nhiều bình chọn" },
+          ]}
+        />
       </div>
       <div hidden={!open} id="advanced-options">
         <div className="filter-fields">
-          <label>
-            Ngân sách / người
-            <select
-              value={f.budget}
-              onChange={(e) => setFilters({ ...f, budget: +e.target.value })}
-            >
-              <option value={0}>Tất cả</option>
-              {[100, 150, 200, 300, 500].map((n) => (
-                <option key={n} value={n}>
-                  Đến {n} THB
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Khoảng cách
-            <select
-              value={f.radius}
-              onChange={(e) => setFilters({ ...f, radius: +e.target.value })}
-            >
-              <option value={0}>Tất cả</option>
-              {[1, 2, 3, 5, 10, 20].map((n) => (
-                <option key={n} value={n}>
-                  Trong {n} km
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Tính từ mốc
-            <select
-              value={destinations.find((d) => d.point === origin)?.id ?? 0}
-              onChange={(e) => setFilters({ ...f, location: undefined, origin: +e.target.value })}
-            >
-              {f.location && <option value={0}>Vị trí của bạn</option>}
-              {destinations
-                .filter((d) => d.point)
-                .map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.point!.label}
-                  </option>
-                ))}
-            </select>
-          </label>
-          <label>
-            Thời điểm nên đi
-            <select value={f.period} onChange={(e) => setFilters({ ...f, period: e.target.value })}>
-              <option value="">Cả ngày</option>
-              {["Sáng", "Chiều", "Tối"].map((p) => (
-                <option key={p}>{p}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Đánh giá
-            <select
-              value={f.rating}
-              onChange={(e) => setFilters({ ...f, rating: +e.target.value })}
-            >
-              <option value={0}>Tất cả</option>
-              {[3, 4, 4.5, 5].map((n) => (
-                <option key={n} value={n}>
-                  Từ {n.toLocaleString("vi-VN")} sao
-                </option>
-              ))}
-            </select>
-          </label>
+          <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+            <span style={{ fontWeight: 500 }}>Ngân sách / người</span>
+            <CustomSelect
+              variant="form"
+              ariaLabel="Ngân sách trên mỗi người"
+              value={String(f.budget)}
+              onChange={(val) => setFilters({ ...f, budget: Number(val) })}
+              options={[
+                { value: "0", label: "Tất cả" },
+                ...[100, 150, 200, 300, 500].map((n) => ({
+                  value: String(n),
+                  label: `Đến ${n} THB`,
+                })),
+              ]}
+            />
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+            <span style={{ fontWeight: 500 }}>Khoảng cách</span>
+            <CustomSelect
+              variant="form"
+              ariaLabel="Khoảng cách tối đa"
+              value={String(f.radius)}
+              onChange={(val) => setFilters({ ...f, radius: Number(val) })}
+              options={[
+                { value: "0", label: "Tất cả" },
+                ...[1, 2, 3, 5, 10, 20].map((n) => ({
+                  value: String(n),
+                  label: `Trong ${n} km`,
+                })),
+              ]}
+            />
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+            <span style={{ fontWeight: 500 }}>Tính từ mốc</span>
+            <CustomSelect
+              variant="form"
+              ariaLabel="Tính khoảng cách từ mốc"
+              value={String(destinations.find((d) => d.point === origin)?.id ?? 0)}
+              onChange={(val) => setFilters({ ...f, location: undefined, origin: Number(val) })}
+              options={[
+                ...(f.location ? [{ value: "0", label: "Vị trí của bạn" }] : []),
+                ...destinations
+                  .filter((d) => d.point)
+                  .map((d) => ({ value: String(d.id), label: d.point!.label })),
+              ]}
+            />
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+            <span style={{ fontWeight: 500 }}>Thời điểm nên đi</span>
+            <CustomSelect
+              variant="form"
+              ariaLabel="Thời điểm nên đi"
+              value={f.period}
+              onChange={(val) => setFilters({ ...f, period: val })}
+              options={[
+                { value: "", label: "Cả ngày" },
+                ...["Sáng", "Chiều", "Tối"].map((p) => ({ value: p, label: p })),
+              ]}
+            />
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+            <span style={{ fontWeight: 500 }}>Đánh giá</span>
+            <CustomSelect
+              variant="form"
+              ariaLabel="Mức đánh giá"
+              value={String(f.rating)}
+              onChange={(val) => setFilters({ ...f, rating: Number(val) })}
+              options={[
+                { value: "0", label: "Tất cả" },
+                ...[3, 4, 4.5, 5].map((n) => ({
+                  value: String(n),
+                  label: `Từ ${n.toLocaleString("vi-VN")} sao`,
+                })),
+              ]}
+            />
+          </div>
         </div>
         <div className="row" role="group" aria-label="Sở thích du lịch">
           <strong>Sở thích</strong>

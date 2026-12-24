@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Calendar, Compass, MapPin, Send, Users } from "lucide-react";
+import NumericStepper from "@/components/NumericStepper";
 import { useComboCms } from "@/context/ComboCmsContext";
 import { COMBO_TYPE_META, ComboType } from "@/types/combo";
 
@@ -236,50 +237,26 @@ export default function ComboSearchBar({ isReady = true }: { isReady?: boolean }
             <div className="guest-title">Người lớn</div>
             <div className="guest-sub">Từ 12 tuổi trở lên</div>
           </div>
-          <div className="stepper">
-            <button
-              type="button"
-              className="stepper-btn clickable"
-              disabled={adults <= 1}
-              onClick={() => setAdults((v) => Math.max(1, v - 1))}
-            >
-              −
-            </button>
-            <span className="stepper-val">{adults}</span>
-            <button
-              type="button"
-              className="stepper-btn clickable"
-              disabled={adults >= 50}
-              onClick={() => setAdults((v) => Math.min(50, v + 1))}
-            >
-              +
-            </button>
-          </div>
+          <NumericStepper
+            ariaLabel="Số người lớn"
+            value={adults}
+            min={1}
+            max={50}
+            onChange={setAdults}
+          />
         </div>
         <div className="guest-row">
           <div>
             <div className="guest-title">Trẻ em</div>
             <div className="guest-sub">2 – 11 tuổi</div>
           </div>
-          <div className="stepper">
-            <button
-              type="button"
-              className="stepper-btn clickable"
-              disabled={children <= 0}
-              onClick={() => setChildren((v) => Math.max(0, v - 1))}
-            >
-              −
-            </button>
-            <span className="stepper-val">{children}</span>
-            <button
-              type="button"
-              className="stepper-btn clickable"
-              disabled={children >= 20}
-              onClick={() => setChildren((v) => Math.min(20, v + 1))}
-            >
-              +
-            </button>
-          </div>
+          <NumericStepper
+            ariaLabel="Số trẻ em"
+            value={children}
+            min={0}
+            max={20}
+            onChange={setChildren}
+          />
         </div>
       </div>
     </div>

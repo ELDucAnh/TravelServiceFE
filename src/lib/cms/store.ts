@@ -39,6 +39,8 @@ const combo = z.object({
       title: z.string(),
       detail: z.string(),
       meals: z.string(),
+      image: z.union([photo, z.literal("")]).optional(),
+      highlights: z.array(z.string().max(400)).max(12).optional(),
     }),
   ),
   hotels: z.array(
@@ -48,6 +50,7 @@ const combo = z.object({
       area: z.string(),
       image: z.union([photo,z.literal("")]),
       note: z.string(),
+      mapUrl: z.string().max(1000).optional(),
     }),
   ),
   departures: z

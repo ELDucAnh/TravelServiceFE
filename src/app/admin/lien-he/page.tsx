@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import { MessageSquareReply, Search, Trash2, X } from "lucide-react";
+import CustomSelect from "@/components/CustomSelect";
 import { useComboCms } from "@/context/ComboCmsContext";
 import {
   CONTACT_STATUS_META,
@@ -187,15 +188,17 @@ export default function AdminContactInboxPage() {
             <form onSubmit={handleSave}>
               <div className="form-group">
                 <label className="form-label">Trạng thái xử lý</label>
-                <select
-                  className="form-input"
+                <CustomSelect
+                  variant="form"
+                  ariaLabel="Trạng thái xử lý yêu cầu"
                   value={nextStatus}
-                  onChange={(e) => setNextStatus(e.target.value as ContactInquiryStatus)}
-                >
-                  <option value="MOI">Mới tiếp nhận</option>
-                  <option value="DANG_XU_LY">Đang xử lý</option>
-                  <option value="DA_PHAN_HOI">Đã phản hồi</option>
-                </select>
+                  onChange={(val) => setNextStatus(val as ContactInquiryStatus)}
+                  options={[
+                    { value: "MOI", label: "Mới tiếp nhận" },
+                    { value: "DANG_XU_LY", label: "Đang xử lý" },
+                    { value: "DA_PHAN_HOI", label: "Đã phản hồi" },
+                  ]}
+                />
               </div>
               <div className="form-group">
                 <label className="form-label">Nội dung phản hồi tới khách hàng</label>

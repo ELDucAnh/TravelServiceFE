@@ -15,6 +15,7 @@ import {
   Users,
 } from "lucide-react";
 import { useComboCms } from "@/context/ComboCmsContext";
+import { formatComboTitle } from "@/data/asiaCombos";
 import {
   COMBO_TYPE_META,
   REGISTRATION_STATUS_META,
@@ -104,7 +105,7 @@ export default function AdminRegistrationDetailPage() {
             <Phone size={14} /> Gọi {reg.phone}
           </a>
           <a
-            href={`mailto:${reg.email}?subject=${encodeURIComponent(`[Krung Travel] Tư vấn đơn ${reg.code} - ${reg.comboTitle}`)}`}
+            href={`mailto:${reg.email}?subject=${encodeURIComponent(`[Krung Travel] Tư vấn đơn ${reg.code} - ${formatComboTitle(reg.comboTitle)}`)}`}
             className="see-all-btn"
             style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}
           >
@@ -209,7 +210,7 @@ export default function AdminRegistrationDetailPage() {
               {combo && (
                 <img
                   src={combo.coverImage}
-                  alt={reg.comboTitle}
+                  alt={formatComboTitle(reg.comboTitle)}
                   style={{ width: "86px", height: "64px", borderRadius: "10px", objectFit: "cover", flexShrink: 0 }}
                 />
               )}
@@ -226,7 +227,7 @@ export default function AdminRegistrationDetailPage() {
                 >
                   {typeMeta.label}
                 </span>
-                <div style={{ fontWeight: 700, fontSize: "16px", marginTop: "4px" }}>{reg.comboTitle}</div>
+                <div style={{ fontWeight: 700, fontSize: "16px", marginTop: "4px" }}>{formatComboTitle(reg.comboTitle)}</div>
                 <Link
                   href={`/combo/${reg.comboSlug}`}
                   target="_blank"

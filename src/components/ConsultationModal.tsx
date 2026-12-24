@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { useKrung } from "@/context/KrungContext";
+import NumericStepper from "@/components/NumericStepper";
 
 export default function ConsultationModal() {
   const {
@@ -215,27 +216,14 @@ export default function ConsultationModal() {
                   <div className="form-label" style={{ marginBottom: "6px" }}>
                     Số người
                   </div>
-                  <div className="stepper">
-                    <button
-                      type="button"
-                      className="stepper-btn clickable"
-                      aria-label="Giảm số người"
-                      disabled={!!consultation.people || groupSize <= 1}
-                      onClick={() => setGroupSize((g) => Math.max(1, g - 1))}
-                    >
-                      −
-                    </button>
-                    <span className="stepper-val">{groupSize}</span>
-                    <button
-                      type="button"
-                      className="stepper-btn clickable"
-                      aria-label="Tăng số người"
-                      disabled={!!consultation.people || groupSize >= 20}
-                      onClick={() => setGroupSize((g) => Math.min(20, g + 1))}
-                    >
-                      +
-                    </button>
-                  </div>
+                  <NumericStepper
+                    value={groupSize}
+                    min={1}
+                    max={20}
+                    disabled={!!consultation.people}
+                    ariaLabel="Số người"
+                    onChange={setGroupSize}
+                  />
                 </div>
               </div>
 

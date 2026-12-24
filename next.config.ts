@@ -13,6 +13,12 @@ const nextConfig: NextConfig = {
       ? [new URL("/storage/v1/object/public/krung-media/**", storage)]
       : [],
   },
+  experimental: {
+    ...(process.env.NEXT_BUILD_CPUS
+      ? { cpus: Number(process.env.NEXT_BUILD_CPUS), staticGenerationMaxConcurrency: 1 }
+      : {}),
+    webpackMemoryOptimizations: true,
+  },
 };
 
 export default nextConfig;

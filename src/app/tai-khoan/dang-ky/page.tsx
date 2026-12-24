@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { useComboCms } from "@/context/ComboCmsContext";
+import { formatComboTitle } from "@/data/asiaCombos";
 import { COMBO_TYPE_META, REGISTRATION_STATUS_META } from "@/types/combo";
 
 export default function MyRegistrationsPage() {
@@ -49,7 +50,7 @@ export default function MyRegistrationsPage() {
                   <tr key={reg.id}>
                     <td style={{ fontWeight: 700 }}>{reg.code}</td>
                     <td>
-                      <div style={{ fontWeight: 600 }}>{reg.comboTitle}</div>
+                      <div style={{ fontWeight: 600 }}>{formatComboTitle(reg.comboTitle)}</div>
                       <div style={{ fontSize: "12px", color: "var(--light-muted)" }}>
                         {COMBO_TYPE_META[reg.comboType].shortLabel}
                       </div>

@@ -2,9 +2,19 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, CheckCircle2, X } from "lucide-react";
+import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, Users, X } from "lucide-react";
+import CustomSelect, { CustomSelectOption } from "@/components/CustomSelect";
+import NumericStepper from "@/components/NumericStepper";
 import { useComboCms } from "@/context/ComboCmsContext";
+import { formatComboTitle } from "@/data/asiaCombos";
 import { COMBO_TYPE_META, ComboRegistration } from "@/types/combo";
+
+const ROOM_OPTIONS: CustomSelectOption[] = [
+  { value: "Phòng đôi giường lớn (King)", label: "Phòng đôi giường lớn (King)" },
+  { value: "Phòng 2 giường đơn (Twin)", label: "Phòng 2 giường đơn (Twin)" },
+  { value: "Phòng thông nhau gia đình", label: "Phòng thông nhau gia đình" },
+  { value: "Ghép phòng cùng đoàn", label: "Ghép phòng cùng đoàn" },
+];
 
 export default function RegistrationModal() {
   const {
@@ -61,6 +71,21 @@ export default function RegistrationModal() {
     setAgreed(false);
   }, [regModalCombo, regModalDate, regGuests, currentUser]);
 
+  const activeSchedule = regModalCombo?.departures.find((d) => d.startDate === departureDate);
+  const totalMainPax = adults + children;
+  const maxSeatsForSelected = regModalCombo
+    ? activeSchedule
+      ? Math.min(regModalCombo.maxPax, activeSchedule.seatsLeft)
+      : regModalCombo.maxPax
+    : 50;
+  const isPaxInvalid = Boolean(
+    regModalCombo &&
+      (!activeSchedule ||
+        totalMainPax > activeSchedule.seatsLeft ||
+        totalMainPax < regModalCombo.minPax ||
+        totalMainPax > regModalCombo.maxPax ||
+        infants > adults)
+  );
   const estimatedVnd = useMemo(() => {
     if (!regModalCombo) return 0;
     const dep = regModalCombo.departures.find((d) => d.startDate === departureDate);
@@ -186,7 +211,7 @@ export default function RegistrationModal() {
                     lineHeight: 1.65,
                   }}
                 >
-                  <div><strong>Combo:</strong> {submittedReg.comboTitle}</div>
+                  <div><strong>Combo:</strong> {formatComboTitle(submittedReg.comboTitle)}</div>
                   <div><strong>Ngày khởi hành:</strong> {submittedReg.departureDate} · {submittedReg.pickupCity}</div>
                   <div>
                     <strong>Số khách:</strong> {submittedReg.adults} người lớn
@@ -237,9 +262,14 @@ export default function RegistrationModal() {
                   <h2 className="section-title" style={{ fontSize: "26px", marginTop: "4px" }}>
                     Đăng Ký Combo Trọn Gói
                   </h2>
-                  <p style={{ fontSize: "13px", color: "var(--muted)", marginTop: "4px" }}>
-                    {regModalCombo.title} ({regModalCombo.days}N{regModalCombo.nights}Đ)
-                  </p>
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "6px", flexWrap: "wrap" }}>
+                    <span style={{ fontSize: "13px", color: "var(--muted)" }}>
+                      {formatComboTitle(regModalCombo.title)}
+                    </span>
+                    <span style={{ fontSize: "11px", fontWeight: 700, padding: "2px 8px", borderRadius: "999px", background: "#f3e6dd", color: "var(--ink)" }}>
+                      {regModalCombo.days} Ngày {regModalCombo.nights} Đêm
+                    </span>
+                  </div>
                 </div>
 
                 {/* Progress Indicator */}
@@ -316,18 +346,13 @@ export default function RegistrationModal() {
                       <label className="form-label" htmlFor="reg-city">
                         Thành phố khởi hành
                       </label>
-                      <select
+                      <CustomSelect
                         id="reg-city"
-                        className="form-input clickable"
+                        ariaLabel="Thành phố khởi hành"
                         value={pickupCity}
-                        onChange={(e) => setPickupCity(e.target.value)}
-                      >
-                        {regModalCombo.departureCities.map((c) => (
-                          <option key={c} value={c}>
-                            {c}
-                          </option>
-                        ))}
-                      </select>
+                        options={regModalCombo.departureCities.map((c) => ({ value: c, label: c }))}
+                        onChange={setPickupCity}
+                      />
                     </div>
 
                     {error && (
@@ -352,74 +377,83 @@ export default function RegistrationModal() {
                         <label className="form-label" htmlFor="reg-date">
                           Ngày khởi hành dự kiến
                         </label>
-                        <select
+                        <CustomSelect
                           id="reg-date"
-                          className="form-input clickable"
+                          ariaLabel="Ngày khởi hành dự kiến"
                           value={departureDate}
-                          onChange={(e) => setDepartureDate(e.target.value)}
-                        >
-                          {regModalCombo.departures.map((d) => (
-                            <option key={d.id} value={d.startDate}>
-                              {d.startDate} (Còn {d.seatsLeft} chỗ)
-                            </option>
-                          ))}
-                          <option value="Linh hoạt theo yêu cầu">Ngày khác (tư vấn riêng)</option>
-                        </select>
+                          options={regModalCombo.departures.map((d) => ({
+                            value: d.startDate,
+                            label: d.startDate,
+                          }))}
+                          onChange={setDepartureDate}
+                        />
+                        {activeSchedule && (
+                          <div
+                            style={{
+                              marginTop: "6px",
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: "5px",
+                              fontSize: "12px",
+                              fontWeight: 600,
+                              color: activeSchedule.seatsLeft <= 4 ? "#c72d3d" : "#197a4f",
+                            }}
+                          >
+                            <Users size={12} />
+                            <span>Còn {activeSchedule.seatsLeft} chỗ trống (Tối đa {maxSeatsForSelected} khách)</span>
+                          </div>
+                        )}
                       </div>
 
                       <div className="form-group">
                         <label className="form-label" htmlFor="reg-room">
                           Ưu tiên loại phòng
                         </label>
-                        <select
+                        <CustomSelect
                           id="reg-room"
-                          className="form-input clickable"
+                          ariaLabel="Ưu tiên loại phòng"
                           value={roomPref}
-                          onChange={(e) => setRoomPref(e.target.value)}
-                        >
-                          <option value="Phòng đôi giường lớn (King)">Phòng đôi giường lớn (King)</option>
-                          <option value="Phòng 2 giường đơn (Twin)">Phòng 2 giường đơn (Twin)</option>
-                          <option value="Phòng thông nhau gia đình">Phòng thông nhau gia đình</option>
-                          <option value="Ghép phòng cùng đoàn">Ghép phòng cùng đoàn</option>
-                        </select>
+                          options={ROOM_OPTIONS}
+                          onChange={setRoomPref}
+                        />
                       </div>
                     </div>
 
-                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "10px" }}>
-                      <div className="form-group">
-                        <label className="form-label" htmlFor="reg-adults">Người lớn</label>
-                        <input
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "10px", marginBottom: "14px" }}>
+                      <div>
+                        <label className="form-label" htmlFor="reg-adults" style={{ display: "block", marginBottom: "6px" }}>Người lớn</label>
+                        <NumericStepper
                           id="reg-adults"
-                          type="number"
+                          ariaLabel="Số người lớn"
+                          value={adults}
                           min={1}
                           max={200}
-                          className="form-input clickable"
-                          value={adults}
-                          onChange={(e) => setAdults(Math.max(1, Number(e.target.value) || 1))}
+                          incDisabled={totalMainPax >= maxSeatsForSelected}
+                          onChange={setAdults}
                         />
                       </div>
-                      <div className="form-group">
-                        <label className="form-label" htmlFor="reg-children">Trẻ em (2–11t)</label>
-                        <input
+                      <div>
+                        <label className="form-label" htmlFor="reg-children" style={{ display: "block", marginBottom: "6px" }}>Trẻ em (2–11t)</label>
+                        <NumericStepper
                           id="reg-children"
-                          type="number"
+                          ariaLabel="Số trẻ em"
+                          value={children}
+                          min={0}
+                          max={100}
+                          incDisabled={totalMainPax >= maxSeatsForSelected}
+                          onChange={setChildren}
+                        />
+                      </div>
+                      <div>
+                        <label className="form-label" htmlFor="reg-infants" style={{ display: "block", marginBottom: "6px" }}>Em bé (&lt;2t)</label>
+                        <NumericStepper
+                          id="reg-infants"
+                          ariaLabel="Số em bé"
+                          value={infants}
                           min={0}
                           max={50}
-                          className="form-input clickable"
-                          value={children}
-                          onChange={(e) => setChildren(Math.max(0, Number(e.target.value) || 0))}
-                        />
-                      </div>
-                      <div className="form-group">
-                        <label className="form-label" htmlFor="reg-infants">Em bé (&lt;2t)</label>
-                        <input
-                          id="reg-infants"
-                          type="number"
-                          min={0}
-                          max={20}
-                          className="form-input clickable"
-                          value={infants}
-                          onChange={(e) => setInfants(Math.max(0, Number(e.target.value) || 0))}
+                          incDisabled={infants >= adults}
+                          onChange={setInfants}
                         />
                       </div>
                     </div>
@@ -486,6 +520,29 @@ export default function RegistrationModal() {
                       />
                     </div>
 
+                    {isPaxInvalid && activeSchedule && (
+                      <div
+                        role="alert"
+                        style={{
+                          padding: "9px 12px",
+                          borderRadius: "10px",
+                          background: "rgba(255, 77, 94, 0.1)",
+                          color: "#c72d3d",
+                          fontSize: "12px",
+                          fontWeight: 600,
+                          marginBottom: "12px",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "6px",
+                        }}
+                      >
+                        <AlertCircle size={14} />
+                        <span>
+                          Số khách ({totalMainPax} người) cần nằm trong mức {regModalCombo.minPax}–{maxSeatsForSelected} chỗ trống; mỗi em bé cần 1 người lớn đi kèm.
+                        </span>
+                      </div>
+                    )}
+
                     <label
                       style={{
                         display: "flex",
@@ -541,7 +598,12 @@ export default function RegistrationModal() {
                         <ArrowLeft size={14} />
                         <span>Quay lại</span>
                       </button>
-                      <button disabled={sending} type="submit" className="btn-primary clickable" style={{ flex: 1 }}>
+                      <button
+                        disabled={sending || isPaxInvalid}
+                        type="submit"
+                        className="btn-primary clickable"
+                        style={{ flex: 1, opacity: sending || isPaxInvalid ? 0.55 : 1 }}
+                      >
                         Xác Nhận Gửi Đăng Ký
                       </button>
                     </div>

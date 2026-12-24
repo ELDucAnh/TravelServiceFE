@@ -1,4 +1,4 @@
-# TravelServiceFE · Krung Travel
+��# TravelServiceFE · Krung Travel
 
 Đồ án SE347 dùng Next.js 15, React 19 và TypeScript. Dùng Node.js 22.18 trở lên
 để chạy kiểm thử trực tiếp từ tệp TypeScript. Đã kiểm tra với Node.js 24.
@@ -148,7 +148,7 @@ không được tự động nhập, sửa hoặc xóa.
 
 Khi ứng dụng đang chạy, có thể kiểm tra trực tiếp hai endpoint.
 
-- [`/api/health`](http://localhost:3000/api/health) dùng chung kiểm tra Supabase bên dưới.
+- [`/api/health`](http://localhost:3000/api/healthdùng chung kiểm tra Supabase bên dưới.
 - [`/api/health/supabase`](http://localhost:3000/api/health/supabase) kiểm tra bảng
   `destinations` và Storage bằng khóa công khai. HTTP 200 khi cả hai truy vấn thành công.
   Khi nhận HTTP 503, kiểm tra hai cờ `database`, `storage`, cấu hình và trạng thái project.
@@ -162,4 +162,4 @@ Khi ứng dụng đang chạy, có thể kiểm tra trực tiếp hai endpoint.
   Route Handler cập nhật phiên cần truyền đối tượng `Headers` và trả các header đó cùng phản hồi.
 - `src/data` chứa nguồn seed và tài nguyên hiển thị. Sửa seed không thay đổi dữ liệu đã nạp.
 - Chạy [check-business.sql](supabase/check-business.sql) trong SQL Editor để thử quyền
-  khách, lịch trình, đặt chỗ, sửa sản phẩm và bản tin. Các bản ghi thử được rollback.
+  khách, lịch trình, đặt chỗ, sửa sản phẩm và bản tin. Các bản ghi thử được rollback.
