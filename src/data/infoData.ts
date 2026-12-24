@@ -1,6 +1,5 @@
-import {
+import type {
   AirlineBaggageRule,
-  ContactInquiry,
   FaqItem,
   InfoArticle,
   PolicyItem,
@@ -440,7 +439,7 @@ export const SEED_FAQS: FaqItem[] = [
     category: "CHUYEN_BAY",
     question: "Khi gửi form đặt giữ chỗ chuyến bay, tôi có phải thanh toán online ngay không?",
     answer:
-      "Không. Bạn chỉ cần điền thông tin hành khách và chọn chuyến bay trên trang /chuyen-bay để hệ thống tạo mã giữ chỗ (PNR). Trong vòng 15 phút, chuyên viên vé máy bay sẽ kiểm tra hạng ghế chính xác, gửi xác nhận giá cuối cùng và hướng dẫn thanh toán xuất vé.",
+      "Bạn nhận mã đơn Krung Travel sau khi gửi yêu cầu. Chỗ chỉ được xác nhận khi nhân viên kiểm tra lịch và số ghế. Nếu hãng cấp mã đặt chỗ (PNR), nhân viên sẽ cập nhật mã này trong chi tiết đơn chuyến bay.",
   },
   {
     id: "faq-3",
@@ -511,39 +510,5 @@ export const SEED_FAQS: FaqItem[] = [
     question: "Tôi xem lại Combo đã lưu, Chuyến bay đã đặt và trạng thái xử lý ở đâu?",
     answer:
       "Sau khi đăng nhập bằng Email hoặc Google, bạn vào mục Tài khoản để theo dõi toàn bộ Combo đã lưu, Đơn đăng ký Combo, Đơn chuyến bay (mã PNR) và nhận thông báo ngay khi tư vấn viên cập nhật trạng thái.",
-  },
-];
-
-export const SEED_CONTACT_INQUIRIES: ContactInquiry[] = [
-  {
-    id: "inq-seed-1",
-    code: "LH-402185",
-    userId: "user-cust-1",
-    fullName: "Nguyễn Minh Anh",
-    phone: "0908 886 246",
-    email: "khach@krungtravel.vn",
-    topic: "Hỗ trợ Visa & Nhập cảnh",
-    message:
-      "Mình muốn hỏi nếu đã có Visa Hàn Quốc còn hạn thì đi Đài Loan tháng 1/2027 có đăng ký E-Visa miễn phí được không?",
-    status: "DA_PHAN_HOI",
-    adminReply:
-      "Chào Minh Anh, hộ chiếu Việt Nam có Visa Hàn Quốc (visa dán, còn hạn hoặc hết hạn trong 10 năm) hoàn toàn đủ điều kiện xin E-Visa Đài Loan miễn phí. Krung Travel hỗ trợ khai miễn phí khi bạn đặt vé hoặc combo nhé!",
-    createdAt: "2026-12-13T09:10:00.000Z",
-    updatedAt: "2026-12-13T09:40:00.000Z",
-  },
-  {
-    id: "inq-seed-2",
-    code: "LH-519042",
-    userId: null,
-    fullName: "Lê Hoàng Nam",
-    phone: "0934 555 219",
-    email: "hoangnam.corp@techvn.com",
-    topic: "Đặt vé máy bay đoàn / Doanh nghiệp",
-    message:
-      "Công ty mình cần đặt 25 vé khứ hồi SGN - SIN bay Singapore Airlines vào giữa tháng 1/2027 và cần xuất hóa đơn VAT, nhờ tư vấn báo giá đoàn.",
-    status: "MOI",
-    adminReply: "",
-    createdAt: "2026-12-15T16:45:00.000Z",
-    updatedAt: "2026-12-15T16:45:00.000Z",
   },
 ];

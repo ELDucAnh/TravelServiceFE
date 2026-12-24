@@ -1,5 +1,6 @@
 "use client";
 
+import { sendTravel, useWorkspace } from "./Workspace";
 import { Feedback, type Notice, type NoticeKind } from "@/components/Feedback";
 import { defaults, discover, type Filters, type SortMode } from "@/lib/places";
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
@@ -49,7 +50,7 @@ interface KrungContextValue {
   setFilters: React.Dispatch<React.SetStateAction<Filters>>;
   discovery: ReturnType<typeof discover>;
 
-  // Visitor wishlist (saved itinerary), likes & ratings (persisted to SQLite + localStorage)
+  // Visitor wishlist (saved itinerary), likes & ratings
   likedIds: number[];
   toggleLike: (id: number) => Promise<void>;
   scores: Record<number, number>;
@@ -84,7 +85,7 @@ interface KrungContextValue {
     groupSize: number;
     note: string;
   }) => Promise<TravelInquiry | null>;
-  removeLocalInquiry: (id: string) => void;
+  removeInquiry: (id: string) => void;
 
   consultModalOpen: boolean;
   consultSubject: string;
@@ -162,28 +163,12 @@ export function KrungProvider({
 
   const [notice, setNotice] = useState<Notice | null>(null);
 
-  const [hydrated, setHydrated] = useState(false);
-  // Hydrate personal visitor wishlist & submitted inquiry log from localStorage
+  const { data: workspace } = useWorkspace();
   useEffect(() => {
-    try {
-      const savedLikes = localStorage.getItem("krung_saved_dests_v2");
-      if (savedLikes) {
-        const ids: unknown = JSON.parse(savedLikes);
-        if (Array.isArray(ids)) setLikedIds(ids.filter((id) => Number.isInteger(id)));
-      }
-      const savedInq = localStorage.getItem("krung_my_inquiries_v2");
-      if (savedInq) {
-        const receipts = (JSON.parse(savedInq) as TravelInquiry[])
-          .filter((row) => typeof row?.id === "string" && typeof row.title === "string")
-          .map(receipt);
-        setInquiries(receipts);
-      }
-    } catch {
-      // Storage is optional for anonymous visitors.
-    } finally {
-      setHydrated(true);
-    }
-  }, []);
+    setLikedIds(workspace.likedIds);
+    setScores(workspace.scores);
+    setInquiries(workspace.receipts);
+  },[workspace]);
 
   const showToast = useCallback((message: string, kind: NoticeKind = "success") => {
     setNotice({ message, kind });
@@ -247,25 +232,6 @@ export function KrungProvider({
 
   const toggleLike = (id: number) => engage(id, likedIds.includes(id) ? "unlike" : "like");
   const markRated = (id: number, score: number) => engage(id, "rate", score);
-
-  useEffect(() => {
-    if (!hydrated) return;
-    try {
-      localStorage.setItem("krung_saved_dests_v2", JSON.stringify(likedIds));
-    } catch {
-      showToast("Trình duyệt không lưu được dữ liệu cá nhân.", "error");
-    }
-  }, [hydrated, likedIds, showToast]);
-
-  useEffect(() => {
-    if (!hydrated) return;
-    try {
-      localStorage.setItem("krung_my_inquiries_v2", JSON.stringify(inquiries));
-    } catch {
-      if (inquiries.length)
-        showToast("Không thể lưu lịch sử tư vấn trên trình duyệt này.", "error");
-    }
-  }, [inquiries, hydrated, showToast]);
 
   const receiptIds = inquiries
     .map((i) => i.id)
@@ -364,8 +330,10 @@ export function KrungProvider({
     [showToast],
   );
 
-  const removeLocalInquiry = useCallback(
-    (id: string) => {
+  const removeInquiry = useCallback(
+    async (id: string) => {
+      try { await sendTravel({op:"dismiss",id}); }
+      catch { showToast("Chưa thể ẩn yêu cầu.","error"); return; }
       setInquiries((prev) => prev.filter((i) => i.id !== id));
       showToast("Đã xóa khỏi nhật ký cá nhân.");
     },
@@ -483,7 +451,7 @@ export function KrungProvider({
         closeArticleModal,
         inquiries,
         submitInquiry,
-        removeLocalInquiry,
+        removeInquiry,
         consultModalOpen,
         consultSubject,
         openConsultModal,

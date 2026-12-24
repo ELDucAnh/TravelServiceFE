@@ -18,6 +18,7 @@ export interface MapPoint {
 }
 
 export interface Destination {
+  visit?: (typeof import("@/data/visits").visits)[string];
   point?: MapPoint | null;
   id: number;
   slug: string;

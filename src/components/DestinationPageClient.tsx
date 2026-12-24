@@ -75,7 +75,7 @@ export default function DestinationPageClient({
       <div className="detail-layout">
         <div>
           <div className="detail-main-photo is-landed">
-            <TravelPhoto src={displayedPhoto} alt={liveDest.name} style={{ opacity: 1 }} />
+            <TravelPhoto sizes="(max-width: 960px) 100vw, 960px" fetchPriority="high" src={displayedPhoto} alt={liveDest.name} style={{ opacity: 1 }} />
             <button
               type="button"
               className={`heart-btn clickable ${isLiked ? "is-liked" : ""}`}
@@ -132,7 +132,7 @@ export default function DestinationPageClient({
                         : undefined
                     }
                   >
-                    <TravelPhoto src={thumb.url} alt={thumb.alt} />
+                    <TravelPhoto sizes="96px" src={thumb.url} alt={thumb.alt} />
                   </button>
                 );
               })}

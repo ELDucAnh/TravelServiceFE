@@ -6,8 +6,8 @@ import { CheckCircle2, Clock, Mail, MapPin, Phone, Plane } from "lucide-react";
 import CustomCursor from "@/components/CustomCursor";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
-import RegistrationModal from "@/components/RegistrationModal";
-import FlightBookingModal from "@/components/FlightBookingModal";
+import BookingDialogs from "@/components/BookingDialogs";
+import { useContent } from "@/context/ContentContext";
 import { useComboCms } from "@/context/ComboCmsContext";
 import { ContactInquiry } from "@/types/info";
 
@@ -21,6 +21,7 @@ const CONTACT_TOPICS = [
 ];
 
 export default function ContactPage() {
+  const { brand } = useContent();
   const { currentUser, publishedCombos, openRegModal, submitContactInquiry } = useComboCms();
 
   const [fullName, setFullName] = useState("");
@@ -28,6 +29,7 @@ export default function ContactPage() {
   const [email, setEmail] = useState("");
   const [topic, setTopic] = useState(CONTACT_TOPICS[0]);
   const [message, setMessage] = useState("");
+  const [sending,setSending]=useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState<ContactInquiry | null>(null);
 
@@ -38,14 +40,17 @@ export default function ContactPage() {
     setEmail((prev) => prev || currentUser.email);
   }, [currentUser]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!fullName.trim() || !phone.trim() || !email.trim() || !message.trim()) {
       setError("Vui lòng điền đầy đủ họ tên, số điện thoại, email và nội dung cần tư vấn.");
       return;
     }
     setError(null);
-    const created = submitContactInquiry({
+    if (sending) return;
+    setSending(true);
+    try {
+    const created = await submitContactInquiry({
       fullName,
       phone,
       email,
@@ -54,6 +59,11 @@ export default function ContactPage() {
     });
     setSubmitted(created);
     setMessage("");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Chưa gửi được yêu cầu.");
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -85,29 +95,22 @@ export default function ContactPage() {
                   <div style={{ display: "flex", gap: "12px", alignItems: "flex-start" }}>
                     <div className="included-icon"><MapPin size={18} /></div>
                     <div>
-                      <strong style={{ color: "var(--ink)" }}>Văn phòng TP. Hồ Chí Minh</strong>
-                      <div>Tầng 8, Tòa nhà Saigon Centre, 65 Lê Lợi, Quận 1</div>
-                    </div>
-                  </div>
-                  <div style={{ display: "flex", gap: "12px", alignItems: "flex-start" }}>
-                    <div className="included-icon"><MapPin size={18} /></div>
-                    <div>
-                      <strong style={{ color: "var(--ink)" }}>Văn phòng Bangkok</strong>
-                      <div>128 Charoen Krung Rd, Khlong San, Bangkok 10600</div>
+                      <strong style={{ color: "var(--ink)" }}>Địa chỉ văn phòng</strong>
+                      <div>{brand?.officeAddress}</div>
                     </div>
                   </div>
                   <div style={{ display: "flex", gap: "12px", alignItems: "flex-start" }}>
                     <div className="included-icon"><Phone size={18} /></div>
                     <div>
                       <strong style={{ color: "var(--ink)" }}>Hotline đặt vé &amp; hỗ trợ khẩn cấp</strong>
-                      <div><a href="tel:19006888" className="clickable" style={{ color: "var(--orange)", fontWeight: 700 }}>1900 6888</a> (Nhánh 1: Vé máy bay · Nhánh 2: Combo)</div>
+                      <div><a href={brand && "tel:" + brand.contactPhone.replace(/\s/g, "") || undefined} className="clickable" style={{ color: "var(--orange)", fontWeight: 700 }}>{brand?.contactPhone}</a> (Nhánh 1: Vé máy bay · Nhánh 2: Combo)</div>
                     </div>
                   </div>
                   <div style={{ display: "flex", gap: "12px", alignItems: "flex-start" }}>
                     <div className="included-icon"><Mail size={18} /></div>
                     <div>
                       <strong style={{ color: "var(--ink)" }}>Email hỗ trợ</strong>
-                      <div><a href="mailto:hello@krungtravel.vn" className="clickable">hello@krungtravel.vn</a></div>
+                      <div><a href={brand ? "mailto:" + brand.contactEmail : undefined} className="clickable">{brand?.contactEmail}</a></div>
                     </div>
                   </div>
                   <div style={{ display: "flex", gap: "12px", alignItems: "flex-start" }}>
@@ -257,7 +260,7 @@ export default function ContactPage() {
                     </p>
                   )}
 
-                  <button type="submit" className="btn-primary clickable">
+                  <button disabled={sending} type="submit" className="btn-primary clickable">
                     Gửi Yêu Cầu Tư Vấn
                   </button>
                 </form>
@@ -267,8 +270,7 @@ export default function ContactPage() {
         </div>
       </main>
       <SiteFooter />
-      <RegistrationModal />
-      <FlightBookingModal />
+      <BookingDialogs />
     </>
   );
 }

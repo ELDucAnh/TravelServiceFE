@@ -1,6 +1,7 @@
+import type { BookingProgress } from "./booking";
 export type ComboType = "CA_NHAN" | "GIA_DINH" | "DOAN" | "HONEYMOON" | "CAO_CAP";
 
-export type RegistrationStatus = "MOI" | "DA_LIEN_HE" | "DA_XAC_NHAN" | "HUY";
+export type RegistrationStatus = "MOI" | "DA_LIEN_HE" | "DA_XAC_NHAN" | "HOAN_THANH" | "HUY";
 
 export interface AsiaDestination {
   id: string;
@@ -18,6 +19,7 @@ export interface ComboDeparture {
   id: string;
   startDate: string; // YYYY-MM-DD
   seatsLeft: number;
+  capacity?: number;
   priceAdult: number; // VND
   priceChild: number; // VND
 }
@@ -65,19 +67,18 @@ export interface ComboPackage {
   departures: ComboDeparture[];
 }
 
-export interface MockUser {
+export interface CmsUser {
   id: string;
   name: string;
   email: string;
   phone: string;
-  password: string;
   avatar: string;
-  provider: "credentials" | "google";
-  role: "CUSTOMER" | "ADMIN";
+  provider: "credentials" | "google" | null;
+  role: "CUSTOMER" | "STAFF" | "ADMIN";
   createdAt: string;
 }
 
-export interface ComboRegistration {
+export interface ComboRegistration extends BookingProgress {
   id: string;
   code: string;
   userId: string | null;
@@ -164,6 +165,7 @@ export const REGISTRATION_STATUS_META: Record<
 > = {
   MOI: { label: "Mới tiếp nhận", bg: "rgba(243, 148, 25, 0.15)", color: "#b56506" },
   DA_LIEN_HE: { label: "Đã liên hệ tư vấn", bg: "rgba(59, 130, 246, 0.14)", color: "#1d4ed8" },
+  HOAN_THANH: { label: "Đã hoàn thành", bg: "#dcf5f2", color: "#165f60" },
   DA_XAC_NHAN: { label: "Đã xác nhận giữ chỗ", bg: "rgba(35, 155, 102, 0.15)", color: "#197a4f" },
   HUY: { label: "Đã huỷ", bg: "rgba(255, 77, 94, 0.14)", color: "#c93b47" },
 };

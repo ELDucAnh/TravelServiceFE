@@ -1,9 +1,8 @@
-import { visits } from "@/data/visits";
 import type { Destination } from "@/types/krung";
 import { Clock, Ticket, ExternalLink, Bus, Utensils, MapPin } from "lucide-react";
 
 export default function VisitGuide({ place }: { place: Destination }) {
-  const visit = visits[place.slug];
+  const visit = place.visit;
   const target = (visit?.stop.split(" · ")[0] ?? place.name) + ", Bangkok, Thailand";
   const maps = "https://www.google.com/maps/";
   const find = (q: string) => maps + "search/?api=1&query=" + encodeURIComponent(q);

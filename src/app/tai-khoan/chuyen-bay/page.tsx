@@ -1,4 +1,5 @@
 "use client";
+import { BookingProgress } from "@/components/BookingProgress";
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
@@ -14,14 +15,14 @@ import {
 export default function MyFlightsPage() {
   const {
     currentUser,
-    flights,
+    publishedFlights: flights,
     savedFlightIds,
     myFlightBookings,
     formatMoney,
   } = useComboCms();
 
   const [activeTab, setActiveTab] = useState<"bookings" | "saved">(
-    currentUser ? "bookings" : "saved"
+    currentUser || myFlightBookings.length ? "bookings" : "saved"
   );
   const [expandedId, setExpandedId] = useState<string | null>(
     myFlightBookings[0]?.id || null
@@ -39,7 +40,7 @@ export default function MyFlightsPage() {
           Chuyến Bay Của Tôi
         </h1>
         <p style={{ fontSize: "14px", color: "var(--muted)", marginTop: "6px" }}>
-          Theo dõi mã giữ chỗ PNR, phản hồi xuất vé từ chuyên viên Krung Travel và xem lại các chuyến bay bạn đã lưu.
+          Theo dõi mã đơn, mã PNR do hãng cấp, phản hồi xuất vé từ chuyên viên Krung Travel và xem lại các chuyến bay bạn đã lưu.
         </p>
 
         <div style={{ display: "flex", gap: "10px", marginTop: "16px", flexWrap: "wrap" }}>
@@ -49,7 +50,7 @@ export default function MyFlightsPage() {
             onClick={() => setActiveTab("bookings")}
           >
             <Plane size={14} style={{ marginRight: "6px", display: "inline" }} />
-            Đơn giữ chỗ PNR ({myFlightBookings.length})
+            Đơn chuyến bay ({myFlightBookings.length})
           </button>
           <button
             type="button"
@@ -63,20 +64,7 @@ export default function MyFlightsPage() {
       </div>
 
       {activeTab === "bookings" ? (
-        !currentUser ? (
-          <div className="admin-card" style={{ textAlign: "center", padding: "36px 20px" }}>
-            <p style={{ fontSize: "14.5px", color: "var(--muted)", marginBottom: "16px" }}>
-              Vui lòng đăng nhập để xem lịch sử mã giữ chỗ chuyến bay (PNR) đã liên kết với email của bạn.
-            </p>
-            <Link
-              href="/dang-nhap?next=%2Ftai-khoan%2Fchuyen-bay"
-              className="btn-primary clickable"
-              style={{ display: "inline-flex", alignItems: "center", width: "auto", padding: "0 24px" }}
-            >
-              Đăng nhập ngay
-            </Link>
-          </div>
-        ) : myFlightBookings.length === 0 ? (
+        myFlightBookings.length === 0 ? (
           <div className="dat-cho-empty">
             <p style={{ fontSize: "15px", color: "var(--muted)", marginBottom: "16px" }}>
               Bạn chưa gửi yêu cầu giữ chỗ chuyến bay nào.
@@ -107,7 +95,7 @@ export default function MyFlightsPage() {
                   >
                     <div>
                       <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-                        <strong style={{ fontSize: "15px", color: "var(--orange)" }}>{fb.pnr}</strong>
+                        <strong style={{ fontSize: "15px", color: "var(--orange)" }}>{fb.code}</strong>
                         <span style={{ fontSize: "12px", color: "var(--light-muted)" }}>
                           · {fb.airline} ({fb.flightCode}) · {TRIP_TYPE_META[fb.tripType].shortLabel}
                         </span>
@@ -140,7 +128,7 @@ export default function MyFlightsPage() {
                           color: st.color,
                         }}
                       >
-                        {st.label}
+                        {fb.cancelRequestedAt?"Chờ duyệt hủy":st.label}
                       </span>
                       <button
                         type="button"
@@ -187,7 +175,9 @@ export default function MyFlightsPage() {
                           <strong style={{ color: "var(--ink)" }}>Ghi chú của bạn:</strong> {fb.note}
                         </div>
                       )}
-                      {fb.adminNote && (
+                      {fb.pnr && <p><strong>Mã PNR hãng cấp</strong> · {fb.pnr}</p>}
+                      <div style={{gridColumn:"1 / -1"}}><BookingProgress order={fb} customer/></div>
+                    {fb.adminNote && (
                         <div
                           style={{
                             gridColumn: "1 / -1",

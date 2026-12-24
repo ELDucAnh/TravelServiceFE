@@ -3,7 +3,7 @@ import { useKrung } from "@/context/KrungContext";
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { accountAction, sessionChanged } from "@/lib/account";
 import {
   BookOpen,
   Compass,
@@ -49,7 +49,7 @@ export default function AdminDashboardClient({
   initialSettings: SiteSettings;
   initialInquiries: TravelInquiry[];
 }) {
-  const router = useRouter();
+
   const [activeTab, setActiveTab] = useState<AdminTabKey>("overview");
   const [destinations, setDestinations] = useState(initialDestinations);
   const [articles, setArticles] = useState(initialArticles);
@@ -76,8 +76,9 @@ export default function AdminDashboardClient({
   }, [destinations, articles, inquiries]);
 
   const handleLogout = async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
-    router.refresh();
+    const { error } = await accountAction("logout");
+    if (error) return notify(error);
+    sessionChanged("/dang-nhap");
   };
 
   const handleChangePassword = async (e: React.FormEvent) => {

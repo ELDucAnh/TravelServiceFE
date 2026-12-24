@@ -3,7 +3,6 @@ import { useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Expand, X, Share2 } from "lucide-react";
 import { useKrung } from "@/context/KrungContext";
 import { INTERIOR_THUMBS } from "@/data/krungData";
-import { visits } from "@/data/visits";
 import type { Destination, GalleryPhoto } from "@/types/krung";
 import { TravelPhoto } from "./TravelPhoto";
 
@@ -102,7 +101,7 @@ export function DestinationGallery({
 }) {
   const { articles, experiences, showToast } = useKrung();
   const [fallback, setFallback] = useState("");
-  const exp = experiences.find((e) => e.slug === visits[place.slug]?.experience);
+  const exp = experiences.find((e) => e.slug === place.visit?.experience);
   const article = articles.find(
     (a) =>
       a.relatedDestinationId === place.id ||

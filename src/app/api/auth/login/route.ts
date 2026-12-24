@@ -1,19 +1,17 @@
-import { NextResponse } from "next/server";
-import { authenticateAdmin, setSessionCookie } from "@/lib/auth";
-import { jsonError, parseJsonBody } from "@/lib/api-helpers";
+import { action, credentials, initializeProfile } from "@/lib/auth-routes";
 
-export async function POST(req: Request) {
-  const body = await parseJsonBody<{ username?: string; password?: string }>(req);
-  if (!body?.username || !body?.password) {
-    return jsonError("Vui lòng nhập tên đăng nhập và mật khẩu.", 400);
+export const POST = action(credentials.strict(), async (client, input) => {
+  const { data, error } = await client.auth.signInWithPassword(input);
+  if (error || !data.user) {
+    if (error?.code === "email_not_confirmed") return { error: "Hãy xác nhận email trước khi đăng nhập.", status: 403 };
+    if (error?.status === 429) return { error: "Bạn đã thử quá nhiều lần. Hãy đợi một lát.", status: 429 };
+    if (!error?.status || error.status >= 500) return { error: "Không thể kết nối dịch vụ đăng nhập.", status: 503 };
+    return { error: "Email hoặc mật khẩu chưa đúng.", status: 401 };
   }
-
-  const admin = authenticateAdmin(body.username, body.password);
-  if (!admin) {
-    return jsonError("Tên đăng nhập hoặc mật khẩu không chính xác.", 401);
+  const user = await initializeProfile(client, data.user);
+  if (!user) {
+    await client.auth.signOut({ scope: "local" });
+    return { error: "Không đọc được hồ sơ tài khoản.", status: 503 };
   }
-
-  const response = NextResponse.json({ user: admin });
-  setSessionCookie(response, admin);
-  return response;
-}
+  return { user };
+});

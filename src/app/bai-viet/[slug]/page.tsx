@@ -5,11 +5,8 @@ import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
 import ConsultationModal from "@/components/ConsultationModal";
 import ArticlePageClient from "@/components/ArticlePageClient";
-import {
-  getArticleByIdOrSlug,
-  getDestinationByIdOrSlug,
-  listArticles,
-} from "@/lib/queries";
+import { getDestinationByIdOrSlug } from "@/lib/queries";
+import { readContent } from "@/lib/cms/content";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +16,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const article = getArticleByIdOrSlug(slug, false);
+  const article = (await readContent()).guides.find((a) => a.slug === slug);
   if (!article) {
     return { title: "Không tìm thấy bài viết | Krung Travel" };
   }
@@ -40,16 +37,16 @@ export default async function ArticleDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const article = getArticleByIdOrSlug(slug, false);
+  const article = (await readContent()).guides.find((a) => a.slug === slug);
   if (!article) {
     notFound();
   }
 
   const relatedDest = article.relatedDestinationId
-    ? getDestinationByIdOrSlug(article.relatedDestinationId, false)
+    ? await getDestinationByIdOrSlug(article.relatedDestinationId, false)
     : null;
 
-  const moreArticles = listArticles({ includeUnpublished: false })
+  const moreArticles = (await readContent()).guides
     .filter((a) => a.id !== article.id)
     .slice(0, 3);
 

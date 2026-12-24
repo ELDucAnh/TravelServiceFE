@@ -1,5 +1,6 @@
 "use client";
 
+import { TravelPhoto } from "@/components/TravelPhoto";
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -15,6 +16,7 @@ import {
   User,
   X,
 } from "lucide-react";
+import { useContent } from "@/context/ContentContext";
 import { useComboCms } from "@/context/ComboCmsContext";
 import { COMBO_TYPE_META, ComboType } from "@/types/combo";
 
@@ -23,6 +25,7 @@ type OpenMenu = "combo" | "dest" | "info" | "notif" | "account" | null;
 const COMBO_TYPES_LIST: ComboType[] = ["CA_NHAN", "GIA_DINH", "DOAN", "HONEYMOON", "CAO_CAP"];
 
 export default function Navbar() {
+  const { brand } = useContent();
   const pathname = usePathname();
   const router = useRouter();
   const {
@@ -94,7 +97,7 @@ export default function Navbar() {
         <div className={`utility-topbar${isScrolled ? " is-hidden" : ""}`}>
           <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
             <span style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
-              <Phone size={11} /> Hotline 1900 6888
+              <Phone size={11} /> Hotline {brand?.contactPhone}
             </span>
             <span>Tư vấn miễn phí 8:00 – 22:00 mỗi ngày</span>
           </div>
@@ -240,7 +243,7 @@ export default function Navbar() {
 
           {/* Saved Combos Shortcut */}
           <Link
-            href="/tai-khoan/da-luu"
+            prefetch={false} href="/tai-khoan/da-luu"
             className="notif-btn clickable"
             aria-label={`Combo đã lưu (${savedComboIds.length})`}
           >
@@ -280,7 +283,7 @@ export default function Navbar() {
                   <div className="nav-drop-header">
                     <div className="nav-drop-name">{currentUser.name}</div>
                     <div className="nav-drop-sub">
-                      {currentUser.email} · {currentUser.role === "ADMIN" ? "Quản trị viên" : "Khách hàng"}
+                      {currentUser.email} · {currentUser.role === "ADMIN" ? "Quản trị viên" : currentUser.role === "STAFF" ? "Nhân viên" : "Khách hàng"}
                     </div>
                   </div>
                   <Link href="/tai-khoan" className="nav-drop-item clickable" onClick={() => setOpenMenu(null)}>
@@ -299,12 +302,12 @@ export default function Navbar() {
                       <span className="nav-drop-badge">{myFlightBookings.length + savedFlightIds.length}</span>
                     )}
                   </Link>
-                  <Link href="/admin" className="nav-drop-item clickable" onClick={() => setOpenMenu(null)}>
+                  {currentUser && currentUser.role !== "CUSTOMER" && (<Link href="/admin" className="nav-drop-item clickable" onClick={() => setOpenMenu(null)}>
                     <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
                       <ShieldCheck size={14} style={{ color: "var(--orange)" }} />
-                      Quản trị CMS (Admin)
+                      Quản trị CMS
                     </span>
-                  </Link>
+                  </Link>)}
                   <button
                     type="button"
                     className="nav-drop-item nav-drop-item--accent clickable"
@@ -324,8 +327,10 @@ export default function Navbar() {
                     <div className="nav-drop-name">Tài khoản Krung Travel</div>
                     <div className="nav-drop-sub">Lưu combo &amp; theo dõi đơn đăng ký</div>
                   </div>
+                  <Link href="/tai-khoan/dang-ky" className="nav-drop-item clickable" onClick={()=>setOpenMenu(null)}>Đơn đăng ký combo</Link>
+                  <Link href="/tai-khoan/chuyen-bay" className="nav-drop-item clickable" onClick={()=>setOpenMenu(null)}>Chuyến bay của tôi</Link>
                   <Link href="/dang-nhap" className="nav-drop-item nav-drop-item--accent clickable" onClick={() => setOpenMenu(null)}>
-                    <span>Đăng nhập / Đăng nhập Google</span>
+                    <span>Đăng nhập</span>
                   </Link>
                   <Link href="/dang-ky" className="nav-drop-item clickable" onClick={() => setOpenMenu(null)}>
                     <span>Đăng ký tài khoản mới</span>
@@ -333,9 +338,6 @@ export default function Navbar() {
                   <Link href="/tai-khoan/da-luu" className="nav-drop-item clickable" onClick={() => setOpenMenu(null)}>
                     <span>Combo đã lưu tạm</span>
                     <span className="nav-drop-badge">{savedComboIds.length}</span>
-                  </Link>
-                  <Link href="/admin" className="nav-drop-item clickable" onClick={() => setOpenMenu(null)}>
-                    <span>Trang Quản trị CMS (Admin)</span>
                   </Link>
                 </>
               )}
@@ -404,7 +406,7 @@ export default function Navbar() {
                   onClick={() => setOpenMenu(null)}
                 >
                   <div style={{ aspectRatio: "16/9", overflow: "hidden" }}>
-                    <img
+                    <TravelPhoto sizes="320px"
                       src={featuredCombo.coverImage}
                       alt={featuredCombo.title}
                       style={{ width: "100%", height: "100%", objectFit: "cover" }}
@@ -445,7 +447,7 @@ export default function Navbar() {
                   className="mega-dest-item clickable"
                   onClick={() => setOpenMenu(null)}
                 >
-                  <img src={dest.heroImage} alt={dest.name} className="mega-dest-thumb" />
+                  <TravelPhoto sizes="96px" src={dest.heroImage} alt={dest.name} className="mega-dest-thumb" />
                   <div>
                     <div style={{ fontSize: "14px", fontWeight: 600 }}>{dest.name}</div>
                     <div style={{ fontSize: "12px", color: "var(--light-muted)" }}>
@@ -502,7 +504,7 @@ export default function Navbar() {
                 </Link>
                 <Link href="/lien-he" className="mega-item clickable" onClick={() => setOpenMenu(null)}>
                   <span className="mega-item-title">Liên hệ tư vấn 1-1</span>
-                  <span className="mega-item-sub">Hotline 1900 6888 · Văn phòng TP.HCM &amp; Bangkok</span>
+                  <span className="mega-item-sub">Hotline {brand?.contactPhone} · {brand?.officeAddress}</span>
                 </Link>
               </div>
             </div>
@@ -517,7 +519,7 @@ export default function Navbar() {
                   {publishedFlights.length} Chặng Bay Châu Á Giá Tốt
                 </div>
                 <p style={{ fontSize: "12.5px", color: "var(--muted)", lineHeight: 1.55 }}>
-                  Bay thẳng từ TP.HCM, Hà Nội, Đà Nẵng đi Bangkok, Tokyo, Osaka, Seoul, Singapore, Đài Bắc &amp; Bali — giữ chỗ PNR miễn phí.
+                  Bay thẳng từ TP.HCM, Hà Nội, Đà Nẵng đi Bangkok, Tokyo, Osaka, Seoul, Singapore, Đài Bắc &amp; Bali — gửi yêu cầu đặt chỗ miễn phí.
                 </p>
                 <Link
                   href="/chuyen-bay"
@@ -589,9 +591,9 @@ export default function Navbar() {
               <Link href="/lien-he" className="nav-drop-item clickable" onClick={() => setMobilePopupOpen(false)}>
                 <span>Liên hệ tư vấn</span>
               </Link>
-              <Link href="/admin" className="nav-drop-item clickable" onClick={() => setMobilePopupOpen(false)}>
-                <span>Quản trị CMS (Admin)</span>
-              </Link>
+              {currentUser && currentUser.role !== "CUSTOMER" && (<Link href="/admin" className="nav-drop-item clickable" onClick={() => setMobilePopupOpen(false)}>
+                <span>Quản trị CMS</span>
+              </Link>)}
               {currentUser ? (
                 <button
                   type="button"
@@ -605,7 +607,7 @@ export default function Navbar() {
                 </button>
               ) : (
                 <Link href="/dang-nhap" className="btn-primary clickable" style={{ display: "flex", alignItems: "center", justifyContent: "center", marginTop: "8px" }} onClick={() => setMobilePopupOpen(false)}>
-                  Đăng nhập / Đăng nhập Google
+                  Đăng nhập
                 </Link>
               )}
             </div>

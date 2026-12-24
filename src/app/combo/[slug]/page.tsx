@@ -1,5 +1,6 @@
 "use client";
 
+import { TravelPhoto } from "@/components/TravelPhoto";
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -17,8 +18,7 @@ import CustomCursor from "@/components/CustomCursor";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
 import ComboCard from "@/components/ComboCard";
-import RegistrationModal from "@/components/RegistrationModal";
-import FlightBookingModal from "@/components/FlightBookingModal";
+import BookingDialogs from "@/components/BookingDialogs";
 import { useComboCms } from "@/context/ComboCmsContext";
 import { HERO_FALLBACK_PHOTO } from "@/data/asiaCombos";
 import { formatDuration } from "@/data/flightsData";
@@ -36,7 +36,6 @@ const DETAIL_TABS = [
 export default function ComboDetailPage() {
   const params = useParams<{ slug: string }>();
   const {
-    combos,
     publishedCombos,
     publishedFlights,
     destinations,
@@ -49,8 +48,8 @@ export default function ComboDetailPage() {
   } = useComboCms();
 
   const combo = useMemo(
-    () => combos.find((c) => c.slug === params.slug) || publishedCombos[0],
-    [combos, publishedCombos, params.slug]
+    () => publishedCombos.find((c) => c.slug === params.slug),
+    [publishedCombos, params.slug]
   );
 
   const destination = useMemo(
@@ -81,14 +80,14 @@ export default function ComboDetailPage() {
   const [openDayIdx, setOpenDayIdx] = useState<number | null>(0);
   const [lightboxImg, setLightboxImg] = useState<string | null>(null);
 
-  if (!combo) return null;
+  if (!combo) return <main className="page-peach-header">Combo không còn mở bán. <Link href="/combo">Xem các combo khác</Link></main>;
 
   const saved = isComboSaved(combo.id);
   const activeDep = combo.departures.find((d) => d.startDate === selectedDate) || combo.departures[0];
   const adultPrice = activeDep ? activeDep.priceAdult : combo.priceFrom;
   const childPrice = activeDep ? activeDep.priceChild : Math.round(combo.priceFrom * 0.8);
   const estimatedTotal = adults * adultPrice + children * childPrice;
-  const galleryPhotos = combo.gallery.length >= 4 ? combo.gallery.slice(0, 5) : [combo.coverImage, ...combo.gallery];
+  const galleryPhotos = Array.from(new Set([combo.coverImage, ...combo.gallery].filter(Boolean)));
 
   const handleShare = () => {
     if (typeof navigator !== "undefined" && navigator.clipboard) {
@@ -186,21 +185,18 @@ export default function ComboDetailPage() {
           </div>
 
           {/* Gallery 1 large + 4 small */}
-          <div className="combo-gallery-grid">
+          <div className="combo-gallery-grid" style={galleryPhotos.length===1?{gridTemplateColumns:"1fr"}:undefined}>
             <button
               type="button"
               className="combo-gallery-item combo-gallery-item--main clickable"
               onClick={() => setLightboxImg(galleryPhotos[0])}
             >
-              <img
+              <TravelPhoto sizes="(max-width: 768px) 100vw, 60vw" fetchPriority="high"
                 src={galleryPhotos[0] || HERO_FALLBACK_PHOTO}
                 alt={combo.title}
-                onError={(e) => {
-                  e.currentTarget.src = HERO_FALLBACK_PHOTO;
-                }}
               />
             </button>
-            <div className="combo-gallery-side">
+            <div className="combo-gallery-side" style={galleryPhotos.length===1?{display:"none"}:undefined}>
               {galleryPhotos.slice(1, 5).map((imgUrl, idx) => (
                 <button
                   key={`${imgUrl}-${idx}`}
@@ -208,17 +204,15 @@ export default function ComboDetailPage() {
                   className="combo-gallery-item clickable"
                   onClick={() => setLightboxImg(imgUrl)}
                 >
-                  <img
+                  <TravelPhoto sizes="(max-width: 768px) 45vw, 320px"
                     src={imgUrl || HERO_FALLBACK_PHOTO}
                     alt={`${combo.title} ảnh ${idx + 2}`}
-                    onError={(e) => {
-                      e.currentTarget.src = HERO_FALLBACK_PHOTO;
-                    }}
                   />
                 </button>
               ))}
             </div>
           </div>
+          {galleryPhotos.length>5 && <button type="button" className="see-all-btn clickable" style={{marginTop:12}} onClick={()=>setLightboxImg(galleryPhotos[0])}>Xem tất cả {galleryPhotos.length} ảnh</button>}
         </div>
 
         {/* 2-Column Content + Sticky Booking Card */}
@@ -315,7 +309,7 @@ export default function ComboDetailPage() {
                 <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
                   {combo.hotels.map((h) => (
                     <div key={h.name} className="admin-card" style={{ display: "flex", gap: "16px", alignItems: "center", flexWrap: "wrap" }}>
-                      <img
+                      <TravelPhoto sizes="160px"
                         src={h.image || HERO_FALLBACK_PHOTO}
                         alt={h.name}
                         style={{ width: "110px", height: "86px", borderRadius: "12px", objectFit: "cover", flexShrink: 0 }}
@@ -411,7 +405,7 @@ export default function ComboDetailPage() {
                             type="button"
                             className="clickable"
                             style={{ color: "var(--orange)", fontWeight: 700 }}
-                            onClick={() => openFlightModal(fl, { departDate: activeDep?.startDate })}
+                            onClick={() => openFlightModal(fl, { departDate: activeDep?.startDate, adults, children })}
                           >
                             Đặt riêng vé bay →
                           </button>
@@ -448,7 +442,7 @@ export default function ComboDetailPage() {
                               className="exp-btn clickable"
                               onClick={() => {
                                 setSelectedDate(d.startDate);
-                                openRegModal(combo, d.startDate);
+                                openRegModal(combo, d.startDate, {adults,children,infants});
                               }}
                             >
                               Chọn ngày này
@@ -534,9 +528,10 @@ export default function ComboDetailPage() {
                 <button
                   type="button"
                   className="book-now-btn clickable"
-                  onClick={() => openRegModal(combo, activeDep?.startDate)}
+                  disabled={!activeDep}
+                  onClick={() => openRegModal(combo, activeDep?.startDate, {adults,children,infants})}
                 >
-                  Đăng Ký Giữ Chỗ
+                  {activeDep?"Đăng Ký Giữ Chỗ":"Chưa có lịch còn chỗ"}
                 </button>
 
                 <button
@@ -583,18 +578,22 @@ export default function ComboDetailPage() {
             >
               <X size={18} />
             </button>
-            <img
+            <TravelPhoto sizes="(max-width: 960px) 94vw, 920px" fetchPriority="high"
               src={lightboxImg}
               alt="Xem ảnh lớn"
-              style={{ width: "100%", maxHeight: "86vh", borderRadius: "18px", objectFit: "contain", background: "#111" }}
+              style={{ width: "100%", maxHeight: "75vh", borderRadius: "18px", objectFit: "contain", background: "#111" }}
             />
+            {galleryPhotos.length>1 && <div style={{display:"flex",gap:20,justifyContent:"center",padding:12,background:"#211e1d",color:"white"}}>
+              <button type="button" className="clickable" onClick={()=>setLightboxImg(galleryPhotos[(galleryPhotos.indexOf(lightboxImg)+galleryPhotos.length-1)%galleryPhotos.length])}>← Ảnh trước</button>
+              <span aria-live="polite">{galleryPhotos.indexOf(lightboxImg)+1} / {galleryPhotos.length}</span>
+              <button type="button" className="clickable" onClick={()=>setLightboxImg(galleryPhotos[(galleryPhotos.indexOf(lightboxImg)+1)%galleryPhotos.length])}>Ảnh sau →</button>
+            </div>}
           </div>
         </div>
       )}
 
       <SiteFooter />
-      <RegistrationModal />
-      <FlightBookingModal />
+      <BookingDialogs />
     </>
   );
 }

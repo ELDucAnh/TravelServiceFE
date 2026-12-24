@@ -1,0 +1,95 @@
+.kt-dashboard {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:18px;
+  font-size:14px;
+  font-variant-numeric:tabular-nums;
+  --db-amber:#ed8b17;
+  --db-sea:#237779;
+  --db-line:#efe8e3;
+}
+.kt-dashboard h1 { font-size:clamp(24px, 2.3vw, 32px); letter-spacing:-.045em; font-weight:700; }
+.kt-dashboard h2 { display:flex; align-items:center; gap:9px; font-size:16px; font-weight:700; letter-spacing:-.02em; }
+.kt-dashboard p,.db-empty,.db-detail,.db-legend { color:var(--muted); font-size:12px; line-height:1.6; }
+.kt-dashboard h2 + p { margin-top:5px; }
+.kt-dashboard button,.kt-dashboard a { font-weight:600; font-size:13px; }
+.kt-dashboard button:disabled { opacity:.4; cursor:default !important; }
+.kt-dashboard button:focus-visible,.kt-dashboard a:focus-visible { outline:2px solid var(--db-sea); outline-offset:2px; }
+.db-row,.db-actions,.db-dates,.db-dates strong,.db-create,.db-refresh,.db-period,.db-dates button,.db-all,.db-legend,.db-legend span,.db-catalog { display:flex; align-items:center; gap:8px; }
+.db-row,.db-actions,.db-catalog { flex-wrap:wrap; }
+.db-row,.db-catalog { justify-content:space-between; gap:12px; }
+.db-refresh,.db-create { padding:11px 16px; border-radius:12px; background:white; color:var(--ink); }
+.db-create { background:var(--orange); color:#2b1603; }
+.db-create:hover,.db-refresh:hover { box-shadow:0 3px 12px #68390d1c; }
+.db-period { background:#fff; padding:4px; border:1px solid var(--db-line); border-radius:12px; gap:3px; }
+.db-period button { color:var(--muted); padding:7px 16px; border-radius:9px; }
+.db-period button[aria-pressed=true] { color:#fff; background:var(--ink); }
+.db-dates { font-size:13px; flex-wrap:wrap; }
+.db-dates button { background:#fff; padding:8px; border-radius:9px; }
+.db-dates button:not(:disabled):hover,.db-period button[aria-pressed=false]:hover { background:#fff7ef; }
+.db-dates strong { justify-content:center; font-weight:600; min-width:150px; }
+.db-metrics,.db-overview,.db-rankings { display:grid; gap:16px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.db-metrics { grid-template-columns:1fr 1.35fr 1fr 1fr; }
+.db-overview { grid-template-columns:minmax(0,2fr) minmax(270px,1fr); }
+.kt-dashboard .admin-card { min-width:0; padding:20px; border-radius:16px; box-shadow:0 4px 15px #67341408; }
+.db-metric { --accent:#ae5707; --tint:#fff1dc; }
+.db-metric[data-tone=green] { --accent:#146743; --tint:#e2f6ec; }
+.db-metric[data-tone=blue] { --accent:#146078; --tint:#e2f3fa; }
+.db-metric[data-tone=red] { --accent:#ac3b49; --tint:#ffe8eb; }
+.db-metric h2 { font-size:13px; color:var(--muted); font-weight:600; }
+.db-metric svg { background:var(--tint); color:var(--accent); padding:7px; width:30px; height:30px; border-radius:10px; flex-shrink:0; }
+.db-metric strong { display:block; margin:12px 0 3px; font-size:clamp(23px,2.2vw,32px); letter-spacing:-.04em; overflow-wrap:anywhere; }
+.db-metric[data-tone=blue] strong { font-size:clamp(20px,1.8vw,28px); line-height:1.46; }
+.db-chart,.db-pending,.db-ranking { display:flex; flex-direction:column; }
+.db-legend { gap:15px; }
+.db-legend span:before { content:""; width:10px; height:10px; border-radius:3px; background:var(--db-amber); }
+.db-legend span+span:before { background:var(--db-sea); }
+.db-chart-area { flex:1; }
+.db-chart .db-empty { min-height:204px; }
+.db-empty { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; text-align:center; min-height:88px; flex:1; }
+.db-empty svg { color:#af8f79; }
+.db-detail { margin:7px 0 17px; }
+.db-plot { display:flex; height:140px; position:relative; margin:0 8px 36px 36px; }
+.db-tick { position:absolute; left:0; right:0; border-top:1px dashed var(--db-line); }
+.db-tick span,.db-label { position:absolute; color:var(--muted); font-size:11px; font-weight:500; }
+.db-tick span { right:calc(100% + 8px); transform:translateY(-50%); }
+.db-plot button { display:flex; flex:1; align-items:flex-end; justify-content:center; position:relative; min-width:0; }
+.db-plot button[data-active=true] { background:#fff2e37a; }
+.db-label { top:calc(100% + 7px); }
+.db-bar { width:66%; max-width:36px; display:flex; flex-direction:column; overflow:hidden; border-radius:5px 5px 0 0; }
+.db-bar span:first-child { background:var(--db-sea); }
+.db-bar span:last-child { background:var(--db-amber); }
+.db-pending p { margin-bottom:16px; }
+.db-pending a { flex:1; min-height:54px; border-top:1px solid var(--db-line); display:flex; align-items:center; gap:12px; }
+.db-pending b { margin-left:auto; background:#fff1df; color:#944807; padding:5px 10px; border-radius:20px; }
+.db-pending a:hover,.db-catalog a:hover,.db-all,.db-scroll a { color:#a44b00; }
+.db-ranking h2 svg,.db-pending svg:first-child { color:#b45c08; flex-shrink:0; }
+.db-ranking ol { list-style:none; margin-top:9px; }
+.db-ranking li { display:flex; align-items:center; gap:12px; padding:10px 0; font-size:13px; }
+.db-ranking li span { color:var(--muted); font-size:12px; }
+.db-ranking li div { flex:1; min-width:0; overflow-wrap:anywhere; font-weight:500; }
+.db-ranking i { display:block; background:var(--db-amber); border-radius:2px; margin-top:7px; height:4px; }
+.db-ranking + .db-ranking i { background:var(--db-sea); }
+.db-ranking b { font-size:12px; }
+.db-scroll { overflow-x:auto; }
+.db-scroll td { min-width:100px; }
+.db-scroll td:first-child,.db-scroll td:last-child { white-space:nowrap; }
+.db-table-header,.db-all { padding:15px 20px; }
+.db-all { border-top:1px solid var(--db-line); justify-content:flex-end; }
+.db-catalog a { color:var(--muted); font-size:12px; }
+@media(max-width:1180px) {
+  .db-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:760px) {
+  .db-rankings,.db-overview { grid-template-columns:minmax(0,1fr); }
+  .kt-dashboard,.db-metrics { gap:10px; }
+  .kt-dashboard .admin-card { padding:15px; }
+  .db-metric h2 { font-size:12px; align-items:flex-start; flex-direction:column; }
+  .db-metric strong { margin-top:8px; }
+  .db-period button { padding:7px 11px; }
+  .db-dates { gap:5px; font-size:12px; }
+  .db-dates button { padding:6px; }
+  .db-refresh,.db-create { padding:10px 12px; }
+  .admin-body:has(.kt-dashboard) { padding:16px; }
+  .db-chart .db-empty { min-height:130px; }
+}

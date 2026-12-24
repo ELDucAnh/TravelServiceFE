@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { normalize } from "@/lib/places";
 import { TravelPhoto } from "./TravelPhoto";
 import { Compass, MapPin, Search, Send, Check, History, ArrowUpRight } from "lucide-react";
+import { useWorkspace, sendTravel } from "@/context/Workspace";
 import { useKrung } from "@/context/KrungContext";
 import { useRouter } from "next/navigation";
 
@@ -37,19 +38,11 @@ export default function SearchBar({ isReady = true }: { isReady?: boolean }) {
   const router = useRouter();
   const [recent, setRecent] = useState<string[]>([]);
   const [highlight, setHighlight] = useState(-1);
-  const key = "krung-search-history";
-  useEffect(() => {
-    try {
-      const stored: unknown = JSON.parse(localStorage.getItem(key) ?? "[]");
-      if (Array.isArray(stored))
-        setRecent(stored.filter((v) => typeof v === "string" && v.length <= 120).slice(0, 5));
-    } catch {}
-  }, []);
+  const { data } = useWorkspace();
+  useEffect(() => { setRecent(data.recent); },[data.recent]);
   function save(history: string[]) {
     setRecent(history);
-    try {
-      localStorage.setItem(key, JSON.stringify(history));
-    } catch {}
+    void sendTravel({op:"recent",recent:history}).catch(() => setRecent(data.recent));
   }
   const historyMode = !searchQuery.trim() && recent.length > 0;
   const fallback = results.length === 0;
@@ -191,7 +184,10 @@ export default function SearchBar({ isReady = true }: { isReady?: boolean }) {
                     document.getElementById("hint-" + next)?.scrollIntoView({ block: "nearest" }),
                   );
                 }
-                if (e.key === "Enter") menu && highlight >= 0 ? select(highlight) : search();
+                if (e.key === "Enter") {
+                  if (menu && highlight >= 0) select(highlight);
+                  else search();
+                }
               }}
             />
           </div>

@@ -12,7 +12,7 @@ export async function GET(req: Request) {
     const admin = await getAdminSession();
     onlyActive = !admin;
   }
-  return jsonOk({ items: listHeroSlides(onlyActive) });
+  return jsonOk({ items: await listHeroSlides(onlyActive) });
 }
 
 export async function POST(req: Request) {
@@ -36,7 +36,7 @@ export async function POST(req: Request) {
     return jsonError("Vui lòng điền tiêu đề, ảnh nền và nội dung slide.", 400);
   }
 
-  const item = createHeroSlide({
+  const item = await createHeroSlide({
     slideOrder: body.slideOrder ?? 0,
     titleLines: body.titleLines,
     titleVariant: body.titleVariant || "1",

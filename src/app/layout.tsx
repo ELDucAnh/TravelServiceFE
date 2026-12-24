@@ -1,8 +1,18 @@
 import type { Metadata } from "next";
+import { WorkspaceProvider } from "@/context/Workspace";
 import { KrungProvider } from "@/context/KrungContext";
 import { ComboCmsProvider } from "@/context/ComboCmsContext";
+import { readContent } from "@/lib/cms/content";
+import { ContentProvider } from "@/context/ContentContext";
+import { getCurrentUser } from "@/lib/auth";
 import { getPublicContent } from "@/lib/queries";
 import "leaflet/dist/leaflet.css";
+import "@fontsource/be-vietnam-pro/400.css";
+import "@fontsource/be-vietnam-pro/500.css";
+import "@fontsource/be-vietnam-pro/600.css";
+import "@fontsource/be-vietnam-pro/700.css";
+import "@fontsource/be-vietnam-pro/800.css";
+import "@fontsource-variable/cormorant-garamond";
 import "./globals.css";
 import "./travel.css";
 import "./visit.css";
@@ -19,27 +29,26 @@ export const metadata: Metadata = {
     "Nền tảng combo du lịch Châu Á trọn gói & đặt giữ chỗ chuyến bay quốc tế: Thái Lan, Nhật Bản, Hàn Quốc, Singapore, Đài Loan, Bali cùng cẩm nang Visa & hành lý.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const initialContent = getPublicContent();
+  const [currentUser, content, initialContent] = await Promise.all([getCurrentUser(), readContent(), getPublicContent()]);
 
   return (
     <html lang="vi" suppressHydrationWarning>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&family=Cormorant+Garamond:wght@400;500;600;700&display=swap"
-          rel="stylesheet"
-        />
+        <link rel="preconnect" href="https://images.higgs.ai" />
       </head>
       <body suppressHydrationWarning>
+        <WorkspaceProvider>
         <KrungProvider initialContent={initialContent}>
-          <ComboCmsProvider>{children}</ComboCmsProvider>
+          <ContentProvider value={content}>
+            <ComboCmsProvider currentUser={currentUser} content={content}>{children}</ComboCmsProvider>
+          </ContentProvider>
         </KrungProvider>
+        </WorkspaceProvider>
       </body>
     </html>
   );

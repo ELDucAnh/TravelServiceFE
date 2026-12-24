@@ -20,7 +20,7 @@ export async function PATCH(
     return jsonError("Dữ liệu cập nhật không hợp lệ.", 400);
   }
 
-  const updated = updateHeroSlide(numId, body);
+  const updated = await updateHeroSlide(numId, body);
   if (!updated) {
     return jsonError("Không tìm thấy banner.", 404);
   }
@@ -42,7 +42,7 @@ export async function DELETE(
     return jsonError("ID banner không hợp lệ.", 400);
   }
 
-  const deleted = deleteHeroSlide(numId);
+  const deleted = await deleteHeroSlide(numId);
   if (!deleted) {
     return jsonError("Không tìm thấy banner.", 404);
   }

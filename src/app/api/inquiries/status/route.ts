@@ -1,5 +1,5 @@
 import { jsonError, jsonOk, parseJsonBody } from "@/lib/api-helpers";
-import { getDb } from "@/lib/db";
+import { travel, receipt, type Inquiry } from "@/lib/travel";
 
 // Only new, opaque receipt IDs are accepted. Never return contact details.
 export async function POST(req: Request) {
@@ -11,6 +11,7 @@ export async function POST(req: Request) {
   ) {
     return jsonError("Mã yêu cầu không hợp lệ.");
   }
-  const query = getDb().prepare("SELECT id, status FROM inquiries WHERE id = ?");
-  return jsonOk({ items: body.ids.map((id) => query.get(id)).filter(Boolean) });
+  const { receipts } = await travel<{ receipts: Inquiry[] }>("personal");
+  const ids = new Set(body.ids);
+  return jsonOk({ items: receipts.filter((r) => ids.has(r.id)).map((r) => ({ id: r.id, status: receipt(r).status })) });
 }

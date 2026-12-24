@@ -274,8 +274,8 @@ export default function ConsultationModal() {
               )}
 
               <p className="fine">
-                Krung Travel dùng thông tin này để liên hệ tư vấn. Xem trạng thái trong Hành trình
-                trên trình duyệt này.
+                Krung Travel dùng thông tin này để liên hệ tư vấn. Xem trạng thái trong mục Hành trình.
+                Nếu chưa đăng nhập, hãy dùng lại trình duyệt đã gửi yêu cầu.
               </p>
               <button type="submit" className="btn-primary clickable" disabled={submitting}>
                 {submitting ? "Đang gửi..." : "Gửi Yêu Cầu Tư Vấn"}

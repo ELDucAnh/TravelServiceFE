@@ -1,8 +1,9 @@
+import type { BookingProgress } from "./booking";
 export type TripType = "ROUND_TRIP" | "ONE_WAY";
 
 export type CabinClass = "ECONOMY" | "PREMIUM_ECONOMY" | "BUSINESS";
 
-export type FlightBookingStatus = "MOI" | "DA_LIEN_HE" | "DA_XUAT_VE" | "HUY";
+export type FlightBookingStatus = "MOI" | "DA_LIEN_HE" | "DA_XAC_NHAN" | "DA_XUAT_VE" | "HOAN_THANH" | "HUY";
 
 export interface AirportOption {
   code: string;
@@ -50,13 +51,15 @@ export interface FlightItem {
   changeable: boolean;
   fareRules: string[];
   seatsLeft: number;
+  schedules?: { date: string; capacity: number; seatsLeft: number; cabinPrices: Record<CabinClass, number> }[];
   departureDates: string[]; // YYYY-MM-DD
   featured: boolean;
   published: boolean;
   rating: number;
 }
 
-export interface FlightBooking {
+export interface FlightBooking extends BookingProgress {
+  code: string;
   id: string;
   pnr: string;
   userId: string | null;
@@ -124,6 +127,8 @@ export const FLIGHT_BOOKING_STATUS_META: Record<
 > = {
   MOI: { label: "Chờ giữ chỗ", bg: "rgba(243, 148, 25, 0.15)", color: "#b56506" },
   DA_LIEN_HE: { label: "Đã liên hệ xác nhận", bg: "rgba(59, 130, 246, 0.14)", color: "#1d4ed8" },
-  DA_XUAT_VE: { label: "Đã xuất vé (PNR)", bg: "rgba(35, 155, 102, 0.15)", color: "#197a4f" },
+  DA_XAC_NHAN: { label: "Đã xác nhận giữ chỗ", bg: "#e2f6ec", color: "#146743" },
+  HOAN_THANH: { label: "Đã hoàn thành", bg: "#dcf5f2", color: "#165f60" },
+  DA_XUAT_VE: { label: "Đã xuất vé", bg: "rgba(35, 155, 102, 0.15)", color: "#197a4f" },
   HUY: { label: "Đã huỷ", bg: "rgba(255, 77, 94, 0.14)", color: "#c93b47" },
 };

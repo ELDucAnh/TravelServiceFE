@@ -20,7 +20,7 @@ export async function PATCH(
     return jsonError("Dữ liệu cập nhật không hợp lệ.", 400);
   }
 
-  const updated = updateExperience(numId, body);
+  const updated = await updateExperience(numId, body);
   if (!updated) {
     return jsonError("Không tìm thấy trải nghiệm.", 404);
   }
@@ -42,7 +42,7 @@ export async function DELETE(
     return jsonError("ID trải nghiệm không hợp lệ.", 400);
   }
 
-  const deleted = deleteExperience(numId);
+  const deleted = await deleteExperience(numId);
   if (!deleted) {
     return jsonError("Không tìm thấy trải nghiệm.", 404);
   }

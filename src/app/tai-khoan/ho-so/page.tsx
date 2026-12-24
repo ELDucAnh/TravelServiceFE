@@ -1,10 +1,16 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { accountAction } from "@/lib/account";
 import { useComboCms } from "@/context/ComboCmsContext";
 
 export default function ProfilePage() {
-  const { currentUser, updateProfile } = useComboCms();
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [currentPassword, setCurrentPassword] = useState("");
+  const { currentUser } = useComboCms();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -16,10 +22,21 @@ export default function ProfilePage() {
     }
   }, [currentUser]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    updateProfile({ name, phone, newPassword });
-    setNewPassword("");
+    setBusy(true);
+    setMessage("");
+    const result = await accountAction("profile", { name, phone });
+    let feedback = result.error || "Đã lưu hồ sơ.";
+    if (!result.error && newPassword) {
+      const change = await accountAction("password", { currentPassword, newPassword });
+      feedback += " " + (change.error || change.message);
+      setNewPassword("");
+      setCurrentPassword("");
+    }
+    if (!result.error) router.refresh();
+    setBusy(false);
+    setMessage(feedback);
   };
 
   return (
@@ -44,9 +61,14 @@ export default function ProfilePage() {
         </div>
         <div className="form-group">
           <label className="form-label" htmlFor="p-pw">Đổi mật khẩu mới (để trống nếu giữ nguyên)</label>
-          <input id="p-pw" type="password" className="form-input clickable" placeholder="••••••" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
+          <input id="p-pw" autoComplete="new-password" minLength={8} type="password" className="form-input clickable" placeholder="••••••" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
         </div>
-        <button type="submit" className="btn-primary clickable">Lưu Thay Đổi</button>
+        {newPassword && <div className="form-group">
+          <label className="form-label" htmlFor="p-current">Mật khẩu hiện tại</label>
+          <input id="p-current" required autoComplete="current-password" type="password" className="form-input" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} />
+        </div>}
+        {message && <p role="status">{message}</p>}
+        <button disabled={busy} type="submit" className="btn-primary clickable">Lưu Thay Đổi</button>
       </form>
     </div>
   );

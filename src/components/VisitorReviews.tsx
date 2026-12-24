@@ -4,7 +4,7 @@ import { useKrung } from "@/context/KrungContext";
 import { PhotoViewer } from "./PhotoViewer";
 
 type Item = {
-  id: number;
+  id: string;
   mine: number;
   comment: string;
   score: number;

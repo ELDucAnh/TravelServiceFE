@@ -139,7 +139,7 @@ export default function ArticlePageClient({
           >
             <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
               <TravelPhoto
-                src={article.authorAvatar}
+                sizes="64px" src={article.authorAvatar}
                 alt={article.author}
                 style={{ width: "38px", height: "38px", borderRadius: "50%", objectFit: "cover" }}
               />
@@ -168,7 +168,7 @@ export default function ArticlePageClient({
         </div>
 
         <div className="editorial-article-cover">
-          <TravelPhoto src={article.coverUrl} alt={article.title} />
+          <TravelPhoto sizes="(max-width: 960px) 100vw, 960px" fetchPriority="high" src={article.coverUrl} alt={article.title} />
         </div>
 
         <div className="editorial-article-grid">

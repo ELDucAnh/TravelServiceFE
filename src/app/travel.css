@@ -525,9 +525,24 @@ body:has(.hero-fallback) .nav {
     padding: 18px;
   }
 }
+@media (min-width: 1001px) and (max-width: 1440px) {
+  .nav-divider, .nav-visitors { display: none; }
+  .nav-center { gap: clamp(16px, 2vw, 28px); }
+  .nav { padding-inline: clamp(32px, 5vw, 72px); }
+}
+@media (min-width: 1001px) and (max-width: 1160px) {
+  .nav { grid-template-columns: auto 1fr auto; }
+  .nav-right { gap: 6px; }
+}
+@media (max-width: 440px) {
+  .nav-globe { padding-inline: 3px; }
+  .nav-globe svg { display: none; }
+  .nav-logo { font-size: 21px; }
+  .nav-right { gap: 5px; }
+}
 @media (max-width: 370px) {
   .nav-logo {
-    font-size: 21px;
+    font-size: 18px;
   }
   .nav-right {
     gap: 4px;

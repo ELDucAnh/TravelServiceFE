@@ -10,13 +10,9 @@ import {
   FlightBooking,
   TRIP_TYPE_META,
 } from "@/types/flight";
+import { baggageFees, flightTotal } from "@/lib/booking";
 
-const EXTRA_BAGGAGE_OPTIONS = [
-  "Tiêu chuẩn hãng (0₫)",
-  "Mua thêm +15kg / khách (+450.000₫)",
-  "Mua thêm +20kg / khách (+650.000₫)",
-  "Mua thêm +30kg / khách (+950.000₫)",
-];
+const EXTRA_BAGGAGE_OPTIONS = Object.keys(baggageFees);
 
 const SEAT_OPTIONS = [
   "Ngẫu nhiên miễn phí",
@@ -54,27 +50,29 @@ export default function FlightBookingModal() {
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
-  const [passportNumber, setPassportNumber] = useState("");
   const [extraBaggage, setExtraBaggage] = useState(EXTRA_BAGGAGE_OPTIONS[0]);
   const [seatPreference, setSeatPreference] = useState(SEAT_OPTIONS[0]);
   const [mealPreference, setMealPreference] = useState(MEAL_OPTIONS[0]);
   const [note, setNote] = useState("");
-  const [agreed, setAgreed] = useState(true);
+  const [agreed, setAgreed] = useState(false);
+  const requestId = React.useRef("");
+  const [sending,setSending]=useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState<FlightBooking | null>(null);
 
   useEffect(() => {
     if (!flightModalItem) return;
     const initDepart =
-      flightModalOptions.departDate || flightModalItem.departureDates[0] || "2026-12-24";
+      flightModalItem.departureDates.find(date => date === flightModalOptions.departDate) || flightModalItem.departureDates[0] || "";
     const defaultRetDate = (() => {
-      if (flightModalOptions.returnDate) return flightModalOptions.returnDate;
-      const d = new Date(`${initDepart}T00:00:00`);
-      if (Number.isNaN(d.getTime())) return "2026-12-28";
-      d.setDate(d.getDate() + 4);
+      if (flightModalOptions.returnDate && flightModalOptions.returnDate >= initDepart) return flightModalOptions.returnDate;
+      const d = new Date(`${initDepart}T00:00:00Z`);
+      if (Number.isNaN(d.getTime())) return "";
+      d.setUTCDate(d.getUTCDate() + 4);
       return d.toISOString().slice(0, 10);
     })();
 
+    requestId.current = crypto.randomUUID();
     setStep(1);
     setSubmitted(null);
     setError(null);
@@ -87,33 +85,18 @@ export default function FlightBookingModal() {
     setFullName(currentUser?.name || "");
     setPhone(currentUser?.phone || "");
     setEmail(currentUser?.email || "");
-    setPassportNumber("");
     setExtraBaggage(EXTRA_BAGGAGE_OPTIONS[0]);
     setSeatPreference(SEAT_OPTIONS[0]);
     setMealPreference(MEAL_OPTIONS[0]);
     setNote("");
-    setAgreed(true);
+    setAgreed(false);
   }, [flightModalItem, flightModalOptions, currentUser]);
 
   const estimatedTotal = useMemo(() => {
     if (!flightModalItem) return 0;
-    const baseAdult = flightModalItem.cabinPrices[cabinClass] || flightModalItem.cabinPrices.ECONOMY;
-    const baseChild = Math.round(baseAdult * 0.75);
-    const baseInfant = Math.round(baseAdult * 0.1);
-    const bagFee = extraBaggage.includes("+15kg")
-      ? 450000
-      : extraBaggage.includes("+20kg")
-        ? 650000
-        : extraBaggage.includes("+30kg")
-          ? 950000
-          : 0;
-    return (
-      adults * baseAdult +
-      children * baseChild +
-      infants * baseInfant +
-      bagFee * (adults + children)
-    );
-  }, [flightModalItem, cabinClass, adults, children, infants, extraBaggage]);
+    const baseAdult = (flightModalItem.schedules?.find((s)=>s.date===departDate)?.cabinPrices ?? flightModalItem.cabinPrices)[cabinClass];
+    return flightTotal(baseAdult, adults, children, infants, extraBaggage);
+  }, [flightModalItem, departDate, cabinClass, adults, children, infants, extraBaggage]);
 
   if (!flightModalItem) return null;
 
@@ -123,6 +106,14 @@ export default function FlightBookingModal() {
       setError("Vui lòng nhập đầy đủ họ tên, số điện thoại và email liên hệ.");
       return;
     }
+    const day=flightModalItem.schedules?.find((d)=>d.date===departDate);
+    if (!day || !day.cabinPrices[cabinClass] || day.seatsLeft<adults+children) {
+      setError("Lịch bay hoặc hạng vé không còn đủ chỗ. Hãy chọn lại.");
+      return;
+    }
+    if (infants>adults || flightModalItem.tripType==="ROUND_TRIP" && (!returnDate || returnDate<departDate)) {
+      setError("Kiểm tra ngày về và số em bé. Mỗi em bé cần một người lớn đi cùng.");return;
+    }
     if (!departDate) {
       setError("Vui lòng chọn ngày khởi hành.");
       return;
@@ -131,22 +122,27 @@ export default function FlightBookingModal() {
     setStep(2);
   };
 
-  const handleConfirm = (e: React.FormEvent) => {
+  const handleConfirm = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (infants>adults) {setError("Mỗi em bé cần một người lớn đi cùng.");return;}
     if (!agreed) {
       setError("Vui lòng đồng ý với chính sách giữ chỗ chuyến bay của Krung Travel.");
       return;
     }
     setError(null);
-    const created = submitFlightBooking({
+    if (sending) return;
+    setSending(true);
+    try {
+    const created = await submitFlightBooking({
       flight: flightModalItem,
       cabinClass,
       departDate,
       returnDate: flightModalItem.tripType === "ROUND_TRIP" ? returnDate : undefined,
+      requestId:requestId.current,
+      quotedTotal:estimatedTotal,
       fullName,
       phone,
       email,
-      passportNumber,
       adults,
       children,
       infants,
@@ -156,6 +152,11 @@ export default function FlightBookingModal() {
       note,
     });
     setSubmitted(created);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Chưa gửi được yêu cầu.");
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -198,13 +199,13 @@ export default function FlightBookingModal() {
               <CheckCircle2 size={30} />
             </div>
             <h2 className="section-title" style={{ fontSize: "29px" }}>
-              Tạo Mã Giữ Chỗ Thành Công!
+              Đã nhận yêu cầu đặt chỗ
             </h2>
             <p style={{ fontSize: "14px", color: "var(--muted)", marginTop: "8px", lineHeight: 1.6 }}>
-              Mã giữ chỗ (PNR) của bạn là{" "}
-              <strong style={{ color: "var(--orange)", fontSize: "17px" }}>{submitted.pnr}</strong>.
-              Chuyên viên xuất vé sẽ gọi tới số <strong>{submitted.phone}</strong> trong 15 phút để
-              xác nhận hạng ghế &amp; xuất vé điện tử (chưa thu phí online).
+              Mã đơn Krung Travel của bạn là{" "}
+              <strong style={{ color: "var(--orange)", fontSize: "17px" }}>{submitted.code}</strong>.
+              Nhân viên sẽ liên hệ qua <strong>{submitted.phone}</strong> để xác nhận.
+              Mã PNR sẽ hiển thị trong chi tiết đơn khi hãng cấp.
             </p>
 
             <div
@@ -237,8 +238,7 @@ export default function FlightBookingModal() {
             </div>
 
             <div style={{ display: "flex", gap: "10px", marginTop: "22px", flexWrap: "wrap" }}>
-              {currentUser ? (
-                <Link
+                              <Link
                   href="/tai-khoan/chuyen-bay"
                   className="btn-primary clickable"
                   onClick={closeFlightModal}
@@ -246,16 +246,7 @@ export default function FlightBookingModal() {
                 >
                   Xem chuyến bay của tôi
                 </Link>
-              ) : (
-                <Link
-                  href={`/dang-ky?email=${encodeURIComponent(submitted.email)}&name=${encodeURIComponent(submitted.fullName)}&phone=${encodeURIComponent(submitted.phone)}`}
-                  className="btn-primary clickable"
-                  onClick={closeFlightModal}
-                  style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", flex: 1 }}
-                >
-                  Tạo tài khoản theo dõi PNR
-                </Link>
-              )}
+                  {!currentUser && <p style={{flexBasis:"100%",fontSize:13}}>Dùng lại trình duyệt này để xem đơn khách và gửi yêu cầu hủy.</p>}
               <button
                 type="button"
                 className="btn-dark clickable"
@@ -315,13 +306,14 @@ export default function FlightBookingModal() {
                         key={cab}
                         type="button"
                         className={`cabin-option-btn clickable${cabinClass === cab ? " is-active" : ""}`}
+                        disabled={!flightModalItem.schedules?.find(s=>s.date===departDate)?.cabinPrices[cab]}
                         onClick={() => setCabinClass(cab)}
                       >
                         <div style={{ fontSize: "12px", fontWeight: 700, color: "var(--ink)" }}>
                           {CABIN_CLASS_META[cab].shortLabel}
                         </div>
                         <div style={{ fontSize: "13.5px", fontWeight: 800, color: "var(--orange)", marginTop: "3px" }}>
-                          {formatMoney(flightModalItem.cabinPrices[cab])}
+                          {flightModalItem.schedules?.find(s=>s.date===departDate)?.cabinPrices[cab] ? formatMoney((flightModalItem.schedules?.find((s)=>s.date===departDate)?.cabinPrices ?? flightModalItem.cabinPrices)[cab]) : "Không mở bán"}
                         </div>
                       </button>
                     ))}
@@ -337,13 +329,11 @@ export default function FlightBookingModal() {
                 >
                   <div className="form-group">
                     <label className="form-label" htmlFor="fl-depart">Ngày khởi hành *</label>
-                    <input
-                      id="fl-depart"
-                      type="date"
-                      className="form-input clickable"
-                      value={departDate}
-                      onChange={(e) => setDepartDate(e.target.value)}
-                    />
+                    <select id="fl-depart" required className="form-input clickable" value={departDate}
+                      onChange={(e)=>setDepartDate(e.target.value)}>
+                      <option value="">Chọn ngày bay</option>
+                      {flightModalItem.departureDates.map((date)=><option key={date} value={date}>{date} · {flightModalItem.schedules?.find((s)=>s.date===date)?.seatsLeft} chỗ</option>)}
+                    </select>
                   </div>
                   {flightModalItem.tripType === "ROUND_TRIP" && (
                     <div className="form-group">
@@ -352,7 +342,7 @@ export default function FlightBookingModal() {
                         id="fl-return"
                         type="date"
                         className="form-input clickable"
-                        value={returnDate}
+                        required min={departDate} value={returnDate}
                         onChange={(e) => setReturnDate(e.target.value)}
                       />
                     </div>
@@ -442,7 +432,7 @@ export default function FlightBookingModal() {
                 )}
 
                 <button
-                  type="submit"
+                  disabled={sending} type="submit"
                   className="btn-primary clickable"
                   style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "8px" }}
                 >
@@ -453,17 +443,7 @@ export default function FlightBookingModal() {
             ) : (
               <form onSubmit={handleConfirm}>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
-                  <div className="form-group">
-                    <label className="form-label" htmlFor="fl-passport">Số hộ chiếu (không bắt buộc)</label>
-                    <input
-                      id="fl-passport"
-                      type="text"
-                      className="form-input clickable"
-                      placeholder="C1234567 (có thể bổ sung sau)"
-                      value={passportNumber}
-                      onChange={(e) => setPassportNumber(e.target.value)}
-                    />
-                  </div>
+
                   <div className="form-group">
                     <label className="form-label" htmlFor="fl-bag">Hành lý ký gửi thêm</label>
                     <select
@@ -543,7 +523,7 @@ export default function FlightBookingModal() {
                     onChange={(e) => setAgreed(e.target.checked)}
                   />
                   <span>
-                    Tôi đồng ý để Krung Travel giữ chỗ PNR &amp; liên hệ xác nhận xuất vé (chưa thu tiền online).
+                    Tôi đồng ý để Krung Travel tiếp nhận yêu cầu và liên hệ xác nhận đặt chỗ (chưa thu tiền online).
                   </span>
                 </label>
 
@@ -588,7 +568,7 @@ export default function FlightBookingModal() {
                     <ArrowLeft size={14} />
                     <span>Quay lại</span>
                   </button>
-                  <button type="submit" className="btn-primary clickable" style={{ flex: 1 }}>
+                  <button disabled={sending} type="submit" className="btn-primary clickable" style={{ flex: 1 }}>
                     Xác Nhận Giữ Chỗ Chuyến Bay
                   </button>
                 </div>

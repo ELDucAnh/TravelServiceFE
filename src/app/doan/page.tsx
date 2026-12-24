@@ -6,7 +6,7 @@ import CustomCursor from "@/components/CustomCursor";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
 import ComboCard from "@/components/ComboCard";
-import RegistrationModal from "@/components/RegistrationModal";
+import BookingDialogs from "@/components/BookingDialogs";
 import { useComboCms } from "@/context/ComboCmsContext";
 
 export default function GroupMicePage() {
@@ -60,7 +60,7 @@ export default function GroupMicePage() {
       </main>
 
       <SiteFooter />
-      <RegistrationModal />
+      <BookingDialogs />
     </>
   );
 }

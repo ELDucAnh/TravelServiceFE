@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { TravelPhoto } from "@/components/TravelPhoto";
 import { useComboCms } from "@/context/ComboCmsContext";
 import { CLOUD_IMAGE_URL } from "@/data/krungData";
-import { COMBO_HERO_SLIDES } from "@/data/asiaCombos";
+import { useContent } from "@/context/ContentContext";
 import ComboSearchBar from "@/components/ComboSearchBar";
 
 const WIPE_DURATION_MS = 1250;
@@ -14,8 +15,13 @@ function easeInOutCubic(t: number): number {
 }
 
 export function HeroSection() {
+  const { banners } = useContent();
+  const slides = useMemo(() => banners.filter((b) => b.published), [banners]);
+  return <Carousel key={slides.map((s) => s.id + s.photoUrl).join(",")} slides={slides} />;
+}
+
+function Carousel({ slides }: { slides: ReturnType<typeof useContent>["banners"] }) {
   const { regModalCombo } = useComboCms();
-  const slides = COMBO_HERO_SLIDES;
   const railThumbs = useMemo(
     () =>
       slides
@@ -29,6 +35,10 @@ export function HeroSection() {
     [slides],
   );
 
+  // Keep the current photo visible until the requested image is ready.
+  const [prepared, setPrepared] = useState<number | null>(null);
+  const [loaded, setLoaded] = useState<number | null>(null);
+  const waiting = useRef<{ index: number; manual: boolean } | null>(null);
   const [activeSlide, setActiveSlide] = useState(0);
   const [captionSlideIdx, setCaptionSlideIdx] = useState(0);
   const [underSlide, setUnderSlide] = useState<number | null>(null);
@@ -226,7 +236,20 @@ export function HeroSection() {
     (rawIdx: number, fromUser = false) => {
       if (slides.length <= 1) return;
       const nextIdx = ((rawIdx % slides.length) + slides.length) % slides.length;
-      if (nextIdx === activeIdxRef.current) return;
+      if (!fromUser && waiting.current?.manual) return;
+      if (nextIdx === activeIdxRef.current) {
+        waiting.current = null;
+        return;
+      }
+      const image = photoRefs.current[nextIdx]?.querySelector("img");
+      if (!image || !image.complete || !image.naturalWidth) {
+        waiting.current = { index: nextIdx, manual: fromUser };
+        setPrepared(nextIdx);
+        return;
+      }
+      waiting.current = null;
+      setPrepared(null);
+      setLoaded(nextIdx);
 
       if (isTransitioningRef.current) {
         clearTransitionState();
@@ -387,6 +410,15 @@ export function HeroSection() {
     };
   }, [layoutRail]);
 
+  // Warm only the next slide, after the first paint and only while autoplay is active.
+  useEffect(() => {
+    if (paused || reduceMotion || slides.length < 2 || loaded !== activeSlide) return;
+    const timer = window.setTimeout(() => {
+      if (!waiting.current) setPrepared((activeSlide + 1) % slides.length);
+    }, 1500);
+    return () => window.clearTimeout(timer);
+  }, [activeSlide, loaded, paused, reduceMotion, slides.length]);
+
   // Auto-advance timer (paused while detail open or tab hidden)
   useEffect(() => {
     if (slides.length <= 1) return;
@@ -400,7 +432,7 @@ export function HeroSection() {
       }
       clearTransitionState();
     };
-  }, [clearTransitionState, goToSlide, resetAutoAdvance, reduceMotion]);
+  }, [clearTransitionState, goToSlide, resetAutoAdvance, reduceMotion, slides.length]);
 
   // Continuous Ken Burns (+0.0035/s up to 12s) + smooth pointer parallax (±0.6% X, ±0.5% Y)
   useEffect(() => {
@@ -540,7 +572,7 @@ export function HeroSection() {
 
             return (
               <div
-                key={slide.index}
+                key={slide.id}
                 ref={(el) => {
                   slideRefs.current[idx] = el;
                 }}
@@ -551,11 +583,23 @@ export function HeroSection() {
                   ref={(el) => {
                     photoRefs.current[idx] = el;
                   }}
-                  style={{
-                    backgroundImage: `url("${slide.photoUrl}")`,
-                    backgroundPosition: slide.photoPosition,
-                  }}
-                />
+                >
+                  {(idx === activeSlide || idx === underSlide || idx === prepared) && (
+                    <TravelPhoto
+                      src={slide.photoUrl}
+                      alt=""
+                      style={{ objectPosition: slide.photoPosition }}
+                      sizes="(max-width: 960px) 960px, 100vw"
+                      loading="eager"
+                      fetchPriority={idx === activeSlide ? "high" : "low"}
+                      onSettled={() => {
+                        if (idx === activeIdxRef.current) setLoaded(idx);
+                        const pending = waiting.current;
+                        if (pending?.index === idx) goToSlide(idx, pending.manual);
+                      }}
+                    />
+                  )}
+                </div>
                 <div className="slide-tint" />
 
                 {idx === 0 ? (
@@ -615,18 +659,18 @@ export function HeroSection() {
         <div id="mistBand" className="mist-band" ref={mistBandRef} aria-hidden="true" />
 
         <div className="clouds-bottom" ref={cloudsBottomRef} aria-hidden="true">
-          <div
-            className="cloud-copy cloud-copy--back"
-            style={{ backgroundImage: `url("${CLOUD_IMAGE_URL}")` }}
-          />
-          <div
-            className="cloud-copy cloud-copy--front"
-            style={{ backgroundImage: `url("${CLOUD_IMAGE_URL}")` }}
-          />
+          <div className="cloud-copy cloud-copy--back">
+            <TravelPhoto src={CLOUD_IMAGE_URL} sizes="(max-width: 768px) 640px, 960px" loading="eager" alt="" />
+          </div>
+          <div className="cloud-copy cloud-copy--front">
+            <TravelPhoto src={CLOUD_IMAGE_URL} sizes="(max-width: 768px) 640px, 960px" loading="eager" alt="" />
+          </div>
         </div>
 
         <div className="cloud-top" ref={cloudTopRef} aria-hidden="true">
-          <div className="cloud-top-img" style={{ backgroundImage: `url("${CLOUD_IMAGE_URL}")` }} />
+          <div className="cloud-top-img">
+            <TravelPhoto src={CLOUD_IMAGE_URL} sizes="(max-width: 768px) 640px, 960px" loading="eager" alt="" />
+          </div>
         </div>
 
         <div className="hero-bottom-fade" aria-hidden="true" />
@@ -668,7 +712,7 @@ export function HeroSection() {
                   aria-pressed={isActive}
                 >
                   <span className="thumb-img-wrap">
-                    <img src={item.url} alt={item.alt} />
+                    <TravelPhoto sizes="(max-width: 640px) 110px, 164px" src={item.url} alt={item.alt} fetchPriority="low" />
                   </span>
                   <span className="thumb-halo" aria-hidden="true" />
                 </button>

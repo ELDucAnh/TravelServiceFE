@@ -1,13 +1,20 @@
 "use client";
 
+import { TravelPhoto } from "@/components/TravelPhoto";
 import React, { useState } from "react";
 import { Edit, Plus, Trash2, X } from "lucide-react";
 import { useComboCms } from "@/context/ComboCmsContext";
 import { HERO_FALLBACK_PHOTO } from "@/data/asiaCombos";
-import { AsiaDestination } from "@/types/combo";
+import { useContent, useEditor } from "@/context/ContentContext";
+import MediaInput from "@/components/admin/MediaInput";
 
 export default function AdminDestinationsPage() {
-  const { destinations, combos, createDestination, updateDestination, deleteDestination } = useComboCms();
+  const { combos } = useComboCms();
+  const { destinations } = useContent();
+  type AsiaDestination = (typeof destinations)[number];
+  const editor = useEditor();
+  const [uploading, setUploading] = useState(false);
+  const [published, setPublished] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<AsiaDestination | null>(null);
 
@@ -22,6 +29,7 @@ export default function AdminDestinationsPage() {
 
   const openCreate = () => {
     setEditing(null);
+    setPublished(false);
     setName("");
     setSlug("");
     setCountry("");
@@ -35,6 +43,7 @@ export default function AdminDestinationsPage() {
 
   const openEdit = (d: AsiaDestination) => {
     setEditing(d);
+    setPublished(d.published);
     setName(d.name);
     setSlug(d.slug);
     setCountry(d.country);
@@ -46,11 +55,14 @@ export default function AdminDestinationsPage() {
     setModalOpen(true);
   };
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (uploading) return;
     const payload = {
       name: name.trim(),
-      slug: slug.trim() || name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+      slug: (slug.trim() || name).normalize("NFD").toLowerCase().replace(/[\u0300-\u036f]/g, "")
+        .replace(/đ/g, "d").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
+      published,
       country: country.trim(),
       tagline: tagline.trim(),
       description: description.trim(),
@@ -58,9 +70,7 @@ export default function AdminDestinationsPage() {
       bestSeason: bestSeason.trim(),
       featured,
     };
-    if (editing) updateDestination(editing.id, payload);
-    else createDestination(payload);
-    setModalOpen(false);
+    if (await editor.save("destinations", editing, payload)) setModalOpen(false);
   };
 
   return (
@@ -83,6 +93,7 @@ export default function AdminDestinationsPage() {
               <th>Quốc gia</th>
               <th>Mùa đẹp nhất</th>
               <th>Số combo</th>
+              <th>Trạng thái</th>
               <th>Hành động</th>
             </tr>
           </thead>
@@ -93,7 +104,7 @@ export default function AdminDestinationsPage() {
                 <tr key={d.id}>
                   <td>
                     <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                      <img src={d.heroImage} alt={d.name} style={{ width: "56px", height: "42px", borderRadius: "8px", objectFit: "cover" }} />
+                      <TravelPhoto sizes="64px" src={d.heroImage} alt={d.name} style={{ width: "56px", height: "42px", borderRadius: "8px", objectFit: "cover" }} />
                       <div>
                         <div style={{ fontWeight: 700 }}>{d.name}</div>
                         <div style={{ fontSize: "12px", color: "var(--light-muted)" }}>{d.tagline}</div>
@@ -103,12 +114,16 @@ export default function AdminDestinationsPage() {
                   <td>{d.country}</td>
                   <td>{d.bestSeason}</td>
                   <td>{count} combo</td>
+                  <td><button disabled={editor.busy} type="button" onClick={() => editor.publish("destinations", d)}
+                    style={{ color: d.published ? "#167453" : "#a26a18", fontWeight: 600 }}>
+                    {d.published ? "Đang hiện · Ẩn" : "Đang ẩn · Hiện"}
+                  </button></td>
                   <td>
                     <div style={{ display: "flex", gap: "10px" }}>
                       <button type="button" onClick={() => openEdit(d)} style={{ fontWeight: 600, display: "inline-flex", alignItems: "center", gap: "4px" }}>
                         <Edit size={14} /> Sửa
                       </button>
-                      <button type="button" onClick={() => deleteDestination(d.id)} style={{ color: "#c93b47", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                      <button type="button" disabled={editor.busy || count > 0} title={count ? "Điểm đến đang có combo" : "Xóa"} onClick={() => editor.remove("destinations", d, d.name)} style={{ color: "#c93b47", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: "4px" }}>
                         <Trash2 size={14} /> Xóa
                       </button>
                     </div>
@@ -121,9 +136,9 @@ export default function AdminDestinationsPage() {
       </div>
 
       {modalOpen && (
-        <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={() => setModalOpen(false)}>
+        <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={() => !uploading && setModalOpen(false)}>
           <div className="modal-card" style={{ width: "min(520px, 100%)" }} onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="modal-close" onClick={() => setModalOpen(false)}>
+            <button type="button" className="modal-close" onClick={() => !uploading && setModalOpen(false)}>
               <X size={17} />
             </button>
             <h2 className="section-title" style={{ fontSize: "24px", marginBottom: "14px" }}>
@@ -159,14 +174,18 @@ export default function AdminDestinationsPage() {
                 <textarea rows={3} className="form-input" value={description} onChange={(e) => setDescription(e.target.value)} />
               </div>
               <div className="form-group">
-                <label className="form-label">URL Ảnh đại diện</label>
-                <input className="form-input" value={heroImage} onChange={(e) => setHeroImage(e.target.value)} />
+                <label className="form-label">Ảnh đại diện</label>
+                <MediaInput onBusy={setUploading} value={heroImage} onChange={setHeroImage} />
               </div>
               <label style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "13px", marginBottom: "16px" }}>
                 <input type="checkbox" checked={featured} onChange={(e) => setFeatured(e.target.checked)} />
                 <span>Hiển thị ở mục Điểm đến nổi bật trang chủ</span>
               </label>
-              <button type="submit" className="btn-primary">
+              <label style={{ display: "flex", gap: 8, marginBottom: 16 }}>
+                <input type="checkbox" checked={published} onChange={(e) => setPublished(e.target.checked)} />
+                Hiển thị công khai
+              </label>
+              <button disabled={uploading || editor.busy} type="submit" className="btn-primary">
                 {editing ? "Lưu thay đổi" : "Thêm điểm đến"}
               </button>
             </form>

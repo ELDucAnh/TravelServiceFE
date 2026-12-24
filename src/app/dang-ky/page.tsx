@@ -1,44 +1,49 @@
 "use client";
 
+import { TravelPhoto } from "@/components/TravelPhoto";
 import React, { Suspense, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import CustomCursor from "@/components/CustomCursor";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
-import RegistrationModal from "@/components/RegistrationModal";
-import { useComboCms } from "@/context/ComboCmsContext";
+import BookingDialogs from "@/components/BookingDialogs";
+import { accountAction, sessionChanged } from "@/lib/account";
+import GoogleLogin from "@/components/GoogleLogin";
 import { HERO_FALLBACK_PHOTO } from "@/data/asiaCombos";
 
 function RegisterContent() {
-  const router = useRouter();
   const searchParams = useSearchParams();
-  const { registerAccount, loginWithGoogle } = useComboCms();
 
   const [name, setName] = useState(searchParams.get("name") || "");
   const [email, setEmail] = useState(searchParams.get("email") || "");
   const [phone, setPhone] = useState(searchParams.get("phone") || "");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (password.length < 6) {
-      setError("Mật khẩu tối thiểu 6 ký tự.");
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    setMessage("");
+    const result = await accountAction("register", { name, phone, email, password });
+    if (result.user) {
+      sessionChanged("/tai-khoan");
       return;
     }
-    const res = registerAccount({ name, email, phone, password });
-    if (!res.ok) {
-      setError(res.error || "Không thể tạo tài khoản.");
-      return;
-    }
-    router.push("/tai-khoan");
+    setPassword("");
+    setError(result.error || "");
+    setMessage(result.message || "");
+    setBusy(false);
   };
 
   return (
     <main className="auth-split">
       <div style={{ borderRadius: "26px", overflow: "hidden", aspectRatio: "4/3", position: "relative", boxShadow: "0 24px 60px rgba(80,45,35,0.18)" }}>
-        <img src={HERO_FALLBACK_PHOTO} alt="Krung Travel" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+        <TravelPhoto sizes="50vw" src={HERO_FALLBACK_PHOTO} alt="Krung Travel" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
         <div
           style={{
             position: "absolute",
@@ -63,36 +68,10 @@ function RegisterContent() {
       <div className="admin-card" style={{ padding: "34px" }}>
         <h1 className="section-title" style={{ fontSize: "32px" }}>Đăng Ký Tài Khoản</h1>
         <p style={{ fontSize: "13.5px", color: "var(--muted)", marginTop: "6px", marginBottom: "18px" }}>
-          Đồng bộ toàn bộ combo đã lưu và lịch sử form đăng ký đã gửi.
+          Dùng email của bạn để tạo tài khoản và theo dõi đơn đăng ký.
         </p>
 
-        <button
-          type="button"
-          className="see-all-btn clickable"
-          onClick={() => {
-            loginWithGoogle("CUSTOMER");
-            router.push("/tai-khoan");
-          }}
-          style={{
-            width: "100%",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "10px",
-            padding: "11px 18px",
-            background: "#fff",
-            marginBottom: "18px",
-          }}
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
-            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z" />
-            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z" />
-            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z" />
-          </svg>
-          <span style={{ fontWeight: 600 }}>Đăng ký nhanh với Google</span>
-        </button>
-
+        <GoogleLogin />
         <form onSubmit={handleSubmit}>
           <div className="form-group">
             <label className="form-label" htmlFor="reg-name">Họ và tên *</label>
@@ -110,12 +89,15 @@ function RegisterContent() {
           </div>
           <div className="form-group">
             <label className="form-label" htmlFor="reg-pw">Mật khẩu *</label>
-            <input id="reg-pw" type="password" required className="form-input clickable" placeholder="Tối thiểu 6 ký tự" value={password} onChange={(e) => setPassword(e.target.value)} />
+            <input id="reg-pw" type="password" autoComplete="new-password" minLength={8} required className="form-input clickable" placeholder="Tối thiểu 8 ký tự" value={password} onChange={(e) => setPassword(e.target.value)} />
           </div>
 
-          {error && <p style={{ color: "#c93b47", fontSize: "13px", marginBottom: "12px" }}>{error}</p>}
+          {message && <p role="status" style={{ marginBottom: 12 }}>{message}</p>}
+          {error && <p role="alert" style={{ color: "#c93b47", fontSize: "13px", marginBottom: "12px" }}>{error}</p>}
 
-          <button type="submit" className="btn-primary clickable">Tạo Tài Khoản</button>
+          <button type="submit" disabled={busy} className="btn-primary clickable">
+            {busy ? "Đang xử lý…" : "Tạo Tài Khoản"}
+          </button>
         </form>
 
         <p style={{ marginTop: "16px", fontSize: "13.5px", color: "var(--muted)", textAlign: "center" }}>
@@ -138,7 +120,7 @@ export default function RegisterPage() {
         <RegisterContent />
       </Suspense>
       <SiteFooter />
-      <RegistrationModal />
+      <BookingDialogs />
     </>
   );
 }

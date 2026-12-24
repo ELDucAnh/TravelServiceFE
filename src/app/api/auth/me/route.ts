@@ -1,9 +1,5 @@
-import { getAdminSession } from "@/lib/auth";
-import { jsonOk } from "@/lib/api-helpers";
-
-export const dynamic = "force-dynamic";
+import { getCurrentUser } from "@/lib/auth";
 
 export async function GET() {
-  const user = await getAdminSession();
-  return jsonOk({ user });
+  return Response.json({ user: await getCurrentUser() }, { headers: { "Cache-Control": "private, no-store" } });
 }

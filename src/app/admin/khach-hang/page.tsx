@@ -2,15 +2,33 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { Eye, Search, ShieldCheck, User as UserIcon, X } from "lucide-react";
+import { Eye, Search, X } from "lucide-react";
 import { useComboCms } from "@/context/ComboCmsContext";
-import { MockUser, REGISTRATION_STATUS_META } from "@/types/combo";
+import { CmsUser, REGISTRATION_STATUS_META } from "@/types/combo";
 
 export default function AdminCustomersPage() {
-  const { users, registrations, currentUser, updateUserRole, formatMoney } = useComboCms();
+  const { users, registrations, currentUser, notifyToast, formatMoney } = useComboCms();
   const [query, setQuery] = useState("");
-  const [roleFilter, setRoleFilter] = useState<"" | "CUSTOMER" | "ADMIN">("");
-  const [selectedUser, setSelectedUser] = useState<MockUser | null>(null);
+  const [roleFilter, setRoleFilter] = useState<"" | CmsUser["role"]>("");
+  const [selectedUser, setSelectedUser] = useState<CmsUser | null>(null);
+
+  const [busy, setBusy] = useState(false);
+  async function updateRole(user: CmsUser, role: string) {
+    if (!window.confirm(`Đổi vai trò của ${user.name} thành ${role}?`)) return;
+    setBusy(true);
+    try {
+      const response = await fetch("/api/admin/users", {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: user.id, role }),
+      });
+      if (!response.ok) return notifyToast((await response.json()).error);
+      window.location.reload();
+    } catch {
+      notifyToast("Chưa thể cập nhật vai trò.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   const filtered = useMemo(() => {
     return users.filter((u) => {
@@ -29,8 +47,8 @@ export default function AdminCustomersPage() {
     });
   }, [users, roleFilter, query]);
 
-  const getUserRegs = (u: MockUser) =>
-    registrations.filter((r) => r.userId === u.id || r.email.toLowerCase() === u.email.toLowerCase());
+  const getUserRegs = (u: CmsUser) =>
+    registrations.filter((r) => r.userId === u.id);
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
@@ -39,7 +57,7 @@ export default function AdminCustomersPage() {
           Khách Hàng &amp; Tài Khoản ({users.length})
         </h1>
         <p style={{ fontSize: "13.5px", color: "var(--muted)" }}>
-          Quản lý tài khoản khách hàng (Email &amp; Google), lịch sử đăng ký combo và phân quyền quản trị.
+          Xem hồ sơ và lịch sử đăng ký. Chỉ quản trị viên có thể đổi vai trò của tài khoản khác.
         </p>
       </div>
 
@@ -67,10 +85,11 @@ export default function AdminCustomersPage() {
           className="form-input"
           style={{ width: "210px" }}
           value={roleFilter}
-          onChange={(e) => setRoleFilter(e.target.value as "" | "CUSTOMER" | "ADMIN")}
+          onChange={(e) => setRoleFilter(e.target.value as "" | CmsUser["role"])}
         >
           <option value="">Tất cả vai trò</option>
           <option value="CUSTOMER">Khách hàng (CUSTOMER)</option>
+          <option value="STAFF">Nhân viên (STAFF)</option>
           <option value="ADMIN">Quản trị (ADMIN)</option>
         </select>
       </div>
@@ -111,7 +130,7 @@ export default function AdminCustomersPage() {
                     </div>
                   </td>
                   <td>
-                    <div style={{ fontSize: "13px", fontWeight: 600 }}>{u.email}</div>
+                    <div style={{ fontSize: "13px", fontWeight: 600 }}>{u.email || u.id.slice(0, 8)}</div>
                     <div style={{ fontSize: "12px", color: "var(--muted)" }}>{u.phone || "Chưa cập nhật SĐT"}</div>
                   </td>
                   <td>
@@ -125,32 +144,21 @@ export default function AdminCustomersPage() {
                         color: u.provider === "google" ? "#1d4ed8" : "var(--ink)",
                       }}
                     >
-                      {u.provider === "google" ? "Google OAuth" : "Email / Mật khẩu"}
+                      {u.provider === "google" ? "Google OAuth" : u.provider ? "Email / Mật khẩu" : "—"}
                     </span>
                   </td>
                   <td>
                     <strong>{userRegs.length}</strong> đơn
                   </td>
                   <td>
-                    <button
-                      type="button"
-                      disabled={isSelf}
-                      className="filter-pill"
-                      title={isSelf ? "Không thể tự đổi vai trò đang đăng nhập" : "Chuyển đổi vai trò CUSTOMER / ADMIN"}
-                      style={{
-                        opacity: isSelf ? 0.65 : 1,
-                        background: u.role === "ADMIN" ? "rgba(243,148,25,0.15)" : "rgba(29,26,28,0.06)",
-                        color: u.role === "ADMIN" ? "#b56506" : "var(--ink)",
-                        borderColor: "transparent",
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: "5px",
-                      }}
-                      onClick={() => updateUserRole(u.id, u.role === "ADMIN" ? "CUSTOMER" : "ADMIN")}
-                    >
-                      {u.role === "ADMIN" ? <ShieldCheck size={13} /> : <UserIcon size={13} />}
-                      {u.role}
-                    </button>
+                    {currentUser?.role === "ADMIN" && !isSelf ? (
+                      <select className="form-input" aria-label={"Vai trò của " + u.name}
+                        disabled={busy} value={u.role} onChange={(e) => updateRole(u, e.target.value)}>
+                        <option value="CUSTOMER">Khách hàng</option>
+                        <option value="STAFF">Nhân viên</option>
+                        <option value="ADMIN">Quản trị viên</option>
+                      </select>
+                    ) : u.role}
                   </td>
                   <td>
                     <button
@@ -189,7 +197,7 @@ export default function AdminCustomersPage() {
               <div>
                 <h2 className="section-title" style={{ fontSize: "24px" }}>{selectedUser.name}</h2>
                 <div style={{ fontSize: "13.5px", color: "var(--muted)" }}>
-                  {selectedUser.email} · {selectedUser.phone || "Chưa có SĐT"}
+                  {selectedUser.email || selectedUser.id.slice(0, 8)} · {selectedUser.phone || "Chưa có SĐT"}
                 </div>
               </div>
             </div>

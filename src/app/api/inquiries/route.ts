@@ -9,7 +9,7 @@ export async function GET() {
   const { errorResponse } = await requireAdmin();
   if (errorResponse) return errorResponse;
 
-  return jsonOk({ items: listInquiries() });
+  return jsonOk({ items: await listInquiries() });
 }
 
 export async function POST(req: Request) {
@@ -56,7 +56,7 @@ export async function POST(req: Request) {
     return jsonError("Kiểm tra số người (1–20) và độ dài nội dung yêu cầu.");
   }
 
-  const item = createInquiry({
+  const item = await createInquiry({
     type: body.type || "contact",
     title: body.title?.trim() || "Tư vấn hành trình Bangkok",
     subtitle: body.subtitle?.trim() || "Gợi ý lịch trình & điểm đến bản địa",

@@ -1,22 +1,28 @@
 "use client";
 
+import { TravelPhoto } from "@/components/TravelPhoto";
 import React, { useMemo } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { notFound, useParams } from "next/navigation";
 import CustomCursor from "@/components/CustomCursor";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
 import ComboCard from "@/components/ComboCard";
-import RegistrationModal from "@/components/RegistrationModal";
+import BookingDialogs from "@/components/BookingDialogs";
 import { useComboCms } from "@/context/ComboCmsContext";
+import { useKrung } from "@/context/KrungContext";
+import DestinationPageClient from "@/components/DestinationPageClient";
+import ConsultationModal from "@/components/ConsultationModal";
 import { HERO_FALLBACK_PHOTO } from "@/data/asiaCombos";
 
 export default function DestinationDetailPage() {
   const params = useParams<{ slug: string }>();
-  const { destinations, publishedCombos } = useComboCms();
+  const { destinations: places } = useKrung();
+  const place = places.find((item) => item.slug === params.slug);
+  const { destinations, publishedCombos, hydrated } = useComboCms();
 
   const destination = useMemo(
-    () => destinations.find((d) => d.slug === params.slug) || destinations[0],
+    () => destinations.find((d) => d.slug === params.slug),
     [destinations, params.slug]
   );
 
@@ -25,7 +31,24 @@ export default function DestinationDetailPage() {
     [publishedCombos, destination]
   );
 
-  if (!destination) return null;
+  if (place) {
+    return (
+      <>
+        <CustomCursor />
+        <Navbar />
+        <DestinationPageClient
+          destination={place}
+          similarDestinations={places.filter((item) => item.id !== place.id).slice(0, 3)}
+        />
+        <SiteFooter />
+        <ConsultationModal />
+      </>
+    );
+  }
+  if (!destination) {
+    if (!hydrated) return null;
+    notFound();
+  }
 
   return (
     <>
@@ -53,13 +76,10 @@ export default function DestinationDetailPage() {
               <p className="section-sub">{destination.description}</p>
             </div>
             <div style={{ borderRadius: "18px", overflow: "hidden", aspectRatio: "16/10" }}>
-              <img
+              <TravelPhoto sizes="(max-width: 768px) 100vw, 640px" fetchPriority="high"
                 src={destination.heroImage || HERO_FALLBACK_PHOTO}
                 alt={destination.name}
                 style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                onError={(e) => {
-                  e.currentTarget.src = HERO_FALLBACK_PHOTO;
-                }}
               />
             </div>
           </div>
@@ -91,7 +111,7 @@ export default function DestinationDetailPage() {
       </main>
 
       <SiteFooter />
-      <RegistrationModal />
+      <BookingDialogs />
     </>
   );
 }

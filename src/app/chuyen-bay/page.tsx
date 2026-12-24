@@ -1,4 +1,5 @@
 "use client";
+import { scheduledFlight, vietnamDay } from "@/lib/booking";
 
 import React, { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
@@ -17,10 +18,9 @@ import CustomCursor from "@/components/CustomCursor";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
 import FlightCard from "@/components/FlightCard";
-import FlightBookingModal from "@/components/FlightBookingModal";
-import RegistrationModal from "@/components/RegistrationModal";
+import BookingDialogs from "@/components/BookingDialogs";
 import { useComboCms } from "@/context/ComboCmsContext";
-import { DESTINATION_AIRPORTS, ORIGIN_AIRPORTS } from "@/data/flightsData";
+import { useContent } from "@/context/ContentContext";
 import { CABIN_CLASS_META, CabinClass, TripType } from "@/types/flight";
 
 type TimeSlot = "ALL" | "EARLY" | "MORNING" | "AFTERNOON" | "NIGHT";
@@ -54,6 +54,7 @@ function matchTimeSlot(departTime: string, slot: TimeSlot): boolean {
 }
 
 function FlightsCatalogContent() {
+  const { airports: { origins: ORIGIN_AIRPORTS, destinations: DESTINATION_AIRPORTS } } = useContent();
   const searchParams = useSearchParams();
   const { publishedFlights, formatMoney } = useComboCms();
 
@@ -64,8 +65,8 @@ function FlightsCatalogContent() {
   const [tripType, setTripType] = useState<"" | TripType>(initialTrip);
   const [origin, setOrigin] = useState<string>(initialOrigin);
   const [destination, setDestination] = useState<string>(initialDest);
-  const [departDate, setDepartDate] = useState<string>("2026-12-24");
-  const [returnDate, setReturnDate] = useState<string>("2026-12-28");
+  const [departDate, setDepartDate] = useState<string>("");
+  const [returnDate, setReturnDate] = useState<string>("");
   const [adults, setAdults] = useState<number>(2);
   const [children, setChildren] = useState<number>(0);
   const [cabinClass, setCabinClass] = useState<CabinClass>("ECONOMY");
@@ -93,6 +94,7 @@ function FlightsCatalogContent() {
 
   const resetAll = () => {
     setTripType("");
+    setDepartDate(""); setReturnDate(""); setAdults(2); setChildren(0);
     setOrigin("");
     setDestination("");
     setCabinClass("ECONOMY");
@@ -106,7 +108,7 @@ function FlightsCatalogContent() {
   };
 
   const filtered = useMemo(() => {
-    let list = publishedFlights.filter((f) => {
+    let list = publishedFlights.flatMap(f=>scheduledFlight(f,departDate,returnDate,adults+children,cabinClass)).filter((f) => {
       if (tripType && f.tripType !== tripType) return false;
       if (origin && f.outbound.departAirport !== origin) return false;
       if (destination) {
@@ -143,7 +145,7 @@ function FlightsCatalogContent() {
 
     return list;
   }, [
-    publishedFlights,
+    publishedFlights, departDate,returnDate,adults,children,
     tripType,
     origin,
     destination,
@@ -317,7 +319,7 @@ function FlightsCatalogContent() {
             <div>
               <h1 className="section-title">Tra Cứu &amp; Giữ Chỗ Chuyến Bay Châu Á</h1>
               <p className="section-sub">
-                Giá vé đã bao gồm thuế phí &amp; hành lý tiêu chuẩn — giữ chỗ PNR miễn phí, tư vấn viên xác nhận xuất vé trong 15 phút.
+                Chọn ngày đi để xem giá và số ghế còn lại. Ngày về dự kiến sẽ được nhân viên xác nhận với hãng.
               </p>
             </div>
             <Link href="/thong-tin?tab=hanh-ly" className="see-all-btn clickable" style={{ background: "#fff" }}>
@@ -338,7 +340,7 @@ function FlightsCatalogContent() {
                     key={t.key || "all"}
                     type="button"
                     className={`filter-pill clickable${tripType === t.key ? " is-active" : ""}`}
-                    onClick={() => setTripType(t.key)}
+                    onClick={() => {setTripType(t.key); if(t.key==="ONE_WAY")setReturnDate("");}}
                   >
                     {t.label}
                   </button>
@@ -419,8 +421,8 @@ function FlightsCatalogContent() {
                   id="fl-search-depart"
                   type="date"
                   className="form-input clickable"
-                  value={departDate}
-                  onChange={(e) => setDepartDate(e.target.value)}
+                  min={vietnamDay()} value={departDate}
+                  onChange={(e) => {setDepartDate(e.target.value);if(returnDate<e.target.value)setReturnDate("");}}
                 />
               </div>
 
@@ -431,7 +433,7 @@ function FlightsCatalogContent() {
                   type="date"
                   disabled={tripType === "ONE_WAY"}
                   className="form-input clickable"
-                  value={returnDate}
+                  min={departDate||vietnamDay()} value={returnDate}
                   onChange={(e) => setReturnDate(e.target.value)}
                   style={tripType === "ONE_WAY" ? { opacity: 0.5 } : undefined}
                 />
@@ -555,7 +557,7 @@ function FlightsCatalogContent() {
                   <Plane size={34} style={{ color: "var(--orange)", margin: "0 auto 12px" }} />
                   <h2 style={{ fontSize: "20px", fontWeight: 700 }}>Không tìm thấy chuyến bay khớp bộ lọc</h2>
                   <p style={{ fontSize: "14px", color: "var(--muted)", marginTop: "6px", marginBottom: "18px" }}>
-                    Hãy thử nới lỏng điều kiện hãng bay, điểm dừng hoặc khoảng giá để xem thêm hành trình Châu Á.
+                    Hãy kiểm tra ngày đi, ngày về, số khách và hạng ghế hoặc thử một lịch khác.
                   </p>
                   <button
                     type="button"
@@ -604,7 +606,7 @@ function FlightsCatalogContent() {
                     <span className="mega-item-title" style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
                       <ShieldCheck size={15} style={{ color: "var(--orange)" }} /> Chính sách đổi/hoàn &amp; Bảo hiểm
                     </span>
-                    <span className="mega-item-sub">Quy trình giữ chỗ PNR &amp; hỗ trợ đổi ngày bay</span>
+                    <span className="mega-item-sub">Quy trình đặt chỗ &amp; hỗ trợ đổi ngày bay</span>
                   </Link>
                 </div>
               </div>
@@ -648,8 +650,7 @@ function FlightsCatalogContent() {
       )}
 
       <SiteFooter />
-      <RegistrationModal />
-      <FlightBookingModal />
+      <BookingDialogs />
     </>
   );
 }

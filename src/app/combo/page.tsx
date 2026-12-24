@@ -1,5 +1,6 @@
 "use client";
 
+import { TravelPhoto } from "@/components/TravelPhoto";
 import React, { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -8,7 +9,7 @@ import CustomCursor from "@/components/CustomCursor";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
 import ComboCard from "@/components/ComboCard";
-import RegistrationModal from "@/components/RegistrationModal";
+import BookingDialogs from "@/components/BookingDialogs";
 import { useComboCms } from "@/context/ComboCmsContext";
 import { HERO_FALLBACK_PHOTO } from "@/data/asiaCombos";
 import { COMBO_TYPE_META, ComboType } from "@/types/combo";
@@ -316,19 +317,16 @@ function ComboCatalogContent() {
               </div>
             ) : (
               <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
-                {filtered.map((combo) => {
+                {filtered.map((combo, index) => {
                   const dest = destinations.find((d) => d.id === combo.destinationId);
                   const saved = isComboSaved(combo.id);
                   return (
                     <article key={combo.id} className="combo-list-card">
                       <Link href={`/combo/${combo.slug}`} className="clickable" style={{ display: "block", minHeight: "200px" }}>
-                        <img
+                        <TravelPhoto sizes="(max-width: 680px) 100vw, 340px" fetchPriority={index === 0 ? "high" : "auto"}
                           src={combo.coverImage || HERO_FALLBACK_PHOTO}
                           alt={combo.title}
                           style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                          onError={(e) => {
-                            e.currentTarget.src = HERO_FALLBACK_PHOTO;
-                          }}
                         />
                       </Link>
                       <div style={{ padding: "20px 22px", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: "12px" }}>
@@ -388,9 +386,10 @@ function ComboCatalogContent() {
                             <button
                               type="button"
                               className="exp-btn clickable"
+                              disabled={!combo.departures.length}
                               onClick={() => openRegModal(combo)}
                             >
-                              Đăng ký giữ chỗ
+                              {combo.departures.length?"Đăng ký giữ chỗ":"Chưa có lịch còn chỗ"}
                             </button>
                           </div>
                         </div>
@@ -450,7 +449,7 @@ export default function ComboCatalogPage() {
         <ComboCatalogContent />
       </Suspense>
       <SiteFooter />
-      <RegistrationModal />
+      <BookingDialogs />
     </>
   );
 }

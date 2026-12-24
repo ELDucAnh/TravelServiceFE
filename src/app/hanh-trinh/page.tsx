@@ -1,7 +1,7 @@
 "use client";
 import { PageSkeleton, ViewState } from "@/components/ViewState";
 import { TravelPhoto } from "@/components/TravelPhoto";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
@@ -34,7 +34,6 @@ import {
   type Stop,
   type Plan,
 } from "@/lib/trips";
-import { visits } from "@/data/visits";
 import { distance } from "@/lib/places";
 import { downloadTrip, tripDocument } from "@/lib/tripPdf";
 import { Link2, Route, FileDown } from "lucide-react";
@@ -73,14 +72,14 @@ function dayLabel(start: string, index: number) {
 }
 
 function Requests() {
-  const { inquiries, refreshStatus, removeLocalInquiry, openConsultModal } = useKrung();
+  const { inquiries, refreshStatus, removeInquiry, openConsultModal } = useKrung();
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
-  async function refresh() {
+  const refresh = useCallback(async () => {
     setBusy(true);
     setFailed(!(await refreshStatus()));
     setBusy(false);
-  }
+  }, [refreshStatus]);
   useEffect(() => {
     void refresh();
     window.addEventListener("focus", refresh);
@@ -93,7 +92,7 @@ function Requests() {
       window.removeEventListener("online", refresh);
       clearInterval(timer);
     };
-  }, [refreshStatus]);
+  }, [refresh]);
   return (
     <section className="sheet">
       <div className="spread">
@@ -118,7 +117,7 @@ function Requests() {
             </button>
           }
         >
-          Các yêu cầu bạn gửi từ trình duyệt này sẽ xuất hiện ở đây.
+          Các yêu cầu bạn gửi  sẽ xuất hiện ở đây.
         </ViewState>
       )}
       {inquiries.map((item) => (
@@ -136,10 +135,10 @@ function Requests() {
             onClick={() => {
               if (
                 window.confirm(
-                  "Chỉ bỏ khỏi lịch sử trên trình duyệt này? Yêu cầu đã gửi vẫn được xử lý.",
+                  "Chỉ bỏ khỏi lịch sử trong lịch sử cá nhân? Yêu cầu đã gửi vẫn được xử lý.",
                 )
               )
-                removeLocalInquiry(item.id);
+                removeInquiry(item.id);
             }}
           >
             Bỏ khỏi lịch sử
@@ -207,7 +206,7 @@ export default function Itinerary() {
     .sort((a, b) => Number(b.id === target) - Number(a.id === target));
   const ordered = today.map((s) => byId(s.id)).filter((d): d is Destination => !!d);
   const stops = plan.days.flat();
-  const issues = conflicts(plan, (id) => visits[byId(id)?.slug ?? ""]);
+  const issues = conflicts(plan, (id) => byId(id)?.visit);
   const total = plan.extra + stops.reduce((sum, s) => sum + s.cost, 0) * plan.people;
   const period = plan.start
     ? dayLabel(plan.start, 0) +
@@ -324,7 +323,7 @@ export default function Itinerary() {
               bạn bè.
             </p>
             <p className={warning ? "inline-warning" : "fine"} role="status">
-              {warning || "Lịch trình và điểm đã lưu được giữ trên trình duyệt này."}
+              {warning || "Lịch trình và điểm yêu thích được lưu trực tuyến. Khách cần giữ cookie để xem lại."}
             </p>
           </div>
           <div className="dat-cho-account-box">
@@ -434,7 +433,7 @@ export default function Itinerary() {
                   onClick={() => {
                     if (
                       confirm(
-                        "Xóa toàn bộ chuyến " + (plan.name || "Bangkok") + " trên trình duyệt này?",
+                        "Xóa toàn bộ chuyến " + (plan.name || "Bangkok") + " trong lịch sử cá nhân?",
                       )
                     ) {
                       remove();
@@ -573,7 +572,7 @@ export default function Itinerary() {
                   )}
                   {today.map((stop, i) => {
                     const place = byId(stop.id);
-                    const venue = place && visits[place.slug];
+                    const venue = place && place.visit;
                     return (
                       <article
                         className="stop"

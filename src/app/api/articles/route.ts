@@ -15,7 +15,7 @@ export async function GET(req: Request) {
     includeUnpublished = Boolean(admin);
   }
 
-  const items = listArticles({ includeUnpublished, category });
+  const items = await listArticles({ includeUnpublished, category });
   return jsonOk({ items });
 }
 
@@ -33,7 +33,7 @@ export async function POST(req: Request) {
     return jsonError("Vui lòng điền tiêu đề, tóm tắt, nội dung và ảnh bìa bài viết.", 400);
   }
 
-  const created = createArticle({
+  const created = await createArticle({
     slug: body.slug,
     badge: body.badge || "Cẩm Nang Bangkok",
     readTime: body.readTime || "5 phút đọc",

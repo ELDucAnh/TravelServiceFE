@@ -18,7 +18,7 @@ export async function PATCH(
     return jsonError("Trạng thái yêu cầu không hợp lệ.", 400);
   }
 
-  const updated = updateInquiryStatus(id, body.status);
+  const updated = await updateInquiryStatus(id, body.status);
   if (!updated) {
     return jsonError("Không tìm thấy yêu cầu liên hệ.", 404);
   }
@@ -35,7 +35,7 @@ export async function DELETE(
   if (errorResponse) return errorResponse;
 
   const { id } = await context.params;
-  const deleted = deleteInquiry(id);
+  const deleted = await deleteInquiry(id);
   if (!deleted) {
     return jsonError("Không tìm thấy yêu cầu liên hệ.", 404);
   }
